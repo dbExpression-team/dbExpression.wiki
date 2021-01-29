@@ -2,8 +2,9 @@
 
 ### [Home](/HatTrickLabs/db-ex/wiki/Home)
 * [Introduction](/HatTrickLabs/db-ex/wiki/Home#introduction)
+
+### [Getting Started](/HatTrickLabs/db-ex/wiki/Getting-Started)
 * [Installation](/HatTrickLabs/db-ex/wiki/Getting-Started#installation)
-* [Getting Started](/HatTrickLabs/db-ex/wiki/Getting-Started#getting-started)
 * [Sync and Async](/HatTrickLabs/db-ex/wiki/Getting-Started#sync-and-async)
   
 ### [Basic Sql Expressions](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions)
