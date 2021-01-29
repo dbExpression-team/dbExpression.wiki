@@ -2,9 +2,9 @@
 
 ### [Home](/HatTrickLabs/db-ex/wiki/Home)
 * [Introduction](/HatTrickLabs/db-ex/wiki/Home#introduction)
-* [Installation](/HatTrickLabs/db-ex/wiki/Home#installation)
-* [Getting Started](/HatTrickLabs/db-ex/wiki/Home#getting-started)
-* [Sync and Async](/HatTrickLabs/db-ex/wiki/Home#sync-and-async)
+* [Installation](/HatTrickLabs/db-ex/wiki/Getting-Started#installation)
+* [Getting Started](/HatTrickLabs/db-ex/wiki/Getting-Started#getting-started)
+* [Sync and Async](/HatTrickLabs/db-ex/wiki/Getting-Started#sync-and-async)
   
 ### [Basic Sql Expressions](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions)
 * [Insert a Record](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions#insert-a-record)
@@ -19,9 +19,12 @@
 * [Select Many Dynamic Projections](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions#select-many-dynamic-projections)
 
 ### [Complex Filters](/HatTrickLabs/db-ex/wiki/Complex-Filters)
-* [Comparison Expressions](/HatTrickLabs/db-ex/wiki/Advanced-Filters#crison-expressions)
+* [Comparison Expressions](/HatTrickLabs/db-ex/wiki/Advanced-Filters#comparison-expressions)
 * [Comparison Operators](/HatTrickLabs/db-ex/wiki/Advanced-Filters#comparison-operators)
 * [Logical Operators](/HatTrickLabs/db-ex/wiki/Advanced-Filters#logical-operators)
+* [Where Clause Filters](/HatTrickLabs/db-ex/wiki/Advanced-Filters#where-clause-filters)
+* [On Clause Filters](/HatTrickLabs/db-ex/wiki/Advanced-Filters#on-clause-filters)
+* [Having Clause Filters](/HatTrickLabs/db-ex/wiki/Advanced-Filters#having-clause-filters)
 * [Precedence Control](/HatTrickLabs/db-ex/wiki/Advanced-Filters#precedence-control)
 
 ### [Advanced Sql Expressions](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions)
@@ -40,7 +43,7 @@
 * [Subqueries](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#subqueries)
 
 ### [Connections and Transactions](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions)
-* [Get and Manage Connections](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions#Get-and-Manage-Connections)
+* [Get and Manage Connections](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions#Get-and-manage-a-connection)
 * [Transactions](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions#transactions)
 
 
