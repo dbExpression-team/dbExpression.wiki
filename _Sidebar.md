@@ -1,13 +1,16 @@
-![dbExpression logo](/img/dbex-logo.jpg)
+![dbExpression logo](img/dbex-logo.jpg)
 
 ### [Home](/HatTrickLabs/db-ex/wiki/Home)
+---------------------------------------------------------------------------------------------------------
 * [Introduction](/HatTrickLabs/db-ex/wiki/Home#introduction)
 
 ### [Getting Started](/HatTrickLabs/db-ex/wiki/Getting-Started)
+---------------------------------------------------------------------------------------------------------
 * [Installation](/HatTrickLabs/db-ex/wiki/Getting-Started#installation)
 * [Sync and Async](/HatTrickLabs/db-ex/wiki/Getting-Started#sync-and-async)
   
 ### [Basic Sql Expressions](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions)
+---------------------------------------------------------------------------------------------------------
 * [Insert a Record](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions#insert-a-record)
 * [Insert a Record Batch](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions#insert-a-record-batch)
 * [Update Record(s)](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions#update-records)
@@ -20,6 +23,7 @@
 * [Select Many Dynamic Projections](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions#select-many-dynamic-projections)
 
 ### [Complex Filters](/HatTrickLabs/db-ex/wiki/Complex-Filters)
+---------------------------------------------------------------------------------------------------------
 * [Comparison Expressions](/HatTrickLabs/db-ex/wiki/Advanced-Filters#comparison-expressions)
 * [Comparison Operators](/HatTrickLabs/db-ex/wiki/Advanced-Filters#comparison-operators)
 * [Logical Operators](/HatTrickLabs/db-ex/wiki/Advanced-Filters#logical-operators)
@@ -29,6 +33,7 @@
 * [Precedence Control](/HatTrickLabs/db-ex/wiki/Advanced-Filters#precedence-control)
 
 ### [Advanced Sql Expressions](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions)
+---------------------------------------------------------------------------------------------------------
 * [Filters](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#filters)
 * [Joins](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#joins)
 * [Order By](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#order-by)
@@ -44,11 +49,13 @@
 * [Subqueries](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#subqueries)
 
 ### [Connections and Transactions](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions)
+---------------------------------------------------------------------------------------------------------
 * [Get and Manage Connections](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions#Get-and-manage-a-connection)
 * [Transactions](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions#transactions)
 
 
 ### [Advanced Scaffold Generation](/HatTrickLabs/db-ex/wiki/Advanced-Scaffold-Generation)
+---------------------------------------------------------------------------------------------------------
 * [Output Directory](/HatTrickLabs/db-ex/wiki/Advanced-Scaffold-Generation#output-directory)
 * [Working Directory](/HatTrickLabs/db-ex/wiki/Advanced-Scaffold-Generation#working-directory)
 * [Root Namespace](/HatTrickLabs/db-ex/wiki/Advanced-Scaffold-Generation#root-namespace)

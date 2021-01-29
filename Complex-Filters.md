@@ -23,45 +23,44 @@ Available logical operators:
 
 ### Where Clause Filters
 ```c#
-//int field to int literal comparison
 DateTimeOffset registration = db.SelectOne(dbo.Person.RegistrationDate)
     .From(dbo.Person)
+    //int field to int literal comparison
     .Where(dbo.Person.Id == 1)
     .Execute();
 
-//DateTime field to DateTime comparison
 var now = DateTime.Now.AddDays(-1);
 var p = db.SelectMany<Person>()
     .From(dbo.Person)
+    //DateTime field to DateTime comparison
     .Where(dbo.Person.UpdatedDate > now)
     .Execute();
 
-//string field to string literal comparison
 var p1 = db.SelectMany<Person>()
     .From(dbo.Person)
+    //string field to string literal comparison
     .Where(dbo.Person.LastName == "Cartman")
     .Execute();
 
-//logical And
 var p2 = db.SelectMany<Person>()
     .From(dbo.Person)
+    //logical And
     .Where(
         dbo.Person.YearOfLastCreditReview > DateTime.Now.AddYears(-1) & dbo.Person.CreditLimit >= 25000
     )
     .Execute();
 
-
-//logical Or
 var p3 = db.SelectMany<Person>()
     .From(dbo.Person)
+    //logical Or
     .Where(
         dbo.Person.LastName == "Broflovski" | dbo.Person.LastName = "Cartman" | dbo.Person.LastName = "McCormick"
     )
     .Execute();
 
-//Negation via Not
 var p4 = db.SelectMany<Person>()
     .From(dbo.Person)
+    //Negation via ! (NOT)
     .Where(
         !(dbo.Person.LastName == "Broflovski" | dbo.Person.LastName = "Cartman" | dbo.Person.LastName = "McCormick")
     )
@@ -77,7 +76,9 @@ IList<string> zipCodes = db.SelectMany(
         db.fx.Sum(dbo.Purchase.TotalPurchaseAmount)
     )
     .From(dbo.Person)
+    //int field to int field comparison
     .InnerJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
+    //decinal field to decimal literal comparison
     .Where(dbo.Purchase.TotalPurchaseAmount > 200.00m)
     .Execute();
 ```
@@ -90,6 +91,7 @@ var people = db.SelectMany(
     )
     .From(dbo.Person)
     .GroupBy(dbo.Person.LastName)
+    //Aggregate result to int literal comparison
     .Having(db.fx.Count(dbo.Person.Id) > 1)
     .Execute();
 ```
@@ -101,6 +103,7 @@ var people = db.SelectMany<Person>()
     .From(dbo.Person)
     .InnerJoin(dbo.PersonAddress).On(dbo.PersonAddress.PersonId == dbo.Person.Id)
     .InnerJoin(dbo.Address).On(dbo.Address.Id == dbo.PersonAddress.AddressId)
+    //evaluation precedence control via parenthesis
     .Where
     (
         (

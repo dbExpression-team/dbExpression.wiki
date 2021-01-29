@@ -74,17 +74,17 @@ schema.table|view.column.  The '*' (asterisk) character can be used within a pat
 "path": "dbo.Person.Id" //resolves a single column named Id within the dbo.Person table
 "path": "dbo.*.Id"      //resolves all columns named Id for all table and view objects within the dbo schema
 "path": "dbo.*_*"       //resolves all table and view objects with names containing a _ (underscore) character within the dbo schema
-"path": "sec.P*"        //resolves all table objects with names starting with P within sec schema
-"path": "*"             //resolves all schemas objects
+"path": "sec.P*"        //resolves all table objects with names starting with P within sec the schema
+"path": "*"             //resolves all schema objects
 "path": "."             //resolves the database object (the root object)
-"path": "*.*.CreatedAt" //resolves all columns named 'CreatedAt' within all table and view objects within all schemas
+"path": "*.*.CreatedAt" //resolves all column objects named 'CreatedAt' within all table and view objects within all schemas
 ```
 
 ### to.objectType
-The *objectType* value can be provided to along with the *path* value to narrow the focus of the resolved items to a specific type of database object.  Allowed values are Schema, Table, View, Column, TableColumn, ViewColumn (case insensitive).
+The *objectType* value can be provided along with the *path* value to narrow the focus of the resolved items to a specific type of database object.  Allowed values are Schema, Table, View, Column, TableColumn, ViewColumn (case insensitive).
 ```json
-"path": "*.*.CreatedAt",
-"objectType": "TableColumn" //this path/objectType set resolves all column objects named 'CreatedAt' within all table objects within all schemas
+"path": "dbo.*.CreatedAt",
+"objectType": "TableColumn" //this path/objectType set resolves all column objects named 'CreatedAt' within all table objects within the dbo schema.
 ```
 See sample dbex.config.json files in the sample projects included within the db-ex repository source code [here](https://github.com/HatTrickLabs/db-ex/tree/release/1.0/samples/mssql).
 

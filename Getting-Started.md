@@ -9,16 +9,10 @@ All dbExpression execution methods are exposed in synchronous and asynchronous v
 
 #### Synchronous
 ```c#
-var p = db.SelectOne<Person>()
-    .From(dbo.Person)
-    .Where(dbo.Person.Id == 1)
-    .Execute();
+var p = db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.Id == 1).Execute();
 ```
 
 #### Asynchronous
 ```c#
-var p = await db.SelectOne<Person>()
-    .From(dbo.Person)
-    .Where(dbo.Person.Id == 1)
-    .ExecuteAsync();
+var p = await db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.Id == 1).ExecuteAsync();
 ```
