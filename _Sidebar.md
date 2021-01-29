@@ -29,7 +29,6 @@
 * [Precedence Control](/HatTrickLabs/db-ex/wiki/Advanced-Filters#precedence-control)
 
 ### [Advanced Sql Expressions](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions)
-* [Filters](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#filters)
 * [Joins](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#joins)
 * [Order By](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#order-by)
 * [Group By](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#group-by)
