@@ -1,4 +1,4 @@
-![dbExpression logo](/img/dbex-logo.jpg)
+![dbExpression logo](img/dbex-logo.jpg)
 
 ### [Home](/HatTrickLabs/db-ex/wiki/Home)
 * [Introduction](/HatTrickLabs/db-ex/wiki/Home#introduction)
