@@ -6,7 +6,7 @@ Comparison operations within dbExpression must follow the same type check constr
 The above *Where* clause would cause a compilation error:  *CS0019	Operator '==' cannot be applied to operands of type 'PurchaseEntity.IdField' and 'string'*
 
 ## Comparison Operators
-Available comparison operators:
+Supported comparison operators:
  * ==   (Equal)
  * !=   (Not Equal)
  * <    (Less Than)
