@@ -18,6 +18,12 @@
 * [Select Many Scalar Values](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions.md#select-many-scalar-values)
 * [Select Many Dynamic Projections](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions.md#select-many-dynamic-projections)
 
+### [Complex Filters](/HatTrickLabs/db-ex/wiki/Complex-Filters.md)
+* [Comparison Expressions](/HatTrickLabs/db-ex/wiki/Advanced-Filters.md#crison-expressions)
+* [Comparison Operators](/HatTrickLabs/db-ex/wiki/Advanced-Filters.md#comparison-operators)
+* [Logical Operators](/HatTrickLabs/db-ex/wiki/Advanced-Filters.md#logical-operators)
+* [Precedence Control](/HatTrickLabs/db-ex/wiki/Advanced-Filters.md#precedence-control)
+
 ### [Advanced Sql Expressions](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions.md)
 * [Filters](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions.md#filters)
 * [Joins](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions.md#joins)
@@ -32,13 +38,6 @@
 * [Functions](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions.md#functions)
 * [Aliasing](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions.md#aliasing)
 * [Subqueries](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions.md#subqueries)
-
-### [Advanced Filters](/HatTrickLabs/db-ex/wiki/Advanced-Filters.md)
-* [Comparison Expressions](/HatTrickLabs/db-ex/wiki/Advanced-Filters.md#crison-expressions)
-* [Comparison Operators](/HatTrickLabs/db-ex/wiki/Advanced-Filters.md#comparison-operators)
-* [Logical Operators](/HatTrickLabs/db-ex/wiki/Advanced-Filters.md#logical-operators)
-* [Precedence Control](/HatTrickLabs/db-ex/wiki/Advanced-Filters.md#precedence-control)
-
 
 ### [Connections and Transactions](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions.md)
 * [Get and Manage Connections](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions.md#Get-and-Manage-Connections)
