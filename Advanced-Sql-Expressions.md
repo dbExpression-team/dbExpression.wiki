@@ -93,6 +93,7 @@ int affected = db.Update(dbo.Person.CreditLimit.Set(1000))
 
 //delete top 5 orphaned address records
 int affected = db.Delete()
+    .Top(5)
     .From(dbo.Address)
     .LeftJoin(dbo.PersonAddress).On(dbo.PersonAddress.AddressId == dbo.Address.Id)
     .Where(dbo.PersonAddress.Id == DBNull.Value)
@@ -178,15 +179,6 @@ string fullAddress = db.SelectOne(
 Concat
 Coalesce
 IsNull
-Avg
-Min
-Max
-Count
-Sum
-StDev
-StDevP
-Var
-VarP
 Current_Timestamp
 Floor
 Ceiling
