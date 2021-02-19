@@ -1,6 +1,7 @@
 ## Joins
 Supported join operations:
-* Left
+
+### Left
 ```c#
 //select count of peoplethat DO NOT have an associated address
 int noAddressCount = db.SelectOne(db.fx.Count(db.Person.Id))
@@ -10,7 +11,7 @@ int noAddressCount = db.SelectOne(db.fx.Count(db.Person.Id))
     .Execute();
 ```
 
-* Right
+### Right
 ```c#
 //select a list of people within zip code 23242
 IList<Person> people = db.SelectMany<Person>()
@@ -21,7 +22,7 @@ IList<Person> people = db.SelectMany<Person>()
     .Execute();
 ```
 
-* Inner
+### Inner
 ```c#
 //select all address records for person with id equal 1
 IList<Address> addresses = db.SelectMany<Address>()
@@ -31,7 +32,7 @@ IList<Address> addresses = db.SelectMany<Address>()
     .Execute();
 ```
 
-* Full
+### Full
 ```c#
 //select data set for people's purchases
 var purchases = db.SelectMany(
@@ -47,7 +48,7 @@ var purchases = db.SelectMany(
     .Execute();
 ```
 
-* Cross  TODO: CrossJoin needs fix (should not allow an On clause)
+### Cross  TODO: CrossJoin needs fix (should not allow an On clause)
 ```c#
 //select the avg random price of any 2 product order
 // SELECT
@@ -146,7 +147,8 @@ var maxPurchases = db.SelectMany(
     .GroupBy(dbo.Person.Id, dbo.Person.FirstName, dbo.Person.LastName)
     .Having(db.fx.Max(dbo.Purchase.TotalPurchaseAmount) >= 18.00)
     .Execute();
-``
+```
+
 ## Arithmetic
 +, -, *, /, %
 ```c#

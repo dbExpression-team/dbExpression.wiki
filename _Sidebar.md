@@ -1,9 +1,7 @@
 ![dbExpression logo](img/dbex-logo.jpg)
 
-### [Home](/HatTrickLabs/db-ex/wiki/Home)
+### [Getting Started](/HatTrickLabs/db-ex/wiki/Home)
 * [Introduction](/HatTrickLabs/db-ex/wiki/Home#introduction)
-
-### [Getting Started](/HatTrickLabs/db-ex/wiki/Getting-Started)
 * [Installation](/HatTrickLabs/db-ex/wiki/Getting-Started#installation)
 * [Sync and Async](/HatTrickLabs/db-ex/wiki/Getting-Started#sync-and-async)
   
@@ -19,15 +17,6 @@
 * [Select Many Scalar Values](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions#select-many-scalar-values)
 * [Select Many Dynamic Projections](/HatTrickLabs/db-ex/wiki/Basic-Sql-Expressions#select-many-dynamic-projections)
 
-### [Complex Filters](/HatTrickLabs/db-ex/wiki/Complex-Filters)
-* [Comparison Expressions](/HatTrickLabs/db-ex/wiki/Complex-Filters#comparison-expressions)
-* [Comparison Operators](/HatTrickLabs/db-ex/wiki/Complex-Filters#comparison-operators)
-* [Logical Operators](/HatTrickLabs/db-ex/wiki/Complex-Filters#logical-operators)
-* [Where Clause Filters](/HatTrickLabs/db-ex/wiki/Complex-Filters#where-clause-filters)
-* [On Clause Filters](/HatTrickLabs/db-ex/wiki/Complex-Filters#on-clause-filters)
-* [Having Clause Filters](/HatTrickLabs/db-ex/wiki/Complex-Filters#having-clause-filters)
-* [Precedence Control](/HatTrickLabs/db-ex/wiki/Complex-Filters#precedence-control)
-
 ### [Advanced Sql Expressions](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions)
 * [Joins](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#joins)
 * [Order By](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#order-by)
@@ -41,6 +30,15 @@
 * [Functions](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#functions)
 * [Aliasing](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#aliasing)
 * [Subqueries](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions#subqueries)
+
+### [Complex Filters](/HatTrickLabs/db-ex/wiki/Complex-Filters)
+* [Comparison Expressions](/HatTrickLabs/db-ex/wiki/Complex-Filters#comparison-expressions)
+* [Comparison Operators](/HatTrickLabs/db-ex/wiki/Complex-Filters#comparison-operators)
+* [Logical Operators](/HatTrickLabs/db-ex/wiki/Complex-Filters#logical-operators)
+* [Where Clause Filters](/HatTrickLabs/db-ex/wiki/Complex-Filters#where-clause-filters)
+* [On Clause Filters](/HatTrickLabs/db-ex/wiki/Complex-Filters#on-clause-filters)
+* [Having Clause Filters](/HatTrickLabs/db-ex/wiki/Complex-Filters#having-clause-filters)
+* [Precedence Control](/HatTrickLabs/db-ex/wiki/Complex-Filters#precedence-control)
 
 ### [Connections and Transactions](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions)
 * [Get and Manage Connections](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions#Get-and-manage-a-connection)
