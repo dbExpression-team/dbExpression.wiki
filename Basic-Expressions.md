@@ -61,7 +61,7 @@ SELECT @@ROWCOUNT;',N'@P1 int',@P1=9
 
 
 ## Select One or Many Entities
-bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla.
+Editors note:  This is where it all started...  In the beginning, there was data.   To house said data we created databases.  Within these databases we created schemas that contained tables, views and columns.  Columns were defined with data types, constraints, default values, etc.  To persist, modify or in any way work with the data stored within our database schemas we wrote code....We wrote lots and lots of code.  We not only wrote the code that molded, modeled or crunched our data, we also wrote the code that shuffled our data in and out of our databases.  The code that enables application developers to shuffle data to and fro the target database is monotonous, time consuming and undergoing contstant change.  Add a table, write some code to get the data in and out of that table.  Add a column to an existing table, modify the code that handles pushing and pulling data from that table.  Delete a column from a table, see previous point.  Split a table, see previous point.  Change a data type on a column within a table, modify the code that reads from said table or any view that is based on that table to account for the new datatype.  
 
 ### Select One Entity Expression
 ```c#
