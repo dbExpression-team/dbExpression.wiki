@@ -17,22 +17,3 @@ Initial conception of dbExpression was back around ~2008.  The basic idea was im
 Working with dbExpression requires two different components:
 1) dbExpression nuget package - .NET projects consuming dbExpression require installation of the dbExpression nuget package.
 2) dbExpression dotnet cli tool - Global install of the dotnet cli tool that enables database model extraction and scaffolding (code generation).
-
-## Installation
- 1) install the dbex nuget package (todo: link)
-    ```Install-Package HatTrick.DbEx.MsSql``
- 2) install the dotnet cli tool (todo: link)
-    ```dotnet tool install --global dotnet-hattrick.dbex```
-
-## Sync vs Async Execution
-All dbExpression execution methods are exposed in synchronous and asynchronous variations.  To avoiding duplication, all the examples in this wiki will be presented with the synchronous api option.  Switching any example from sync to async is as simple as changing the ending *.Execute()* to *.ExecuteAsync()*.
-
-#### Synchronous
-```c#
-var p = db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.Id == 1).Execute();
-```
-
-#### Asynchronous
-```c#
-var p = await db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.Id == 1).ExecuteAsync();
-```

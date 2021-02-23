@@ -148,7 +148,7 @@ var maxPurchases = db.SelectMany(
     .Having(db.fx.Max(dbo.Purchase.TotalPurchaseAmount) >= 18.00)
     .Execute();
 ```
-
+        -   
 ## Arithmetic
 +, -, *, /, %
 ```c#
