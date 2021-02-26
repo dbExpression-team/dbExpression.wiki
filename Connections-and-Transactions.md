@@ -8,15 +8,15 @@ using (ISqlConnection c = db.GetConnection())
         .From(dbo.Person)
         .Where(dbo.Person.Id == 3)
         .Execute(c);
-    c.Close(); //optional
+    c.Close(); //optional when inside using
 }
 ```
 
 The dbExpression execution pipeline is built directly on top of ADO.NET.  The *ISqlConnection* interface returned from the *db.GetConnection()* in the example above is an abastract representation of the underlying ADO.NET connection objects.  If for any reason you need one of the underlying types, you can easily get to them.
 ```c#
-using (var c = db.GetConnection())
+using (ISqlConnection c = db.GetConnection())
 {
-    SqlConnector sc = (SqlConnector)conn; //get the actual SqlConnector
+    SqlConnector sc = (SqlConnector)c; //get the actual SqlConnector
     IDbConnection idbConn = conn.DbConnection; //get the underlying ADO.NET IDbConnection
     SqlConnection sqlConn = (SqlConnection)idbConn; //get the underlying ADO.NET SqlConnection
 }
@@ -24,28 +24,29 @@ using (var c = db.GetConnection())
 
 
 ## Transactions
-To execute multiple expressions within a transaction you can aquire a connection, open the connection, begin the transaction and pass the connection into each expression on execute.
+The example below demonstrates how to execute multiple expressions within a single transaction.  
 ```c#
 var p = new Person() { ... };
 var a = new Address() { ... }
-using (ISqlConnection c = db.GetConnection())
+using (ISqlConnection c = db.GetConnection()) //aquire a connection
 {
     try
     {
-        c.Open();
-        c.BeginTransaction();
+        c.Open(); //open the connection
+        c.BeginTransaction();// begin the transaction
 
+        //the connection is provided on each expression exection
         db.Insert(p).Into(dbo.Person).Execute(c);
         db.Insert(a).Into(dbo.Address).Execute(c);
         var pa = new PersonAddress() { PersonId = p.id, AddressId = a.id };
         db.Insert(pa).Into(dbo.PersonAddress).Execute(c)
 
-        c.CommitTransaction()
-        c.Close(); //optional
+        c.CommitTransaction()// all is good, commit the transaction
+        c.Close(); //optional when within using
     }
     catch
     {
-        c.RollbackTransaction();
+        c.RollbackTransaction(); //something exploded, roll the entire transaction back
     }
 }
 ```

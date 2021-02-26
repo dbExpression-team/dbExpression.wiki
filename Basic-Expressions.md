@@ -61,7 +61,7 @@ SELECT @@ROWCOUNT;',N'@P1 int',@P1=9
 
 
 ## Select One or Many Entities
-Editors note:  This is where it all started...  In the beginning, there was data.   To house said data we created databases.  Within these databases we created schemas that contained tables, views and columns.  Columns were defined with data types, constraints, default values, etc.  To persist, modify or in any way work with the data stored within our database schemas we wrote code....We wrote lots and lots of code.  We not only wrote the code that molded, modeled or crunched our data, we also wrote the code that shuffled our data in and out of our databases.  The code that enables application developers to shuffle data to and fro the target database is monotonous, time consuming and undergoing contstant change.  Add a table, write some code to get the data in and out of that table.  Add a column to an existing table, modify the code that handles pushing and pulling data from that table.  Delete a column from a table, see previous point.  Split a table, see previous point.  Change a data type on a column within a table, modify the code that reads from said table or any view that is based on that table to account for the new datatype.  
+When we talk about entities ins dbExpression we are referring to the data package classes that are generated via the scaffolding process.  By default there is a data package class generated for every table and every view of the target database.  The *SelectOne* expression returns a single entity <T> on execution.  The *SelectMany* expression expects multiple results and returns an IList<T> on exection.  An explicit TOP(1) clause is appended to the resulting *SelectOne* SQL to ensure no more data is buffered for the data reader than the single result that was intended.
 
 ### Select One Entity Expression
 ```c#
@@ -134,7 +134,7 @@ WHERE
 
 
 ## Select One or Many Scalar Values
-bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla.
+Returning the single column from a table or view is achieved by providing a single dbExpression field to the *SelectOne* or *SelectMany* expressions.  The rusult is a single <T> or an IList<T> where T is the .NET CLR type that maps to the SQL column type.
 
 ### Select One Scalar Value Expression
 ```c#
@@ -187,13 +187,12 @@ WHERE
 
 
 ## Select One or Many Dynamic Projections
-aliasing... id's from multiple tables.
-expando object ???
-bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla.
+We are using the term *dynamic projection* to describe an expression resulting in the selection of one or many sets of fields for which no first class container exists.  Execution of the *SelectOne* or *SelectMany* expressions results in *dynamic* or *IList<dynamic>*.  The properties of the dynamic objects created in the expressions below will match the field names of the columns selected (Id, FirstName and LastName).  More advanced projections can be assembled using field aliasing and join expressions.
+TODO: link to the aliasing section and the join section...
 
 ### Select One Dynamic Projection Expression
 ```c#
-var record = db.SelectOne(
+dynamic record = db.SelectOne(
 		dbo.Person.Id, 
 		dbo.Person.FirstName, 
 		dbo.Person.LastName
@@ -224,7 +223,7 @@ WHERE
 
 ### Select Many Dynamic Projections Expression
 ```c#
-var records = db.SelectMany(
+IList<dynamic> records = db.SelectMany(
 			dbo.Person.Id, 
 			dbo.Person.FirstName, 
 			dbo.Person.LastName
@@ -254,7 +253,7 @@ WHERE
 
 
 ## Insert a Record
-A dbExpression insert relies on the data packages generated via the scaffolding process.
+A dbExpression insert relies on the data packages generated via the scaffolding process.  In the example below, we load the *Person* object with data and pass it to the *Insert* expression.  The dbExpression framework handles the mapping and parametarization of the data and sends it to the target database as a *Merge* statement.  The Merge statement returns as output all the resulting columns, which are mapped back onto the person object.  This process allows us to return any data related to columns with an identity specification, computed column values, or data created with a server side default constraint.
 
 ### Insert Expression
 ```c#
@@ -268,11 +267,12 @@ var charlie = new Person()
 	YearOfLastCreditLimitReview = 2021,
 	RegistrationDate = DateTimeOffset.Now,
 	LastLoginDate = null,
-	DateCreated = DateTime.Now,
-	DateUpdated = DateTime.Now
 };
-
+//The peson table relies on an identity specification for the Id field (PK).  Here charlie.Id will be 0
+//Person also contains a DateCreated columns that is controlled with a server side default binding of: GETDATE()
 db.Insert(charlie).Into(dbo.Person).Execute();
+//after the insert is executed, charlie.Id will contain the identity generated on the database server
+//charlie.DateCreated will contain the result of the default constraint applied to the column
 ```
 
 <details>
@@ -329,7 +329,7 @@ OUTPUT
 	INSERTED.[DateUpdated];',
 	N'@P1 varchar(20),@P2 varchar(20),@P3 date,@P4 int,@P5 int,@P6 int,@P7 datetimeoffset(7),
 	@P8 datetimeoffset(7)',@P1='Charlie',@P2='Brown',@P3='1950-10-02',@P4=1,@P5=45000,@P6=2021,
-	@P7='2021-02-23 15:30:13.8357909 -06:00',@P8=NULL
+	@P7=NULL,@P8=NULL
 ```
 </details>
 
@@ -338,7 +338,7 @@ OUTPUT
 
 
 ## Insert a Record Batch
-bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla.
+You can insert a batch of records with a single *InsertMany* expression.  *InsertMany* utilizes the same insert strategy as *InsertOne* described above.  Upon return of the the *InsertMany* execution all the suppied objects will have identity, computed and defaulted properties populated.
 
 ### Insert Many Expression
 ```c#
@@ -352,8 +352,6 @@ var sally = new Person()
 	YearOfLastCreditLimitReview = 2021,
 	RegistrationDate = DateTimeOffset.Now,
 	LastLoginDate = null,
-	DateCreated = DateTime.Now,
-	DateUpdated = DateTime.Now
 };
 
 var linus = new Person()
@@ -366,8 +364,6 @@ var linus = new Person()
 	YearOfLastCreditLimitReview = 2021,
 	RegistrationDate = DateTimeOffset.Now,
 	LastLoginDate = null,
-	DateCreated = DateTime.Now,
-	DateUpdated = DateTime.Now
 };
 
 var lucy = new Person()
@@ -380,11 +376,11 @@ var lucy = new Person()
 	YearOfLastCreditLimitReview = 2021,
 	RegistrationDate = DateTimeOffset.Now,
 	LastLoginDate = null,
-	DateCreated = DateTime.Now,
-	DateUpdated = DateTime.Now
 };
 
 db.InsertMany(sally, linus, lucy).Into(dbo.Person).Execute();
+//all properties based on identity column specifications, default constraints or computed columns 
+//will be populated on execution.
 ```
 
 <details>
@@ -440,10 +436,12 @@ OUTPUT
 	INSERTED.[RegistrationDate], 
 	INSERTED.[LastLoginDate], 
 	INSERTED.[DateCreated], 
-	INSERTED.[DateUpdated];',N'@P1 varchar(20),@P2 varchar(20),@P3 date,@P4 int,@P5 int,@P6 int,@P7 datetimeoffset(7),
-	@P8 datetimeoffset(7),@P9 varchar(20),@P10 varchar(20),@P11 date,@P12 int,@P13 datetimeoffset(7),@P14 datetimeoffset(7),
-	@P15 varchar(20),@P16 date,@P17 datetimeoffset(7),@P18 datetimeoffset(7)',@P1='Sally',@P2='Brown',@P3='1959-05-26',@P4=2,@P5=42000,
-	@P6=2021,@P7='2021-02-23 15:33:01.8936961 -06:00',@P8=NULL,@P9='Linus',@P10='van Pelt',@P11='1952-07-14',@P12=1,
-	@P13='2021-02-23 15:33:01.8937051 -06:00',@P14=NULL,@P15='Lucy',@P16='1952-03-03',@P17='2021-02-23 15:33:01.8937064 -06:00',@P18=NULL
+	INSERTED.[DateUpdated];',N'@P1 varchar(20),@P2 varchar(20),@P3 date,@P4 int,
+	@P5 int,@P6 int,@P7 datetimeoffset(7),@P8 datetimeoffset(7),@P9 varchar(20),
+	@P10 varchar(20),@P11 date,@P12 int,@P13 datetimeoffset(7),@P14 datetimeoffset(7),
+	@P15 varchar(20),@P16 date,@P17 datetimeoffset(7),@P18 datetimeoffset(7)',
+	@P1='Sally',@P2='Brown',@P3='1959-05-26',@P4=2,@P5=42000,@P6=2021,@P7='2021-02-25 10:52:43.7210927 -06:00',@P8=NULL,
+	@P9='Linus',@P10='van Pelt',@P11='1952-07-14',@P12=1,@P13='2021-02-25 10:52:43.7211017 -06:00',@P14=NULL,
+	@P15='Lucy',@P16='1952-03-03',@P17='2021-02-25 10:52:43.7211025 -06:00',@P18=NULL
 ```
 </details>

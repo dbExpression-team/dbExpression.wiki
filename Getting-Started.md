@@ -37,6 +37,11 @@ Once you have a valid connection string within your *dbex.config.json* file you 
 
 Run *dbex gen -?* for usage instructions.
 
+
+??? Explain the result of the scaffold / gen process... namespaces, schemas, etc...
+??? schemas
+??? entities
+
 ## Examples
 The examples throughout the remainder of this wiki assume the existance of scaffolding code generated with the dbExpression dotnet cli tool.  The cli tool generates all the code necessary to write and execute expressions against your source database.  To build a local copy of the database used for these examples you can create an empty database named *MsSqlDbExTest* and build the schema with the file found [here](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/schema.sql) and load the sample database with the script found [here](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/data.sql).
 
