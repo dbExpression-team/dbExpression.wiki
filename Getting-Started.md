@@ -49,11 +49,11 @@ The examples throughout the remainder of this wiki assume the existance of scaff
 All dbExpression execution methods are exposed in synchronous and asynchronous variations.  To avoiding duplication, all the examples in this wiki will be presented with the synchronous API option.  Switching any example from sync to async is as simple as changing the ending *.Execute()* to *.ExecuteAsync()* as in the examples below.
 
 #### Synchronous
-```c#
+```csharp
 Person p = db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.Id == 1).Execute();
 ```
 
 #### Asynchronous
-```c#
+```csharp
 Person p = await db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.Id == 1).ExecuteAsync();
 ```

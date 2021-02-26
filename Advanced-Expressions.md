@@ -2,7 +2,7 @@
 Supported join operations:
 
 ### Left
-```c#
+```csharp
 //select count of peoplethat DO NOT have an associated address
 int noAddressCount = db.SelectOne(db.fx.Count(db.Person.Id))
     .From(dbo.Person)
@@ -12,7 +12,7 @@ int noAddressCount = db.SelectOne(db.fx.Count(db.Person.Id))
 ```
 
 ### Right
-```c#
+```csharp
 //select a list of people within zip code 23242
 IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
@@ -23,7 +23,7 @@ IList<Person> people = db.SelectMany<Person>()
 ```
 
 ### Inner
-```c#
+```csharp
 //select all address records for person with id equal 1
 IList<Address> addresses = db.SelectMany<Address>()
     .From(dbo.Address)
@@ -33,7 +33,7 @@ IList<Address> addresses = db.SelectMany<Address>()
 ```
 
 ### Full
-```c#
+```csharp
 //select data set for people's purchases
 var purchases = db.SelectMany(
         dbo.Person.Id,
@@ -49,7 +49,7 @@ var purchases = db.SelectMany(
 ```
 
 ### Cross  TODO: CrossJoin needs fix (should not allow an On clause)
-```c#
+```csharp
 //select the avg random price of any 2 product order
 // SELECT
 // AVG(p1.Price + p2.Price) AS AvgTwoItemPurchasePrice
@@ -58,7 +58,7 @@ var purchases = db.SelectMany(
 ```
 
 ## Order By
-```c#
+```csharp
 //select all people ordered by last name desc
 IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
@@ -67,7 +67,7 @@ IList<Person> people = db.SelectMany<Person>()
 ```
 
 ## Group BY
-```c#
+```csharp
 //select unique last names ordered asc
 IList<string> uniqueLastNames = db.SelectMany(dbo.Person.LastName)
     .From(dbo.Person)
@@ -77,7 +77,7 @@ IList<string> uniqueLastNames = db.SelectMany(dbo.Person.LastName)
 ```
 
 ## Top
-```c#
+```csharp
 //select the top 5 purchases by dollar amount
 IList<Purchase> purchases = db.SelectMany<Purchase>()
     .Top(5)
@@ -102,7 +102,7 @@ int affected = db.Delete()
 ```
 
 ## Pagination with Skip and Limit
-```c#
+```csharp
 IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
     .OrderBy(dbo.Person.DateCreated.Desc)
@@ -113,7 +113,7 @@ IList<Person> people = db.SelectMany<Person>()
 
 ## Aggregates
 Sum, Avg, Min, Max, Count, StDev, StDevP, Var, VarP
-```c#
+```csharp
 //select the avg total purchase amount
 double avgSale = db.SelectOne(db.fx.Avg(dbo.Purchase.TotalPurchaseAmount))
     .From(dbo.Purchase)
@@ -134,7 +134,7 @@ var maxPurchases = db.SelectMany(
 ```
 
 ## Having Clause
-```c#
+```csharp
 var maxPurchases = db.SelectMany(
         dbo.Person.Id,
         dbo.Person.FirstName, 
@@ -151,7 +151,7 @@ var maxPurchases = db.SelectMany(
         -   
 ## Arithmetic
 +, -, *, /, %
-```c#
+```csharp
 //select the product info (inventory on hand, price of inventory and projected margin on sales)
 var inventoryStats = db.SelectMany(
         dbo.Product.Id,
@@ -165,7 +165,7 @@ var inventoryStats = db.SelectMany(
 ```
 
 ## String Concatenation
-```c#
+```csharp
 //select person's full billing address 
 string fullAddress = db.SelectOne(
         dbo.Address.Line1 + " " + dbo.Address.Line2
@@ -195,7 +195,7 @@ SysDateTime
 SysDateTimeOffset
 SysUtcDateTime
 NewId
-```c#
+```csharp
 //select total purchase amounts for each person
 var purchases = db.SelectMany(
         dbo.Person.Id,
@@ -210,7 +210,7 @@ var purchases = db.SelectMany(
 ```
 
 ## Aliasing
-```c#
+```csharp
 //table aliasing
 var p1 = db.SelectOne(
         dbo.Person.As("p1").Id, 
