@@ -1,10 +1,10 @@
 The topics in this section describe the basic usage scenarios for dbExpression.  Each example demonstrates the c# based dbExpression operation and the translated SQL equivalent that would be sent to the database server for processing.
 
-## Update Record(s)
+## Updates
 dbExpression allows you to compose direct update statements against your target database.  Unlike typical ORM style frameworks, it is not standard procedure to retrieve data in order to issue an update.  The following expression issues an update to the *Person* table where * Person.Id * is equal to 1 and sets that persons credit limit to 25,000.  Execution of an update statement returns the affected row count.  It is also possible to perform arithemetic on the target database within the *Set* operation; if you needed to increase the person's credit limit by n%, the adjustment could still be accomplished without data retreival by utilizing server side arithmetic.  See the [Arithmetic](/HatTrickLabs/db-ex/wiki/Advanced-Expressions#arithmetic) section of this wiki for details on server side arithmetic.
 
 ### Update Expression
-```csharp
+```c#
 int affected = db.Update(dbo.Person.CreditLimit.Set(25000))
 	.From(dbo.Person)
 	.Where(dbo.Person.Id == 1)
@@ -31,11 +31,11 @@ SELECT @@ROWCOUNT;',N'@P1 int,@P2 int',@P1=25000,@P2=1
 <br/>
 
 
-## Delete Record(s)
+## Deletes
 Similar to the update expressions described above, dbExpression allows you to compose and execute delete expressions without first retrieving the target records.  The following expression issues a delete to the *Purchase* table where *Purchase.Id* equals 9.  Execution of a delete expression returns the affected row count.
 
 ### Delete Expression
-```csharp
+```c#
 int affected = db.Delete()
 	.From(dbo.Product)
 	.Where(dbo.Product.Id == 9)
@@ -61,10 +61,10 @@ SELECT @@ROWCOUNT;',N'@P1 int',@P1=9
 
 
 ## Select One or Many Entities
-When we talk about entities ins dbExpression we are referring to the data package classes that are generated via the scaffolding process.  By default there is a data package class generated for every table and every view of the target database.  The *SelectOne* expression returns a single entity <T> on execution.  The *SelectMany* expression expects multiple results and returns an IList<T> on exection.  An explicit TOP(1) clause is appended to the resulting *SelectOne* SQL to ensure no more data is buffered for the data reader than the single result that was intended.
+When we talk about entities ins dbExpression we are referring to the data package classes that are generated via the scaffolding process.  By default, data package classes get generated for every table and view of the target database.  The *SelectOne* expression returns a single entity <T> on execution.  The *SelectMany* expression expects multiple results and returns an IList<T> on exection.  An explicit TOP(1) clause is appended to the resulting *SelectOne* SQL to ensure no additional data is buffered for the data reader than the single result that was intended.
 
 ### Select One Entity Expression
-```csharp
+```c#
 Person p = db.SelectOne<Person>()
 	.From(dbo.Person)
 	.Where(dbo.Person.Id == 1)
@@ -99,7 +99,7 @@ WHERE
 
 
 ### Select Many Entities Expression
-```csharp
+```c#
 IList<Person> people = db.SelectMany<Person>()
 	.From(dbo.Person)
 	.Where(dbo.Person.LastName == "Cartman")
@@ -134,10 +134,10 @@ WHERE
 
 
 ## Select One or Many Scalar Values
-Returning the single column from a table or view is achieved by providing a single dbExpression field to the *SelectOne* or *SelectMany* expressions.  The rusult is a single <T> or an IList<T> where T is the .NET CLR type that maps to the SQL column type.
+Returning the single column from a table or view is achieved by providing a single dbExpression field to the *SelectOne* or *SelectMany* expressions.  The rusult is a single \<T\> or an IList\<T\> where T is the .NET CLR type that maps to the SQL column type.
 
 ### Select One Scalar Value Expression
-```csharp
+```c#
 string firstName = db.SelectOne(dbo.Person.FirstName)
 	.From(dbo.Person)
 	.Where(dbo.Person.Id == 1)
@@ -162,7 +162,7 @@ WHERE
 
 
 ### Select Many Scalar Values Expression
-```csharp
+```c#
 IList<string> firstNames = db.SelectMany(dbo.Person.FirstName)
 	.From(dbo.Person)
 	.Where(dbo.Person.LastName == "Cartman")
@@ -191,7 +191,7 @@ We are using the term *dynamic projection* to describe an expression resulting i
 TODO: link to the aliasing section and the join section...
 
 ### Select One Dynamic Projection Expression
-```csharp
+```c#
 dynamic record = db.SelectOne(
 		dbo.Person.Id, 
 		dbo.Person.FirstName, 
@@ -222,7 +222,7 @@ WHERE
 
 
 ### Select Many Dynamic Projections Expression
-```csharp
+```c#
 IList<dynamic> records = db.SelectMany(
 			dbo.Person.Id, 
 			dbo.Person.FirstName, 
@@ -256,7 +256,7 @@ WHERE
 A dbExpression insert relies on the data packages generated via the scaffolding process.  In the example below, we load the *Person* object with data and pass it to the *Insert* expression.  The dbExpression framework handles the mapping and parametarization of the data and sends it to the target database as a *Merge* statement.  The Merge statement returns as output all the resulting columns, which are mapped back onto the person object.  This process allows us to return any data related to columns with an identity specification, computed column values, or data created with a server side default constraint.
 
 ### Insert Expression
-```csharp
+```c#
 var charlie = new Person()
 {
 	FirstName = "Charlie",
@@ -341,7 +341,7 @@ OUTPUT
 You can insert a batch of records with a single *InsertMany* expression.  *InsertMany* utilizes the same insert strategy as *InsertOne* described above.  Upon return of the the *InsertMany* execution all the suppied objects will have identity, computed and defaulted properties populated.
 
 ### Insert Many Expression
-```csharp
+```c#
 var sally = new Person()
 {
 	FirstName = "Sally",

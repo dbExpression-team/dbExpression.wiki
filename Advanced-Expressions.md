@@ -1,29 +1,97 @@
-## Joins
-Supported join operations:
+The topics in this section describe the advanced usage scenarios for dbExpression.  Each example demonstrates the c# based dbExpression operation and the translated SQL equivalent that would be sent to the database server for processing.
 
-### Left
-```csharp
-//select count of peoplethat DO NOT have an associated address
-int noAddressCount = db.SelectOne(db.fx.Count(db.Person.Id))
+## Joins
+dbExpression supports the following join operations: 
+* Left Join
+* Right Join
+* Inner Join
+* Full Join
+
+TODO: link to net core console application runable examples
+
+### Left Join
+```c#
+//select all people who do not have an address
+IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
     .LeftJoin(dbo.PersonAddress).On(dbo.PersonAddress.PersonId == dbo.Person.Id)
     .Where(dbo.PersonAddress.Id == DBNull.Value)
     .Execute();
 ```
 
-### Right
-```csharp
-//select a list of people within zip code 23242
-IList<Person> people = db.SelectMany<Person>()
-    .From(dbo.Person)
-    .RightJoin(dbo.PersonAddress).On(dbo.PersonAddress.PersonId == dbo.Person.Id)
-    .RightJoin(dbo.Address).On(dbo.Address.Id == dbo.PersonAddress.AddressId)
-    .Where(dbo.Address.Zip == "23242")
-    .Execute();
+<details>
+<summary>Left Join SQL</summary>
+
+```sql
+SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+	LEFT JOIN [dbo].[Person_Address] ON [dbo].[Person_Address].[PersonId] = [dbo].[Person].[Id]
+WHERE
+	[dbo].[Person_Address].[Id] IS NULL;
+```
+</details>
+
+---------------
+<br/>
+
+
+### Right Join
+```c#
+//get person credit limit info for people in zip 94043
+var info = db.SelectMany(
+    dbo.Person.Id,
+    dbo.Person.FirstName,
+    dbo.Person.LastName,
+    dbo.Person.CreditLimit,
+    dbo.Person.YearOfLastCreditLimitReview
+).From(dbo.Address)
+.RightJoin(dbo.PersonAddress).On(dbo.PersonAddress.AddressId == dbo.Address.Id)
+.RightJoin(dbo.Person).On(dbo.Person.Id == dbo.PersonAddress.PersonId)
+.Where(dbo.Address.Zip == zip & dbo.Address.AddressType == AddressType.Billing)
+.Execute();
+
+return info;
 ```
 
-### Inner
-```csharp
+<details>
+<summary>Right Join SQL</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview]
+FROM
+	[dbo].[Address]
+	RIGHT JOIN [dbo].[Person_Address] ON [dbo].[Person_Address].[AddressId] = [dbo].[Address].[Id]
+	RIGHT JOIN [dbo].[Person] ON [dbo].[Person].[Id] = [dbo].[Person_Address].[PersonId]
+WHERE
+	[dbo].[Address].[Zip] = @P1
+	AND
+	[dbo].[Address].[AddressType] = @P2;',N'@P1 varchar(10),@P2 int',@P1='94043',@P2=2
+```
+</details>
+
+---------------
+<br/>
+
+
+### Inner Join
+```c#
 //select all address records for person with id equal 1
 IList<Address> addresses = db.SelectMany<Address>()
     .From(dbo.Address)
@@ -32,33 +100,96 @@ IList<Address> addresses = db.SelectMany<Address>()
     .Execute();
 ```
 
-### Full
-```csharp
+<details>
+<summary>Inner Join SQL</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Address].[Id],
+	[dbo].[Address].[AddressType],
+	[dbo].[Address].[Line1],
+	[dbo].[Address].[Line2],
+	[dbo].[Address].[City],
+	[dbo].[Address].[State],
+	[dbo].[Address].[Zip],
+	[dbo].[Address].[DateCreated],
+	[dbo].[Address].[DateUpdated]
+FROM
+	[dbo].[Address]
+	INNER JOIN [dbo].[Person_Address] ON [dbo].[Person_Address].[AddressId] = [dbo].[Address].[Id]
+WHERE
+	[dbo].[Person_Address].[PersonId] = @P1;',N'@P1 int',@P1=1
+```
+</details>
+
+---------------
+<br/>
+
+
+### Full Join
+```c#
 //select data set for people's purchases
 var purchases = db.SelectMany(
         dbo.Person.Id,
         dbo.Person.FirstName,
         dbo.Person.LastName,
-        dbo.Purchase.Id, 
         dbo.Purchase.OrderNumber,
-        dbo.Purchase.PurchaseDate
+        db.fx.IsNull(dbo.Purchase.TotalPurchaseAmount, 0.0).As("TotalPurchaseAmount")
     )
     .From(dbo.Person)
     .FullJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
     .Execute();
 ```
 
-### Cross  TODO: CrossJoin needs fix (should not allow an On clause)
-```csharp
-//select the avg random price of any 2 product order
-// SELECT
-// AVG(p1.Price + p2.Price) AS AvgTwoItemPurchasePrice
-// FROM dbo.Product p1
-// CROSS JOIN dbo.Product p2
+<details>
+<summary>Full Join SQL</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Purchase].[OrderNumber],
+	ISNULL([dbo].[Purchase].[TotalPurchaseAmount], @P1) AS [PurchaseAmount]
+FROM
+	[dbo].[Person]
+	FULL JOIN [dbo].[Purchase] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id];',N'@P1 float',@P1=0
+```
+</details>
+
+---------------
+<br/>
+
+
+### Cross Join
+```c#
+//select all 2 product combinations price totals
+IList<double> prices = db.SelectMany(
+        (dbo.Product.As("p1").Price + dbo.Product.As("p2").Price)
+    )
+    .From(dbo.Product.As("p1"))
+    .CrossJoin(dbo.Product.As("p2"))
+    .Execute();
 ```
 
+<details>
+<summary>Cross Join SQL</summary>
+
+```sql
+SELECT
+	([p1].[Price] + [p2].[Price])
+FROM
+	[dbo].[Product] AS [p1]
+	CROSS JOIN [dbo].[Product] AS [p2];
+```
+</details>
+
+---------------
+<br/>
+
+
 ## Order By
-```csharp
+```c#
 //select all people ordered by last name desc
 IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
@@ -66,8 +197,35 @@ IList<Person> people = db.SelectMany<Person>()
     .Execute();
 ```
 
+<details>
+<summary></summary>
+
+```sql
+SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+ORDER BY
+	[dbo].[Person].[LastName] DESC;
+```
+</details>
+
+---------------
+<br/>
+
+
 ## Group BY
-```csharp
+```c#
 //select unique last names ordered asc
 IList<string> uniqueLastNames = db.SelectMany(dbo.Person.LastName)
     .From(dbo.Person)
@@ -76,65 +234,143 @@ IList<string> uniqueLastNames = db.SelectMany(dbo.Person.LastName)
     .Execute();
 ```
 
+<details>
+<summary></summary>
+
+```sql
+SELECT
+	[dbo].[Person].[LastName]
+FROM
+	[dbo].[Person]
+GROUP BY
+	[dbo].[Person].[LastName]
+ORDER BY
+	[dbo].[Person].[LastName] ASC;
+```
+</details>
+
+---------------
+<br/>
+
+
 ## Top
-```csharp
+//TODO: link to net core console app for runable examples
+
+```c#
 //select the top 5 purchases by dollar amount
 IList<Purchase> purchases = db.SelectMany<Purchase>()
     .Top(5)
     .From(dbo.Purchase)
     .OrderBy(dbo.Purchase.TotalPurchaseAmount.Desc)
     .Execute();
-
-//update the top 5 lowest credit limits to $1,000 where credit limit is currently less than $1,000
-int affected = db.Update(dbo.Person.CreditLimit.Set(1000))
-    .Top(5)
-    .Where(dbo.Person.CreditLimit < 1000)
-    .OderBy(dbo.Person.CreditLimt.Asc)
-    .Execute();
-
-//delete top 5 orphaned address records
-int affected = db.Delete()
-    .Top(5)
-    .From(dbo.Address)
-    .LeftJoin(dbo.PersonAddress).On(dbo.PersonAddress.AddressId == dbo.Address.Id)
-    .Where(dbo.PersonAddress.Id == DBNull.Value)
-    .Execute();
 ```
 
-## Pagination with Skip and Limit
-```csharp
+<details>
+<summary>Top SQL</summary>
+
+```sql
+SELECT TOP(5)
+	[dbo].[Purchase].[Id],
+	[dbo].[Purchase].[PersonId],
+	[dbo].[Purchase].[OrderNumber],
+	[dbo].[Purchase].[TotalPurchaseQuantity],
+	[dbo].[Purchase].[TotalPurchaseAmount],
+	[dbo].[Purchase].[PurchaseDate],
+	[dbo].[Purchase].[ShipDate],
+	[dbo].[Purchase].[ExpectedDeliveryDate],
+	[dbo].[Purchase].[TrackingIdentifier],
+	[dbo].[Purchase].[PaymentMethodType],
+	[dbo].[Purchase].[PaymentSourceType],
+	[dbo].[Purchase].[DateCreated],
+	[dbo].[Purchase].[DateUpdated]
+FROM
+	[dbo].[Purchase]
+ORDER BY
+	[dbo].[Purchase].[TotalPurchaseAmount] DESC;
+```
+</details>
+
+---------------
+<br/>
+
+
+## Pagination with Offset and Limit
+```c#
 IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
     .OrderBy(dbo.Person.DateCreated.Desc)
-    .Skip(0)
+    .Offset(10)
     .Limit(10)
     .Execute();
 ```
 
-## Aggregates
-Sum, Avg, Min, Max, Count, StDev, StDevP, Var, VarP
-```csharp
+<details>
+<summary>Pagination with Offset and Limit SQL</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+ORDER BY
+	[dbo].[Person].[DateCreated] DESC
+	OFFSET @P1 ROWS
+	FETCH NEXT @P2 ROWS ONLY;',N'@P1 int,@P2 int',@P1=10,@P2=10
+```
+</details>
+
+---------------
+<br/>
+
+
+## Aggregate Functions
+dbExpression currently supports the following aggregage functions:
+* Sum
+* Avg
+* Min
+* Max
+* Count
+* StDev
+* StDevP
+* Var
+* VarP
+
+TODO: Mentions db.fx static accessor
+TODO: link to net core console application runable examples
+
+```c#
 //select the avg total purchase amount
 double avgSale = db.SelectOne(db.fx.Avg(dbo.Purchase.TotalPurchaseAmount))
     .From(dbo.Purchase)
     .Execute();
-
-//select each persons max purchase amount
-var maxPurchases = db.SelectMany(
-        dbo.Person.Id,
-        dbo.Person.FirstName, 
-        dbo.Person.LastName,
-        db.fx.Max(dbo.Purchase.TotalPurchaseAmount).As("MaxPurchaseAmt")
-    )
-    .From(dbo.Person)
-    .InnerJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
-    .OrderBy(dbo.Person.LastName.Asc)
-    .GroupBy(dbo.Person.Id, dbo.Person.FirstName, dbo.Person.LastName)
-    .Execute();
 ```
+<details>
+<summary>Aggregate Function SQL</summary>
+
+```sql
+SELECT TOP(1)
+	AVG([dbo].[Purchase].[TotalPurchaseAmount])
+FROM
+	[dbo].[Purchase];
+```
+</details>
+
+---------------
+<br/>
+
 
 ## Having Clause
-```csharp
+```c#
 var maxPurchases = db.SelectMany(
         dbo.Person.Id,
         dbo.Person.FirstName, 
@@ -148,15 +384,46 @@ var maxPurchases = db.SelectMany(
     .Having(db.fx.Max(dbo.Purchase.TotalPurchaseAmount) >= 18.00)
     .Execute();
 ```
-        -   
+
+<details>
+<summary>Having Clause SQL</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	MAX([dbo].[Purchase].[TotalPurchaseAmount]) AS [MaxPurchaseAmt]
+FROM
+	[dbo].[Person]
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id]
+GROUP BY
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName]
+HAVING
+	MAX([dbo].[Purchase].[TotalPurchaseAmount]) >= @P1
+ORDER BY
+	[dbo].[Person].[LastName] ASC;',N'@P1 float',@P1=18
+```
+
+</details>
+  
+---------------
+<br/>
+
+
 ## Arithmetic
-+, -, *, /, %
-```csharp
+dbExpression supports server side arithmetic for the following arithmetic operators: +, -, *, /, %
+
+TODO: link to net core console application for runable examples using arithmetic in where, set, having, etc...
+
+```c#
 //select the product info (inventory on hand, price of inventory and projected margin on sales)
 var inventoryStats = db.SelectMany(
         dbo.Product.Id,
         dbo.Product.Name,
-        dbo.Product.Quantity.As("InventoryOnHand"),
+        dbo.Product.Quantity.As("QuantityOnHand"),
         (dbo.Product.Quantity * dbo.Product.Price).As("InventoryCost"),
         ((dbo.Product.Quantity * dbo.Product.ListPrice) - (dbo.Product.Quantity * dbo.Product.Price)).As("ProjectedMargin")
     )
@@ -164,8 +431,27 @@ var inventoryStats = db.SelectMany(
     .Execute();
 ```
 
+<details>
+<summary>Arithmetic SQL</summary>
+
+```sql
+SELECT
+	[dbo].[Product].[Id],
+	[dbo].[Product].[Name],
+	[dbo].[Product].[Quantity] AS [QuantityOnHand],
+	([dbo].[Product].[Quantity] * [dbo].[Product].[Price]) AS [InventoryCost],
+	(([dbo].[Product].[Quantity] * [dbo].[Product].[ListPrice]) - ([dbo].[Product].[Quantity] * [dbo].[Product].[Price])) AS [ProjectedMargin]
+FROM
+	[dbo].[Product];
+```
+</details>
+  
+---------------
+<br/>
+
+
 ## String Concatenation
-```csharp
+```c#
 //select person's full billing address 
 string fullAddress = db.SelectOne(
         dbo.Address.Line1 + " " + dbo.Address.Line2
@@ -177,40 +463,61 @@ string fullAddress = db.SelectOne(
     .Execute();
 ```
 
+<details>
+<summary></summary>
+
+```sql
+exec sp_executesql N'SELECT TOP(1)
+	(((((((([dbo].[Address].[Line1] + @P1) + ISNULL([dbo].[Address].[Line2], @P2)) 
+    + @P3) 
+    + [dbo].[Address].[City]) + @P4) + [dbo].[Address].[State]) + @P5) + [dbo].[Address].[Zip])
+FROM
+	[dbo].[Address]
+WHERE
+	[dbo].[Address].[Id] = @P6;',
+    N'@P1 char(1),@P2 char(1),@P3 char(2),@P4 char(2),@P5 char(1),@P6 int',@P1=' ',@P2=' ',@P3='
+    ',@P4=', ',@P5=' ',@P6=10
+```
+</details>
+  
+---------------
+<br/>
+
+
 ## Functions
-Concat
-Coalesce
-IsNull
-Current_Timestamp
-Floor
-Ceiling
-***
-Cast
-DateAdd
-DatePart
-DateDiff
-GetDate
-GetUtcDate
-SysDateTime
-SysDateTimeOffset
-SysUtcDateTime
-NewId
-```csharp
+dbExpression currently supports the following server side functions:
+* Concat
+* Coalesce
+* IsNull
+* Floor
+* Ceiling
+* Cast
+* Current_Timestamp
+* DateAdd
+* DatePart
+* DateDiff
+* GetDate
+* GetUtcDate
+* SysDateTime
+* SysDateTimeOffset
+* SysUtcDateTime
+* NewId
+
+TODO: mention db.fx static function accessor
+TODO: link to net core console application for full set of runable examples
+
+```c#
 //select total purchase amounts for each person
-var purchases = db.SelectMany(
-        dbo.Person.Id,
-        dbo.Person.FirstName,
-        dbo.Person.LastName,
-        db.fx.IsNull(db.fx.Sum(dbo.Purchase.TotalPurchaseAmount), 0.0).As("PurchaseAmount")
-    )
-    .From(dbo.Person)
-    .LeftJoin(dbo.Purchase).On(dbo.Person.Id == dbo.Purchase.PersonId)
-    .GroupBy(dbo.Person.Id, dbo.Person.FirstName, dbo.Person.LastName)
-    .Execute();
+
 ```
 
-## Aliasing
-```csharp
+<details>
+<summary></summary>
+
+</details>
+
+## Table Aliasing
+```c#
 //table aliasing
 var p1 = db.SelectOne(
         dbo.Person.As("p1").Id, 
@@ -218,27 +525,109 @@ var p1 = db.SelectOne(
     .From(dbo.Person.As("p1"))
     .Where(dbo.Person.As("p1").Id == 1)
     .Execute();
-
-//column aliasing: select full year members
-var fullYearMembers = db.SelectMany(
-        dbo.Person.Id,
-        (dbo.Person.FirstName + " " +  dbo.Person.LastName).As("FullName"),
-        dbo.Person.RegistrationDate.As("MemberSince")
-    )
-    .From(dbo.Person)
-    .Where(dbo.Person.RegistrationDate < DateTime.Now.AddYears(-1))
-    .Execute();
-
-//cross schema alias for identical table names
-var secureData = db.SelectMany(
-        dbo.Person.As("p1").Id,
-        (dbo.Person.As("p1").LastName + ", " + dbo.Person.As("p1").FirstName).As("FullName"),
-        sec.Person.As("p2").SSN.As("Social")
-    )
-    .From(dbo.Person.As("p1"))
-    .InnerJoin(sec.Person.As("p2")).On(sec.Person.As("p2").Id == dbo.Person.As("p1").Id)
-    .Execute();
 ```
 
+<details>
+<summary>Table Aliasing SQL</summary>
+
+```sql
+exec sp_executesql N'SELECT TOP(1)
+	[p1].[Id],
+	[p1].[FirstName]
+FROM
+	[dbo].[Person] AS [p1]
+WHERE
+	[p1].[Id] = @P1;',N'@P1 int',@P1=1
+```
+</details>
+  
+---------------
+<br/>
+
+
+## Column Aliasing
+```c#
+var result = db.SelectOne(
+			dbo.Purchase.PersonId,
+			dbo.Purchase.Id.As("PurchaseId"),
+			dbo.Purchase.TotalPurchaseAmount.As("PurchaseAmount")
+		)
+	.From(dbo.Purchase)
+	.Where(dbo.Purchase.PersonId == 9)
+	.Execute();
+```
+
+<details>
+<summary>Column Aliasing SQL</summary>
+
+```sql
+exec sp_executesql N'SELECT TOP(1)
+	[dbo].[Purchase].[PersonId],
+	[dbo].[Purchase].[Id] AS [PurchaseId],
+	[dbo].[Purchase].[TotalPurchaseAmount] AS [PurchaseAmount]
+FROM
+	[dbo].[Purchase]
+WHERE
+	[dbo].[Purchase].[PersonId] = @P1;',N'@P1 int',@P1=9
+```
+</details>
+  
+---------------
+<br/>
+
+
 ## Subqueries
-???
+
+```c#
+var vips = db.SelectMany(
+	dbo.Person.Id, 
+	dbo.Person.FirstName, 
+	dbo.Person.LastName,
+	dbex.Alias("t0", "TotalPurchase")
+	)
+.From(dbo.Person)
+.InnerJoin(
+	db.SelectMany(
+		dbo.Purchase.PersonId,
+		db.fx.Sum(dbo.Purchase.TotalPurchaseAmount).As("TotalPurchase")
+		)
+	.Top(100)
+	.From(dbo.Purchase)
+	.GroupBy(dbo.Purchase.PersonId)
+	.Having(db.fx.Sum(dbo.Purchase.TotalPurchaseAmount) > 25)
+	.OrderBy(db.fx.Sum(dbo.Purchase.TotalPurchaseAmount).Desc)
+).As("t0")
+.On(dbex.Alias("t0", "PersonId") == dbo.Person.Id)
+.Execute();
+```
+
+<datails>
+<summary>Subquery SQL</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[t0].[TotalPurchase]
+FROM
+	[dbo].[Person]
+	INNER JOIN (
+		SELECT TOP(100)
+			[dbo].[Purchase].[PersonId],
+			SUM([dbo].[Purchase].[TotalPurchaseAmount]) AS [TotalPurchase]
+		FROM
+			[dbo].[Purchase]
+		GROUP BY
+			[dbo].[Purchase].[PersonId]
+		HAVING
+			SUM([dbo].[Purchase].[TotalPurchaseAmount]) > @P1
+		ORDER BY
+			SUM([dbo].[Purchase].[TotalPurchaseAmount]) DESC
+	) AS [t0] ON [t0].[PersonId] = [dbo].[Person].[Id];',N'@P1 float',@P1=25
+```
+</details>
+  
+---------------
+<br/>
+

@@ -31,6 +31,7 @@ The *overrides* setting is an array of override object definitions.  These overr
    } 
 }
 ```
+
 ### apply.ignore
  * Data type: bool
  * Default value: false
