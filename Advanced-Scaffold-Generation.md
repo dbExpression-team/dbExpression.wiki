@@ -1,3 +1,6 @@
+TODO:  Explain scaffold generation at a high level
+See sample dbex.config.json files in the sample projects included within the db-ex repository source code [here](https://github.com/HatTrickLabs/db-ex/tree/release/0.7/samples/mssql).
+
 ## Working Directory
 The *workingDirectory* setting allows you to override your actual working directory context for code generation.  This config setting is optional and will default to the actual working directory of the command line or shell from which the generation process is executed.  The value can be absolute (fully qualified) or relative.  If a relative path is used, the path is relative to the dbex.config.json file.  Providing ``` "workingDirectory": "./" ``` would shift the working directory to the same path as the json config file that contains the setting.
 
@@ -87,5 +90,3 @@ The *objectType* value can be provided along with the *path* value to narrow the
 "path": "dbo.*.CreatedAt",
 "objectType": "TableColumn" //this path/objectType set resolves all column objects named 'CreatedAt' within all table objects within the dbo schema.
 ```
-See sample dbex.config.json files in the sample projects included within the db-ex repository source code [here](https://github.com/HatTrickLabs/db-ex/tree/release/1.0/samples/mssql).
-

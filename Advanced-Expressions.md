@@ -333,42 +333,6 @@ ORDER BY
 <br/>
 
 
-## Aggregate Functions
-dbExpression currently supports the following aggregage functions:
-* Sum
-* Avg
-* Min
-* Max
-* Count
-* StDev
-* StDevP
-* Var
-* VarP
-
-TODO: Mentions db.fx static accessor
-TODO: link to net core console application runable examples
-
-```c#
-//select the avg total purchase amount
-double avgSale = db.SelectOne(db.fx.Avg(dbo.Purchase.TotalPurchaseAmount))
-    .From(dbo.Purchase)
-    .Execute();
-```
-<details>
-<summary>Aggregate Function SQL</summary>
-
-```sql
-SELECT TOP(1)
-	AVG([dbo].[Purchase].[TotalPurchaseAmount])
-FROM
-	[dbo].[Purchase];
-```
-</details>
-
----------------
-<br/>
-
-
 ## Having Clause
 ```c#
 var maxPurchases = db.SelectMany(
@@ -484,8 +448,8 @@ WHERE
 <br/>
 
 
-## Functions
-dbExpression currently supports the following server side functions:
+## General Functions
+dbExpression currently supports the following general functions:
 * Concat
 * Coalesce
 * IsNull
@@ -507,14 +471,73 @@ TODO: mention db.fx static function accessor
 TODO: link to net core console application for full set of runable examples
 
 ```c#
-//select total purchase amounts for each person
+//set year of last credit review equal current year
+db.Update(
+		dbo.Person.YearOfLastCreditLimitReview.Set(
+				db.fx.DatePart(DateParts.Year, db.fx.GetDate())
+				)
+		)
+	.From(dbo.Person)
+	.Where(dbo.Person.Id == 1)
+	.Execute();
 
 ```
 
 <details>
-<summary></summary>
+<summary>General Function SQL</summary>
 
+```sql
+exec sp_executesql N'UPDATE
+	[dbo].[Person]
+SET
+	[YearOfLastCreditLimitReview] = DATEPART(year, GETDATE())
+FROM
+	[dbo].[Person]
+WHERE
+	[dbo].[Person].[Id] = @P1; 
+SELECT @@ROWCOUNT;',N'@P1 int',@P1=4
+```
 </details>
+
+---------------
+<br/>
+
+
+## Aggregate Functions
+dbExpression currently supports the following aggregage functions:
+* Sum
+* Avg
+* Min
+* Max
+* Count
+* StDev
+* StDevP
+* Var
+* VarP
+
+TODO: Mentions db.fx static accessor
+TODO: link to net core console application runable examples
+
+```c#
+//select the avg total purchase amount
+double avgSale = db.SelectOne(db.fx.Avg(dbo.Purchase.TotalPurchaseAmount))
+    .From(dbo.Purchase)
+    .Execute();
+```
+<details>
+<summary>Aggregate Function SQL</summary>
+
+```sql
+SELECT TOP(1)
+	AVG([dbo].[Purchase].[TotalPurchaseAmount])
+FROM
+	[dbo].[Purchase];
+```
+</details>
+
+---------------
+<br/>
+
 
 ## Table Aliasing
 ```c#
@@ -601,7 +624,7 @@ var vips = db.SelectMany(
 .Execute();
 ```
 
-<datails>
+<details>
 <summary>Subquery SQL</summary>
 
 ```sql
