@@ -6,10 +6,10 @@
 
 ## Scaffolding
 The dbExpression dotnet cli tool is used to generate a thin layer of code providing the foundation or 'scaffolding' that enables expression composition and entity mapping.
-Provided a simple json config file, the dbex tool connects to your target database, extracts the schema model, validates basic configuration requirements,
+Provided a simple json config file, the dbex CLI tool connects to your target database, extracts the schema model, validates basic configuration requirements,
 applies configured model overrides and generates source code scaffolding into your target project.
 
-At a high level, the scaffold code contains .NET C# representation of the entities within your target database.  The scaffold code contains data packages that represent your tables and views and all the plubming necessary to build expressions and map data to and from the underlying ADO .NET database connector.
+At a high level, the scaffold code contains .NET C# representation of the entities within your target database.  The scaffold code contains data packages that represent your tables and views and all the plumbing necessary to build expressions and map data to and from the underlying ADO .NET database connector.
 
 ## Preparing Scaffold Generation
 At a minimum, you will need a code generation configuration file *dbex.config.json* containing a valid connection string.  To get a basic *dbex.config.json* file you can run the following dbex cli command from your terminal:
