@@ -34,6 +34,15 @@
 * [Comparison Expressions](/HatTrickLabs/db-ex/wiki/Exploring-Filters#comparison-expressions)
 * [Filter Expression Composition](/HatTrickLabs/db-ex/wiki/Exploring-Filters#filter-expression-composition)
 * [Filter Usage Contexts](/HatTrickLabs/db-ex/wiki/Exploring-Filters#filter-usage-contexts)
+ 
+### [??? Other dbExpression Topics ???](/HatTrickLabs/db-ex/wiki/other-topics)
+* [Execution Pipeline](/HatTrickLabs/db-ex/wiki/other-topics#execution-pipeline)
+* [Custom Mapping](/HatTrickLabs/db-ex/wiki/other-topics#custom-mapping)
+* [dbex "helper" class](/HatTrickLabs/db-ex/wiki/other-topics#dbex)
+* [DBNull](/HatTrickLabs/db-ex/wiki/other-topics#dbnull)
+* [Runtime Configuration](/HatTrickLabs/db-ex/wiki/other-topics#runtime-configuration)
+* [Dependency Injection](/HatTrickLabs/db-ex/wiki/other-topics#dependency-injection)
+
 
 ### [Connections and Transactions](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions)
 * [Get and Manage Connections](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions#get-and-manage-a-connection)

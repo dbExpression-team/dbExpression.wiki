@@ -1,7 +1,7 @@
-The topics in this section describe the basic usage scenarios for dbExpression.  Each example demonstrates the c# based dbExpression operation and the translated SQL equivalent that would be sent to the database server for processing.
+The topics in this section describe the basic usage of dbExpression to build strongly-typed queries for execution against the target database.  Each example demonstrates the c# based dbExpression operation and the translated SQL equivalent that would be sent to the database server for processing.
 
 ## Updates
-dbExpression allows you to compose direct update statements against your target database.  Unlike typical ORM style frameworks, it is not standard procedure to retrieve data in order to issue an update.  The following expression issues an update to the *Person* table where * Person.Id * is equal to 1 and sets that persons credit limit to 25,000.  Execution of an update statement returns the affected row count.  It is also possible to perform arithemetic on the target database within the *Set* operation; if you needed to increase the person's credit limit by n%, the adjustment could still be accomplished without data retreival by utilizing server side arithmetic.  See the [Arithmetic](/HatTrickLabs/db-ex/wiki/Advanced-Expressions#arithmetic) section of this wiki for details on server side arithmetic.
+dbExpression allows you to compose direct update statements against your target database.  Unlike typical ORM style frameworks, it is not standard procedure to retrieve data in order to issue an update.  The following expression issues an update to the *Person* table where * Person.Id * is equal to 1 and sets that persons credit limit to 25,000.  Execution of an update statement returns the affected row count.  It is also possible to perform arithmetic on the target database within the *Set* operation; for example, if you needed to increase the person's credit limit by n%, the adjustment could still be accomplished without data retrieval by utilizing server side arithmetic.  See the [Arithmetic](/HatTrickLabs/db-ex/wiki/Advanced-Expressions#arithmetic) section for details on server side arithmetic.
 
 ### Update Expression
 ```c#
@@ -32,7 +32,7 @@ SELECT @@ROWCOUNT;',N'@P1 int,@P2 int',@P1=25000,@P2=1
 
 
 ## Deletes
-Similar to the update expressions described above, dbExpression allows you to compose and execute delete expressions without first retrieving the target records.  The following expression issues a delete to the *Purchase* table where *Purchase.Id* equals 9.  Execution of a delete expression returns the affected row count.
+Similar to the update expressions, dbExpression allows you to compose and execute delete expressions without first retrieving the target records.  The following expression issues a delete to the *Purchase* table where *Purchase.Id* equals 9.  Execution of a delete expression returns the affected row count.
 
 ### Delete Expression
 ```c#
@@ -61,7 +61,7 @@ SELECT @@ROWCOUNT;',N'@P1 int',@P1=9
 
 
 ## Select One or Many Entities
-When we talk about entities ins dbExpression we are referring to the data package classes that are generated via the scaffolding process.  By default, data package classes get generated for every table and view of the target database.  The *SelectOne* expression returns a single entity <T> on execution.  The *SelectMany* expression expects multiple results and returns an IList<T> on exection.  An explicit TOP(1) clause is appended to the resulting *SelectOne* SQL to ensure no additional data is buffered for the data reader than the single result that was intended.
+When we discuss entities in dbExpression we are referring to the data package classes (POCOs) that are generated via the scaffolding process.  By default, data package classes get generated for every table and view of the target database.  The *SelectOne* expression returns a single entity (type defined by the provided generic parameter) ```<T>``` on execution.  The *SelectMany* expression expects multiple results and returns an ```IList<T>``` on execution.  An explicit TOP(1) clause is appended to the resulting *SelectOne* SQL to ensure no additional data is buffered for the data reader than the single result that was intended.
 
 ### Select One Entity Expression
 ```c#
@@ -134,7 +134,7 @@ WHERE
 
 
 ## Select One or Many Scalar Values
-Returning the single column from a table or view is achieved by providing a single dbExpression field to the *SelectOne* or *SelectMany* expressions.  The rusult is a single \<T\> or an IList\<T\> where T is the .NET CLR type that maps to the SQL column type.
+Returning a single column value from a table or view is achieved by providing a single dbExpression field to the *SelectOne* or *SelectMany* expressions.  The result is a single ```<T>``` or an ```IList<T>``` where ```T``` is the .NET CLR type that maps to the SQL column type.
 
 ### Select One Scalar Value Expression
 ```c#
@@ -187,8 +187,7 @@ WHERE
 
 
 ## Select One or Many Dynamic Projections
-We are using the term *dynamic projection* to describe an expression resulting in the selection of one or many sets of fields for which no first class container exists.  Execution of the *SelectOne* or *SelectMany* expressions results in *dynamic* or *IList<dynamic>*.  The properties of the dynamic objects created in the expressions below will match the field names of the columns selected (Id, FirstName and LastName).  More advanced projections can be assembled using field aliasing and join expressions.
-TODO: link to the aliasing section and the join section...
+We use the term *dynamic projection* to describe an expression resulting in the selection of one or many sets of fields for which no first class data package class exists.  Execution of the *SelectOne* or *SelectMany* expressions results in ```dynamic``` or ```IList<dynamic>```.  The properties of the dynamic objects created in the expressions will match the field names of the columns selected (Id, FirstName and LastName).  More advanced projections can be assembled using field aliasing and join expressions as discussed in [Advanced Expressions](/Advanced-Expressions.md).
 
 ### Select One Dynamic Projection Expression
 ```c#
@@ -224,13 +223,13 @@ WHERE
 ### Select Many Dynamic Projections Expression
 ```c#
 IList<dynamic> records = db.SelectMany(
-			dbo.Person.Id, 
-			dbo.Person.FirstName, 
-			dbo.Person.LastName
-		)
-		.From(dbo.Person)
-		.Where(dbo.Person.LastName == "Cartman")
-		.Execute();	
+		dbo.Person.Id, 
+		dbo.Person.FirstName, 
+		dbo.Person.LastName
+	)
+	.From(dbo.Person)
+	.Where(dbo.Person.LastName == "Cartman")
+	.Execute();	
 ```
 
 <details>
@@ -253,7 +252,7 @@ WHERE
 
 
 ## Insert a Record
-A dbExpression insert relies on the data packages generated via the scaffolding process.  In the example below, we load the *Person* object with data and pass it to the *Insert* expression.  The dbExpression framework handles the mapping and parametarization of the data and sends it to the target database as a *Merge* statement.  The Merge statement returns as output all the resulting columns, which are mapped back onto the person object.  This process allows us to return any data related to columns with an identity specification, computed column values, or data created with a server side default constraint.
+A dbExpression insert expression relies on the data packages generated via the scaffolding process.  In the example below, we load the *Person* instance with data and pass it to the *Insert* expression.  The dbExpression framework handles the mapping and parameterization of the data and sends it to the target database as a *Merge* statement.  The Merge statement returns (as output) all the resulting columns, which are mapped back onto the person instance.  This process allows us to return data for columns with an identity specification, computed column values, data created with a server side default constraint, or data affected by a trigger.
 
 ### Insert Expression
 ```c#
@@ -268,9 +267,11 @@ var charlie = new Person()
 	RegistrationDate = DateTimeOffset.Now,
 	LastLoginDate = null,
 };
-//The peson table relies on an identity specification for the Id field (PK).  Here charlie.Id will be 0
-//Person also contains a DateCreated columns that is controlled with a server side default binding of: GETDATE()
+//The person table relies on an identity specification for the Id field (PK).  At this point, charlie.Id will be 0
+//Person also contains a DateCreated column that is controlled with a server side default binding of: GETDATE()
+
 db.Insert(charlie).Into(dbo.Person).Execute();
+
 //after the insert is executed, charlie.Id will contain the identity generated on the database server
 //charlie.DateCreated will contain the result of the default constraint applied to the column
 ```
@@ -338,7 +339,7 @@ OUTPUT
 
 
 ## Insert a Record Batch
-You can insert a batch of records with a single *InsertMany* expression.  *InsertMany* utilizes the same insert strategy as *InsertOne* described above.  Upon return of the the *InsertMany* execution all the suppied objects will have identity, computed and defaulted properties populated.
+You can insert a batch of records with a single *InsertMany* expression.  *InsertMany* utilizes the same insert strategy as *InsertOne* described above.  Upon return of the the *InsertMany* execution all the supplied objects will have identity, computed and default properties populated.
 
 ### Insert Many Expression
 ```c#
@@ -379,6 +380,7 @@ var lucy = new Person()
 };
 
 db.InsertMany(sally, linus, lucy).Into(dbo.Person).Execute();
+
 //all properties based on identity column specifications, default constraints or computed columns 
 //will be populated on execution.
 ```

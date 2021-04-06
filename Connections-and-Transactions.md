@@ -1,23 +1,23 @@
 ## Get and Manage a Connection
-When executing a singulare expression, there is typically no need to manually manage the underying connection.  If you call *.Execute()* on any expression without providing a connection, the execution pipeline handles aquiring, opening, closing and disposing the underlying connection for you.  For instances where direct management of the connection is needed, you can retrieve an ISqlConnection from *db.GetConnection()*.
+When executing a singular expression, there is typically no need to manually manage the underlying connection.  If you call *.Execute()* on any expression without providing a connection, the execution pipeline handles acquiring, opening, closing and disposing the underlying connection for you.  For instances where direct management of the connection is needed, you can retrieve an ISqlConnection from *db.GetConnection()*.
 ```c#
-using (ISqlConnection c = db.GetConnection())
+using (ISqlConnection connection = db.GetConnection())
 {
-    c.Open();
+    connection.Open();
     db.SelectOne(dbo.Person.LastName)
         .From(dbo.Person)
         .Where(dbo.Person.Id == 3)
-        .Execute(c);
-    c.Close(); //optional when inside using
+        .Execute(connection);
+    connection.Close(); //optional when inside using
 }
 ```
 
-The dbExpression execution pipeline is built directly on top of ADO.NET.  The *ISqlConnection* interface returned from the *db.GetConnection()* in the example above is an abastract representation of the underlying ADO.NET connection objects.  If for any reason you need one of the underlying types, you can easily get to them.
+The dbExpression execution pipeline is built directly on top of ADO.NET.  The *ISqlConnection* interface returned from the *db.GetConnection()* in the example above is an abstract representation of the underlying ADO.NET connection objects.  If for any reason you need one of the underlying types, you can easily get to them.
 ```c#
-using (ISqlConnection c = db.GetConnection())
+using (ISqlConnection connection = db.GetConnection())
 {
-    SqlConnector sc = (SqlConnector)c; //get the actual SqlConnector
-    IDbConnection idbConn = conn.DbConnection; //get the underlying ADO.NET IDbConnection
+    SqlConnector sc = (SqlConnector)connection; //get the actual SqlConnector
+    IDbConnection idbConn = connection.DbConnection; //get the underlying ADO.NET IDbConnection
     SqlConnection sqlConn = (SqlConnection)idbConn; //get the underlying ADO.NET SqlConnection
 }
 ```

@@ -1,11 +1,14 @@
-TODO:  Explain scaffold generation at a high level
-See sample dbex.config.json files in the sample projects included within the db-ex repository source code [here](https://github.com/HatTrickLabs/db-ex/tree/release/0.7/samples/mssql).
+Using the commands available with the dbExpression CLI tool, the tool will generate a thin layer of code providing the foundation or 'scaffolding' that enables expression composition and entity mapping.
+Given a simple json config file, the dbExpression CLI tool connects to your target database, extracts the schema model, validates basic configuration requirements,
+applies configured model overrides and generates source code scaffolding into your target project.
+
+See sample *dbex.config.json* files in the sample projects included within the dbExpression repository [here](https://github.com/HatTrickLabs/db-ex/tree/release/0.7/samples/mssql/NetCoreConsoleApp/dbex.config.json) and [here](https://github.com/HatTrickLabs/db-ex/tree/release/0.7/samples/mssql/ServerSideBlazorApp/dbex.config.json).
 
 ## Working Directory
-The *workingDirectory* setting allows you to override your actual working directory context for code generation.  This config setting is optional and will default to the actual working directory of the command line or shell from which the generation process is executed.  The value can be absolute (fully qualified) or relative.  If a relative path is used, the path is relative to the dbex.config.json file.  Providing ``` "workingDirectory": "./" ``` would shift the working directory to the same path as the json config file that contains the setting.
+The *workingDirectory* setting allows you to override your actual working directory context for code generation.  This config setting is optional and will default to the actual working directory of the command line or shell from which the generation process is executed.  The value can be absolute (fully qualified) or relative.  If a relative path is used, the path is relative to the dbex.config.json file.  Providing ``` "workingDirectory": "./" ``` would shift the working directory to the same path as the json config file.
 
 ## Output Directory
-The *outputDirectory** setting controls the output path of the generated code.  The value can be absolute (fully qualified) or relative to the current working directory.  If the provided path does not exist the tool will attempt to create the directory for you.  This config setting is optional and will default to *{workingDirector}/DbEx* if not provided.
+The *outputDirectory* setting controls the output path of the generated code.  The value can be absolute (fully qualified) or relative to the current working directory.  If the provided path does not exist the tool will attempt to create the directory for you.  This config setting is optional and will default to *{workingDirectory}/DbEx* if not provided.
 
 ## Root Namespace
 The *rootNamespace* setting controls the root namespace of the generated code.  This setting is optional and defaults to *DbEx* if not provided.
@@ -14,7 +17,7 @@ The *rootNamespace* setting controls the root namespace of the generated code.  
 The *enums* setting is an array of string values containing the fully qualified names of all enumerations you intend to use as clrType overrides for column to property mapping. Enumeration typed properties require special treatment and must be known at design time.
 
 ## Applying Overrides
-The *overrides* setting is an array of override object definitions.  These overrides allow detailed control of the mappping process between database schema and generated code.
+The *overrides* setting is an array of override object definitions.  These overrides allow detailed control of the generated scaffolding.
 
 ## Override Definition
 
@@ -49,21 +52,21 @@ The *overrides* setting is an array of override object definitions.  These overr
 
 ### apply.clrType
 * Data type: string
-* Default value: Mapped CLR type based on Sql column type. (TODO: provide a map ????)
+* Default value: Mapped CLR type based on Sql column type
 * Applicable to: Column, TableColumn, ViewColumn
-* Description: Allows for overriding the default mapped CLR type.  Mapping enumeration values to Sql string or integer is the most common use for the clrType override setting.  If the override value is a standard .NET CLR type (i.e. int, int?, string, DateTime, DateTime?, long, etc....) then you do not need to fully qualify the type name; however, if the type is a custom type like an enum, the type name must be fully qualified with the namespace. 
+* Description: Allows for overriding the default mapped CLR type.  Mapping enumeration values to Sql string or integer is the most common use for the clrType override setting.  If the override value is a standard .NET CLR type (i.e. int, int?, string, DateTime, DateTime?, long, etc....) then you do not need to fully qualify the type name; however, if the type is a custom type like an Enum, the type name must be a fully qualified type name. 
 
 ### apply.allowInsert
 * Data type: bool
 * Default value: true
 * Applicable to: TableColumn
-* Descrption: Allows you to flag a column as not insertable.  Setting *allowInsert* to false tells the code generation tool to ignore creating the scaffold code required to directly insert the column.  The most common use for this override is for table columns that are controlled by defaults.
+* Description: Allows flagging a column as not insertable.  Setting *allowInsert* to false tells the code generation tool to ignore creating the scaffold code required to directly insert the column.  The most common use for this override is for table columns that are controlled by defaults or are computed columns.
 
 ### apply.allowUpdate
 * Data type: bool
 * Default value: true
 * Applicable to: TableColumn
-* Descrption: Allows you to flag a column as not updateable.  Setting *allowUpdate* to false tells the code generation tool to ignore creating the scaffold code required to directly update the column.  The most common use for this override is for table columns that are controlled by triggers.
+* Description: Allows flagging a column as not updateable.  Setting *allowUpdate* to false tells the code generation tool to ignore creating the scaffold code required to directly update the column.  The most common use for this override is for table columns that are controlled by triggers or are computed columns.
 
 ### apply.interfaces
 * Data type: array of string
@@ -75,18 +78,23 @@ The *overrides* setting is an array of override object definitions.  These overr
 The *path* value is used to resolve the set of objects to which the override is applied.  The format of the value follows the top down flow of the objects within a database:
 schema.table|view.column.  The '*' (asterisk) character can be used within a path as a wildcard.  Providing a path of '.' (single period) will resolve the database object.
 ```json
-"path": "dbo.Person.Id" //resolves a single column named Id within the dbo.Person table
-"path": "dbo.*.Id"      //resolves all columns named Id for all table and view objects within the dbo schema
-"path": "dbo.*_*"       //resolves all table and view objects with names containing a _ (underscore) character within the dbo schema
-"path": "sec.P*"        //resolves all table objects with names starting with P within sec the schema
+"path": "dbo.Person.Id" //resolves a single column named 'Id' within the 'dbo.Person' table
+"path": "dbo.*.Id"      //resolves all columns named 'Id' for all tables and views within the 'dbo' schema
+"path": "dbo.*_*"       //resolves all tables and views with names containing a '_' (underscore) character within the dbo schema
+"path": "sec.P*"        //resolves all tables and views with names starting with P within sec the schema
 "path": "*"             //resolves all schema objects
 "path": "."             //resolves the database object (the root object)
-"path": "*.*.CreatedAt" //resolves all column objects named 'CreatedAt' within all table and view objects within all schemas
+"path": "*.*.CreatedAt" //resolves all column objects named 'CreatedAt' within all tables and views in all schemas
 ```
 
 ### to.objectType
 The *objectType* value can be provided along with the *path* value to narrow the focus of the resolved items to a specific type of database object.  Allowed values are Schema, Table, View, Column, TableColumn, ViewColumn (case insensitive).
 ```json
 "path": "dbo.*.CreatedAt",
-"objectType": "TableColumn" //this path/objectType set resolves all column objects named 'CreatedAt' within all table objects within the dbo schema.
+"objectType": "TableColumn" //this path/objectType set resolves all columns named 'CreatedAt' within all tables within the 'dbo' schema (this would NOT include any columns named 'CreatedAt' belonging to any view).
+```
+
+```json
+"path": "dbo.*.CreatedAt",
+"objectType": "ViewColumn" //this path/objectType set resolves all columns named 'CreatedAt' within all views within the 'dbo' schema (this would NOT include any columns named 'CreatedAt' belonging to any table).
 ```

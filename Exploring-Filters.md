@@ -19,7 +19,7 @@
 |%|Arithmetic|Modulus||
 
 ## Comparison Expressions
-Comparison operations within dbExpression must follow the same type check constraints as the .NET CLR enforces for any other comprarison expression.  For example, if a dbExpresion field represents an integer column within your database, comparing that field to a string literal would raise a compile time error.
+Comparison operations within dbExpression must follow the same type check constraints the .NET CLR enforces for any other comparison expression.  For example, if a dbExpresion field represents an integer column within your database, comparing that field to a string literal would raise a compile time error.
 ```c#
 ...Where(dbo.Person.Id == "4000")...
 ```
@@ -42,7 +42,7 @@ dbo.Person.Id == 3
 //DateTime field to DateTime field
 dbo.Person.DateCreated == dbo.Person.DateUpdated
 
-//artithmetic expression result to double literal
+//arithmetic expression result to double literal
 (dbo.Purchase.TotalPurchaseAmount * 2) < 100.0
 
 //aggregate function expression result to double literal
@@ -64,7 +64,7 @@ dbo.Address.Zip == "75000" | dbo.Address.Zip == "76000"
 dbo.Person.LastName.Like("E%") & dbo.Person.CreditLimit <= 15000
 ```
 
-Comparison operation precedence can be controlled with parenthesis.  The following expression retieves results for males within zip codes 80456 or 94043 and females within zip codes 10002 or 02801.
+Comparison operation precedence can be controlled with parenthesis.  The following expression retrieves results for males within zip codes 80456 or 94043 and females within zip codes 10002 or 02801.
 ```c#
 //( (Male AND (reside in Zip 80456 OR Zip 94043))  OR (Female AND (reside in Zip 10002 OR Zip 02801)) )
  (
@@ -75,7 +75,7 @@ Comparison operation precedence can be controlled with parenthesis.  The followi
 ```
 
 ## Filter Usage Contexts
-Filter expressions can be used in within three dbEpxression clauses: Where, On and Having.  The following code blocks contain examples of full expressions for each of the different clause contexts.
+Filter expressions can be used with three dbEpxression clauses: Where, On and Having.  The following examples demonstrate full expressions for each of the different clause types.
 
 ### Where Clause Filters
 ```c#

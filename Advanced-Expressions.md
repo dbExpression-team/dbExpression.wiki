@@ -1,4 +1,6 @@
-The topics in this section describe the advanced usage scenarios for dbExpression.  Each example demonstrates the c# based dbExpression operation and the translated SQL equivalent that would be sent to the database server for processing.
+The topics in this section describe advanced usage scenarios for dbExpression.  Each example demonstrates the c# based dbExpression operation and the translated SQL equivalent that would be sent to the database server for processing.
+
+See the [examples project](https://github.com/HatTrickLabs/db-ex/blob/release/0.7/samples/mssql/NetCoreConsoleApp/Examples/AdvancedExpressions) for the examples included below and additional examples demonstrating advanced usage of dbExpression.
 
 ## Joins
 dbExpression supports the following join operations: 
@@ -6,8 +8,6 @@ dbExpression supports the following join operations:
 * Right Join
 * Inner Join
 * Full Join
-
-TODO: link to net core console application runable examples
 
 ### Left Join
 ```c#
@@ -254,7 +254,6 @@ ORDER BY
 
 
 ## Top
-//TODO: link to net core console app for runable examples
 
 ```c#
 //select the top 5 purchases by dollar amount
@@ -334,6 +333,7 @@ ORDER BY
 
 
 ## Having Clause
+
 ```c#
 var maxPurchases = db.SelectMany(
         dbo.Person.Id,
@@ -378,9 +378,7 @@ ORDER BY
 
 
 ## Arithmetic
-dbExpression supports server side arithmetic for the following arithmetic operators: +, -, *, /, %
-
-TODO: link to net core console application for runable examples using arithmetic in where, set, having, etc...
+dbExpression supports server side arithmetic for the following arithmetic operators: ```+```, ```-```, ```*```, ```/```, ```%```
 
 ```c#
 //select the product info (inventory on hand, price of inventory and projected margin on sales)
@@ -450,6 +448,7 @@ WHERE
 
 ## General Functions
 dbExpression currently supports the following general functions:
+
 * Concat
 * Coalesce
 * IsNull
@@ -467,16 +466,16 @@ dbExpression currently supports the following general functions:
 * SysUtcDateTime
 * NewId
 
-TODO: mention db.fx static function accessor
-TODO: link to net core console application for full set of runable examples
+These functions are used in building expressions by using the special ```fx``` class, which is a member of the ```db``` database class. So, accessing the ```GetDate``` function is simply:
+```db.fx.GetDate()```
 
 ```c#
 //set year of last credit review equal current year
 db.Update(
-		dbo.Person.YearOfLastCreditLimitReview.Set(
-				db.fx.DatePart(DateParts.Year, db.fx.GetDate())
-				)
+	    dbo.Person.YearOfLastCreditLimitReview.Set(
+			db.fx.DatePart(DateParts.Year, db.fx.GetDate())
 		)
+	)
 	.From(dbo.Person)
 	.Where(dbo.Person.Id == 1)
 	.Execute();
@@ -515,8 +514,8 @@ dbExpression currently supports the following aggregage functions:
 * Var
 * VarP
 
-TODO: Mentions db.fx static accessor
-TODO: link to net core console application runable examples
+These functions are used in building expressions by using the special ```fx``` class, which is a member of the ```db``` database class. So, accessing the ```Sum``` function is simply:
+```db.fx.Sum(...)```
 
 ```c#
 //select the avg total purchase amount
