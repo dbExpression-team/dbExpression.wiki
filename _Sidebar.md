@@ -2,10 +2,13 @@
 
 ### [Getting Started](/HatTrickLabs/db-ex/wiki/Home)
 * [Introduction](/HatTrickLabs/db-ex/wiki/Home#introduction)
-* [Installation](/HatTrickLabs/db-ex/wiki/Home#installation)
+* [Installation](/HatTrickLabs/db-ex/wiki/Getting-Started#installation)
+* [Scaffolding](???)
+* [Runtime Configuration](/HatTrickLabs/db-ex/wiki/Getting-Started#configure-your-application)
+* [Your First Query](/HatTrickLabs/db-ex/wiki/Getting-Started#query-execution)
 * [Sync and Async](/HatTrickLabs/db-ex/wiki/Home#sync-vs-async-execution)
   
-### [Basic Expressions](/HatTrickLabs/db-ex/wiki/Basic-Expressions)
+### [Basic Queries](/HatTrickLabs/db-ex/wiki/Basic-Expressions)
 * [Updates](/HatTrickLabs/db-ex/wiki/Basic-Expressions#updates)
 * [Deletes](/HatTrickLabs/db-ex/wiki/Basic-Expressions#deletes)
 * [Select Entities](/HatTrickLabs/db-ex/wiki/Basic-Expressions#select-one-or-many-entities)
@@ -14,7 +17,7 @@
 * [Insert](/HatTrickLabs/db-ex/wiki/Basic-Expressions#insert-a-record)
 * [Batch Insert](/HatTrickLabs/db-ex/wiki/Basic-Expressions#insert-a-record-batch)
 
-### [Advanced Sql Expressions](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions)
+### [Advanced Queries](/HatTrickLabs/db-ex/wiki/Advanced-Sql-Expressions)
 * [Joins](/HatTrickLabs/db-ex/wiki/Advanced-Expressions#joins)
 * [Order By](/HatTrickLabs/db-ex/wiki/Advanced-Expressions#order-by)
 * [Group By](/HatTrickLabs/db-ex/wiki/Advanced-Expressions#group-by)
@@ -29,19 +32,23 @@
 * [Column Aliasing](/HatTrickLabs/db-ex/wiki/Advanced-Expressions#column-aliasing)
 * [Subqueries](/HatTrickLabs/db-ex/wiki/Advanced-Expressions#subqueries)
 
-### [Exploring Filters](/HatTrickLabs/db-ex/wiki/Exploring-Filters)
+### [Filters](/HatTrickLabs/db-ex/wiki/Exploring-Filters)
 * [Supported Operators](/HatTrickLabs/db-ex/wiki/Exploring-Filters#supported-filter-expression-operators)
 * [Comparison Expressions](/HatTrickLabs/db-ex/wiki/Exploring-Filters#comparison-expressions)
 * [Filter Expression Composition](/HatTrickLabs/db-ex/wiki/Exploring-Filters#filter-expression-composition)
 * [Filter Usage Contexts](/HatTrickLabs/db-ex/wiki/Exploring-Filters#filter-usage-contexts)
  
-### [??? Other dbExpression Topics ???](/HatTrickLabs/db-ex/wiki/other-topics)
-* [Execution Pipeline](/HatTrickLabs/db-ex/wiki/other-topics#execution-pipeline)
-* [Custom Mapping](/HatTrickLabs/db-ex/wiki/other-topics#custom-mapping)
-* [dbex "helper" class](/HatTrickLabs/db-ex/wiki/other-topics#dbex)
-* [DBNull](/HatTrickLabs/db-ex/wiki/other-topics#dbnull)
-* [Runtime Configuration](/HatTrickLabs/db-ex/wiki/other-topics#runtime-configuration)
-* [Dependency Injection](/HatTrickLabs/db-ex/wiki/other-topics#dependency-injection)
+### [Uncategorized](/HatTrickLabs/db-ex/wiki/other-topics)
+* [- dbex.Coerce](/HatTrickLabs/db-ex/wiki/other-topics#dbex)
+* [- DBNull](/HatTrickLabs/db-ex/wiki/other-topics#dbnull)
+* [x db.fx](???)
+* [- dbex.Alias](???)
+* [x dbex.SelectAllFor](???)
+* [x dbex.GetDefaultMappingFor](???)
+* [x dbex.BuildAssignmentsFor](???)
+* [x multiple schemas](???)
+* [x multiple databases](???)
+
 
 
 ### [Connections and Transactions](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions)
@@ -55,4 +62,19 @@
 * [Enum Declaration](/HatTrickLabs/db-ex/wiki/Advanced-Scaffold-Generation#enum-declaration)
 * [Applying Overrides](/HatTrickLabs/db-ex/wiki/Advanced-Scaffold-Generation#applying-overrides)
 * [Override Definition](/HatTrickLabs/db-ex/wiki/Advanced-Scaffold-Generation#override-definition)
+
+### [Advanced Runtime Configuration](/HatTrickLabs/db-ex/wiki/Runtime-Configuration)
+* [Configuration Options](/HatTrickLabs/db-ex/wiki/Runtime-Configuration#Configuration-Options)
+* [Dependency Injection](/HatTrickLabs/db-ex/wiki/Dependency-Injection)
+* [x Enum Conversion](???)
+
+### [Query Execution Pipelines](/HatTrickLabs/db-ex/wiki/other-topics#Query-Execution-Pipelines)
+* [Query Execution](/HatTrickLabs/db-ex/wiki/other-topics#Query-Execution-Pipelines#execute-and-execute-async-methods)
+* [Events](/HatTrickLabs/db-ex/wiki/other-topics#Query-Execution-Pipelines#events)
+* [Select](/HatTrickLabs/db-ex/wiki/other-topics#Query-Execution-Pipelines#select-query-execution-pipeline)
+* [Override Default Mapping](/HatTrickLabs/db-ex/wiki/other-topics#Query-Execution-Pipelines#select-query-execution-pipeline)
+* [Insert](/HatTrickLabs/db-ex/wiki/other-topics#Query-Execution-Pipelines#insert-query-execution-pipeline)
+* [Update](/HatTrickLabs/db-ex/wiki/other-topics#Query-Execution-Pipelines#update-query-execution-pipeline)
+* [Delete](/HatTrickLabs/db-ex/wiki/other-topics#Query-Execution-Pipelines#delete-query-execution-pipeline)
+
 

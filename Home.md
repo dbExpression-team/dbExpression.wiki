@@ -31,5 +31,3 @@ Working with dbExpression requires two different components:
 2) [dbExpression dotnet cli tool](https://www.nuget.org/profiles/HatTrickLabs) - Global install of the dotnet cli tool that enables database model extraction and scaffolding (code generation).
 
 Jump to the [Getting Started](/HatTrickLabs/db-ex/wiki/Getting-Started) section of this wiki for installation and setup instructions.
-
-  [1]: https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch

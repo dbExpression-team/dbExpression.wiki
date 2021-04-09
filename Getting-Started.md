@@ -43,20 +43,60 @@ The *-p* option can be excluded if your *dbex.config.json* file resides in your 
 ### What code is generated
 The scaffolding process generates classes for all of the following:
 * db - Database accessor class.  The root accessor for all your database expressions.
+* Query Types - the SQL operation to perform, one of SELECT (with selecting one or many variations), INSERT, UPDATE, or DELETE.
 * Entities - Data package classes (plain old class objects) that represent the tables and views within your target database.
 * Schema Expressions - Schema accessor classes for each schema within your target database.
 * Entity Expressions - Accessor classes for the tables and views within each schama.
 * Field Expressions - Accessor classes for the columns within each table and view.
 
-![Expression Composition](img/expr-comp.png)
+![Expression Composition](img/query-expression-composition.png)
 
-The default root namespace for the generated code is *DbEx*.  This default can be overridden in the *dbex.config.json* configuration file.   See the [Advanced Scaffold Generation](/HatTrickLabs/db-ex/wiki/Advanced-Scaffold-Generation) section for advanced scoffolding topics.
+The default root namespace for the generated code is ```DbEx```.  This default can be overridden in the *dbex.config.json* configuration file.   See the [Advanced Scaffold Generation](/HatTrickLabs/db-ex/wiki/Advanced-Scaffold-Generation) section for advanced scoffolding topics.
 
-## Examples
-The examples throughout the remainder of this wiki assume the existance of scaffolding code generated with the dbExpression CLI tool.  The CLI tool generates all the code necessary to write and execute expressions against your source database.  To build a local copy of the database used for these examples you can create an empty database named *MsSqlDbExTest* and build the schema with the file found [here](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/schema.sql) and load the sample database with data using the script found [here](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/data.sql) and [here](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/images.sql).
+## Configure your application
+
+dbExpression requires minimal application startup configuration to function:
+* A connection string so it can connect to the target database to execute SQL statements .
+* The runtime version of Microsoft SQL Server.
+
+The most basic startup configuration (console/daemon application):
+```c#
+class Program
+{
+    static void Main(string[] args)
+    {
+        var config = new ConfigurationBuilder()
+            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+            .Build();
+
+        dbExpression.Configure(
+            dbex => dbex.AddMsSql2019Database<SimpleConsoleDb>(
+                database => database.ConnectionString.Use(config.GetConnectionString("Default"))
+            )
+        );
+    }
+}
+```
+The configuration uses the static ```dbExpression``` class to configure the ```SimpleConsoleDb``` database (the type name that is the name of your database or the value provided as an override for the database name) as provided in scaffolded code.  In this configuration, dbExpression will be configured to execute SQL statements against Microsoft SQL Server version 2019 and will use the connection string named 'Default' from the ```appsettings.json``` file:
+```json
+{
+	"ConnectionStrings": {
+		"Default": "Data Source=(LocalDB)\\MSSQLLocalDB;Initial Catalog=SimpleConsoleDb;Integrated Security=true"
+	}
+}
+```
+See the [Advanced Runtime Configuration](/HatTrickLabs/db-ex/wiki/Advanced-Runtime-Configuration) section for advanced configuration topics.  Configuration has slightly different characteristics when running in an environment that uses dependency injection.  See the [Dependency Injection](/HatTrickLabs/db-ex/wiki/Dependency-Injection) section for discussion on configuring dbExpression with Microsoft's Dependency Injection.
+
+## Query Execution
+
+To execute a QueryExpression, simply add ```Execute()``` or ```ExecuteAsync()``` to the QueryExpression:
+
+![Expression Composition](img/query-expression-execution.png)
+
+Execution of this QueryExpression will select a single rowset of columns from the ```[dbo].[Person]``` table in the target database and map all rowset values to an instance of a ```Person``` entity.
 
 ## Sync vs Async Execution
-All dbExpression execution methods are exposed in synchronous and asynchronous variations.  To avoiding duplication, all the examples in this wiki will be presented with the synchronous API option.  Switching any example from sync to async is as simple as changing the ending *.Execute()* to *.ExecuteAsync()* as in the examples below.
+All dbExpression execution methods are exposed in synchronous and asynchronous variations.  To avoiding duplication, all the examples will be presented with the synchronous API option.  Switching any example from sync to async is as simple as changing the ending *.Execute()* to *.ExecuteAsync()* as in the examples below.
 
 #### Synchronous
 ```c#
@@ -67,3 +107,6 @@ Person p = db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.Id == 1).Exe
 ```c#
 Person p = await db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.Id == 1).ExecuteAsync();
 ```
+
+## Examples
+The examples throughout the remainder of this wiki assume the existance of scaffolding code generated with the dbExpression CLI tool.  The CLI tool generates all the code necessary to write and execute expressions against your source database.  To build a local copy of the database used for these examples you can create an empty database named *MsSqlDbExTest* and build the schema with the file found [here](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/schema.sql) and load the sample database with data using the script found [here](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/data.sql) and [here](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/images.sql).
