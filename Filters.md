@@ -1,32 +1,32 @@
 ## Supported Filter Operators
 
-|Operator|Type|Description|
-| --- |---|---|
-|==|Comparison|Is equal to|
-|!=|Comparison|Is not equal to|
-|>|Comparison|Is greater than|
-|<|Comparison|Is less than|
-|>=|Comparison|Is greater than or equal to|
-|<=|Comparison|Is less than or equal to|
-|&|Logical|AND|
-|\||Logical|OR|
-|Like|Logical|Like(...)|
-|!|Logical|Negation|
-|+|Arithmetic|Addition|
-|-|Arithmetic|Subtraction|
-|*|Arithmetic|Multiplication|
-|/|Arithmetic|Division
-|%|Arithmetic|Modulus||
+| Operator | Type        | Description                |
+|:--------:|-------------|----------------------------|
+|   ==     | Comparison  | Is equal to                |
+|   !=     | Comparison  | Is not equal to            |
+|   >      | Comparison  | Is greater than            |
+|   <      | Comparison  | Is less than               |
+|   >=     | Comparison  | Is greater than or equal to|
+|   <\=    | Comparison  | Is less than or equal to   |
+|   &      | Logical     | AND                        |
+|   \      | Logical     | OR                         |
+|   Like   | Logical     | Like(...)                  |
+|   !      | Logical     | Negation                   |
+|   +      | Arithmetic  | Addition                   |
+|   -      | Arithmetic  | Subtraction                |
+|   *      | Arithmetic  | Multiplication             |
+|   /      | Arithmetic  | Division                   |
+|   %      | Arithmetic  | Modulus                    |
 
 ## Comparison Expressions
-Comparison operations within dbExpression must follow the same type check constraints the .NET CLR enforces for any other comparison expression.  For example, if a dbExpresion field represents an integer column within your database, comparing that field to a string literal would raise a compile time error.
+Comparison operations within a QueryExpression must follow the same type check constraints the .NET CLR enforces for any other comparison expression.  For example, if a QueryExpression field represents an integer column within your database, comparing that field to a string literal would raise a compile time error.
 ```c#
 ...Where(dbo.Person.Id == "4000")...
 ```
-The above *Where* clause would cause a compilation error:  *CS0019	Operator '==' cannot be applied to operands of type 'PurchaseEntity.IdField' and 'string'*
+This would cause a compilation error:  ```CS0019 Operator '==' cannot be applied to operands of type 'PurchaseEntity.IdField' and 'string'```
 
 ## Filter Expression Composition
-The most basic dbExpression filter expression is a single comparison operation.  
+The most basic filter expression is a single comparison operation.  
 ```c#
  dbo.Person.Id == 3 
  ```
@@ -75,7 +75,7 @@ Comparison operation precedence can be controlled with parenthesis.  The followi
 ```
 
 ## Filter Usage Contexts
-Filter expressions can be used with three dbEpxression clauses: Where, On and Having.  The following examples demonstrate full expressions for each of the different clause types.
+Filter expressions can be used with three QueryExpression clauses: Where, On and Having.  The following examples demonstrate QueryExpressions for each of the different clause types.
 
 ### Where Clause Filters
 ```c#

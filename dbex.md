@@ -1,0 +1,431 @@
+## Coerce
+It is possible to logically construct a query that returns a CLR type that is different than the one inferred by dbExpression.  For example, let's say there is a 'Person' table in the database with a 'BirthDate' column that has a SQL DbType of ```DATETIMEOFFSET``` and allows null.  In this example, the following QueryExpression would return a value of type ```DateTime?```:
+```c#
+DateTime? birthDate = db.SelectOne(dbo.Person.BirthDate)
+    .From(dbo.Person)
+    .Execute();
+```
+  
+The resulting data type is just as expected.  But if the QueryExpression is logically changed to:
+```c#
+DateTime? birthDate = db.SelectOne(dbo.Person.BirthDate)
+    .From(dbo.Person)
+    .Where(dbo.Person.BirthDate != DBNull.Value)
+    .Execute();
+```
+Note that we added a ```Where``` predicate that specifies the birth date can't be null.  But our return type is still ```DateTime?```.  This works, but we would like the return type to be the non-nullable version; i.e. ```DateTime```.  The reason it returns the nullable version is there is no correlation (and really can't be) between any ```Where``` predicates or ```Join``` conditions and the inferred return type.  So, the response could be handled in this way:
+
+```c#
+DateTime? nullableBirthDate = db.SelectOne(dbo.Person.BirthDate)
+    .From(dbo.Person)
+    .Where(dbo.Person.BirthDate != DBNull.Value)
+    .Execute();
+    
+DateTime birthDate = nullableBirthDate.Value;
+```
+But this may be less than ideal.  To account for this, dbExpression exposes a ```Coerce``` operation, which flips the data type from nullable to non-nullable (and vice versa).  Using the ```Coerce``` operation, the QueryExpression returns the preferred ```DateTime``` instead of a ```DateTime?```:
+```c#
+DateTime birthDate = db.SelectOne(dbex.Coerce(dbo.Person.BirthDate))
+    .From(dbo.Person)
+    .Where(dbo.Person.BirthDate != DBNull.Value)
+    .Execute();
+```
+
+## Alias
+dbExpression supports aliasing for columns, tables, and subqueries.  the ```dbex.Alias``` method is commonly used in conjunction with subqueries.  The use of ```dbex.Alias``` is discussed in full detail in the [Aliasing](/Aliasing) section.
+
+## Default Mapping for Entities
+When building and executing QueryExpressions to return entities, the ```dbex.GetDefaultMappingFor``` method returns an ```Action``` delegate that uses the scaffolded mapping mechanism to map rowset data to an instance of an entity.  This method is useful when the default mapping should be applied, but some changes to the entity need to be made before returning from execution (using a custom mapping delegate).
+```c#
+IList<Person> persons = db.SelectMany<Person>()
+    .From(dbo.Person)
+    .Execute(reader => 
+        { 
+            var person = new Person(); 
+            dbex.GetDefaultMappingFor(dbo.Person).Invoke(reader, person);
+            if (DateTime.UtcNow.Year - person.YearOfLastCreditLimitReview > 5)
+            {
+                person.CreditLimit = 0;
+            }
+            return person; 
+        }
+    );
+```
+
+<summary>SQL statement</summary>
+<details>
+
+```sql
+SELECT
+	[dbo].[Person].[Id]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated]
+	,[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+;
+```
+</details>
+
+The ```dbex.GetDefaultMappingFor``` method is more useful, and is more commonly used in conjunction with [```dbex.SelectAllFor```](/Uncategorized#select-all).
+
+## Select All
+When executing QueryExpressions and returning entities, simply using an entity based QueryExpression works fine:
+```c#
+IList<Person> persons = db.SelectMany<Person>()
+    .From(dbo.Person)
+    .Execute();
+```
+But, there is an equivalent method to return exactly the same thing:
+```c#
+IList<Person> persons = db.SelectMany(
+        dbex.SelectAllFor(dbo.Person)
+    )
+    .From(dbo.Person)
+    .Execute(reader => 
+        { 
+            var person = new Person(); 
+            dbex.GetDefaultMappingFor(dbo.Person).Invoke(reader, person); 
+            return person; 
+        }
+    );
+```
+Both of these strategies continue to work as modifications to the schema are made and the code is kept in-sync with those change through scaffolding via the dbExpression CLI tool.  For example, if a new field is added too or removed from the 'Person' table, these will continue to work as expected.  While the second example works, it doesn't have good readability and it's not as easy to discern what is happening as compared to the first example.
+
+*So why are we covering this?*
+
+Sometimes it's useful to return additional properties in a single query, but guard for future schema changes.  For example, a QueryExpression that returns a list of 'Person's and *additionally* includes the state of their mailing address:
+```c#
+IList<(Person, StateType?)> persons = db.SelectMany(
+        dbex.SelectAllFor(dbo.Person),
+        dbo.Address.State
+    )
+    .From(dbo.Person)
+    .LeftJoin(dbo.PersonAddress).On(dbo.Person.Id == dbo.PersonAddress.PersonId)
+    .LeftJoin(dbo.Address).On(dbo.PersonAddress.Id == dbo.Address.Id & dbo.Address.AddressType == AddressType.Mailing)
+    .Execute(reader => 
+        { 
+            var person = new Person(); 
+            dbex.GetDefaultMappingFor(dbo.Person).Invoke(reader, person);
+            var state = reader.ReadField().GetValue<StateType?>();
+            return (person, state); 
+        }
+    );
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated]
+	,[dbo].[Person].[DateUpdated]
+	,[dbo].[Address].[State]
+FROM
+	[dbo].[Person]
+	LEFT JOIN [dbo].[Person_Address] ON [dbo].[Person].[Id] = [dbo].[Person_Address].[PersonId]
+	LEFT JOIN [dbo].[Address] ON [dbo].[Person_Address].[Id] = [dbo].[Address].[Id]
+	AND
+	[dbo].[Address].[AddressType] = @P1
+;',N'@P1 int',@P1=1
+```
+</details>
+
+If the QueryExpression had been written where the fields of 'dbo.Person' were all enumerated:
+```c#
+IList<(Person, StateType?)> persons = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Person.FirstName,
+        dbo.Person.LastName,
+        dbo.Person.BirthDate,
+        dbo.Person.GenderType,
+        dbo.Person.CreditLimit,
+        dbo.Person.YearOfLastCreditLimitReview,
+        dbo.Person.RegistrationDate,
+        dbo.Person.LastLoginDate,
+        dbo.Person.DateCreated,
+        dbo.Person.DateUpdated
+        dbo.Address.State
+    )
+    .From(dbo.Person)
+    .LeftJoin(dbo.PersonAddress).On(dbo.Person.Id == dbo.PersonAddress.PersonId)
+    .LeftJoin(dbo.Address).On(dbo.PersonAddress.Id == dbo.Address.Id & dbo.Address.AddressType == AddressType.Mailing)
+    .Execute(reader => 
+        { 
+            var person = new Person(); 
+            {
+                Id = reader.ReadField().GetValue<long>(),
+                FirstName = reader.ReadField().GetValue<string>(),
+                LastName = reader.ReadField().GetValue<string>(),
+                BirthDate = reader.ReadField().GetValue<DateTime?>(),
+                GenderType = reader.ReadField().GetValue<GenderType?>(),
+                CreditLimit = reader.ReadField().GetValue<double?>(),
+                YearOfLastCreditLimitReview = reader.ReadField().GetValue<int?>(),
+                RegistrationDate = reader.ReadField().GetValue<DateTime>(),
+                LastLoginDate = reader.ReadField().GetValue<DateTime?>(),
+                DateCreated = reader.ReadField().GetValue<DateTime>(),
+                DateUpdated = reader.ReadField().GetValue<DateTime>(),
+            };
+            var state = reader.ReadField().GetValue<StateType?>();
+            return (person, state); 
+        }
+    );
+```
+If a schema change was made to introduce a non-nullable column of ```SqlDbType``` ```Currency``` named 'DiscountToApplyToGrossPurchaseAmount', any executed QueryExpressions would not retrieve or map the value.  All 'Person' instances retrieved using this QueryExpression would contain the default value for 'DiscountToApplyToGrossPurchaseAmount', which could result in incorrect calculations for purchases.
+
+Using ```dbex.SelectAllFor``` returns all columns/fields from 'dbo.Person'; effectively a ```SELECT *```.  Any column additions or deletes from 'dbo.Person' will be reflected in entity based QueryExpressions and when using ```dbex.SelectAllFor```. So, using this approach ensures schema changes do not introduce breaking changes to the business rules and/or processes.
+
+```dbex.SelectAllFor``` includes an overload that provides aliasing functionality.  This is useful when selecting from more than one table, and the resulting rowset has more than one column with the same name and mapping to ```dynamic``` objects.  For example:
+
+```c#
+IList<dynamic> person_purchases = db.SelectMany(
+        dbex.SelectAllFor(dbo.Person),
+        dbo.Purchase.Id,
+        dbo.Purchase.PurchaseDate
+    )
+    .From(dbo.Person)
+    .InnerJoin(dbo.Purchase).On(dbo.Person.Id == dbo.Purchase.PersonId)
+    .Execute();
+    
+//execution of this would cause the following runtime exception during mapping to a dynamic object:
+//HatTrick.DbEx.Sql.DbExpressionException : An element with the same key 'Id' already exists in the ExpandoObject.
+```
+This can be corrected by using a [column alias](/Aliasing#column-aliasing) on ```dbo.Purchase.Id```:
+```c#
+IList<dynamic> person_purchases = db.SelectMany(
+        dbex.SelectAllFor(dbo.Person),
+        dbo.Purchase.Id.As("PurchaseId"),
+        dbo.Purchase.PurchaseDate
+    )
+    .From(dbo.Person)
+    .InnerJoin(dbo.Purchase).On(dbo.Person.Id == dbo.Purchase.PersonId)
+    .Execute();
+```
+<details>
+<summary>SQL Statement</summary>
+
+```sql
+SELECT
+	[dbo].[Person].[Id]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated]
+	,[dbo].[Person].[DateUpdated]
+	,[dbo].[Purchase].[Id] AS [PurchaseId]
+	,[dbo].[Purchase].[PurchaseDate]
+FROM
+	[dbo].[Person]
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
+;
+```
+</details>
+But, another option is to change the name of the 'Id' column on 'Person' by using a delegate to provide a column alias:
+
+```c#
+IList<dynamic> person_purchases = db.SelectMany(
+        dbex.SelectAllFor(dbo.Person, name => name == nameof(dbo.Person.Id) ? "PersonId" : name),
+        dbo.Purchase.Id,
+        dbo.Purchase.PurchaseDate
+    )
+    .From(dbo.Person)
+    .InnerJoin(dbo.Purchase).On(dbo.Person.Id == dbo.Purchase.PersonId)
+    .Execute();
+```
+<details>
+<summary>SQL Statement</summary>
+
+```sql
+SELECT
+	[dbo].[Person].[Id] AS [PersonId]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated]
+	,[dbo].[Person].[DateUpdated]
+	,[dbo].[Purchase].[Id]
+	,[dbo].[Purchase].[PurchaseDate]
+FROM
+	[dbo].[Person]
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
+;
+```
+</details>
+
+Or prepend an alias to all columns for 'Person': 
+```c#
+IList<dynamic> person_purchases = db.SelectMany(
+        dbex.SelectAllFor(dbo.Person, "Person_"),
+        dbo.Purchase.Id,
+        dbo.Purchase.PurchaseDate
+    )
+    .From(dbo.Person)
+    .InnerJoin(dbo.Purchase).On(dbo.Person.Id == dbo.Purchase.PersonId)
+    .Execute();
+```
+<details>
+<summary>SQL Statement</summary>
+
+```sql
+SELECT
+	[dbo].[Person].[Id] AS [Person_Id]
+	,[dbo].[Person].[FirstName] AS [Person_FirstName]
+	,[dbo].[Person].[LastName] AS [Person_LastName]
+	,[dbo].[Person].[BirthDate] AS [Person_BirthDate]
+	,[dbo].[Person].[GenderType] AS [Person_GenderType]
+	,[dbo].[Person].[CreditLimit] AS [Person_CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview] AS [Person_YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate] AS [Person_RegistrationDate]
+	,[dbo].[Person].[LastLoginDate] AS [Person_LastLoginDate]
+	,[dbo].[Person].[DateCreated] AS [Person_DateCreated]
+	,[dbo].[Person].[DateUpdated] AS [Person_DateUpdated]
+	,[dbo].[Purchase].[Id]
+	,[dbo].[Purchase].[PurchaseDate]
+FROM
+	[dbo].[Person]
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
+;
+```
+</details>
+
+*This would result in dynamic objects where all property names start with 'Person_', which may not be desirable*.
+
+The ```dbex.SelectAllFor``` is also useful when selecting ```dynamic``` objects when using multiple ```dbex.SelectAllFor``` methods that cause property name collisions:
+
+```c#
+
+static string alias(string entity, string name)
+    {
+        switch (name)
+        {
+            case nameof(dbo.Person.Id):
+            case nameof(dbo.Person.DateCreated):
+            case nameof(dbo.Person.DateUpdated):
+            case nameof(dbo.Purchase.PersonId): return $"{entity}{name}";
+            default: return name;
+        }
+    };
+
+IList<dynamic> person_purchases = db.SelectMany(
+        dbex.SelectAllFor(dbo.Person, name => alias(nameof(Person), name))
+        .Concat(dbex.SelectAllFor(dbo.Purchase, name => alias(nameof(Purchase), name)))
+    )
+    .From(dbo.Person)
+    .InnerJoin(dbo.Purchase).On(dbo.Person.Id == dbo.Purchase.PersonId)
+    .Execute();
+    
+```
+
+<details>
+<summary>SQL Statement</summary>
+
+```sql
+SELECT
+	[dbo].[Person].[Id] AS [PersonId]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated] AS [PersonDateCreated]
+	,[dbo].[Person].[DateUpdated] AS [PersonDateUpdated]
+	,[dbo].[Purchase].[Id] AS [PurchaseId]
+	,[dbo].[Purchase].[PersonId] AS [PurchasePersonId]
+	,[dbo].[Purchase].[OrderNumber]
+	,[dbo].[Purchase].[TotalPurchaseQuantity]
+	,[dbo].[Purchase].[TotalPurchaseAmount]
+	,[dbo].[Purchase].[PurchaseDate]
+	,[dbo].[Purchase].[ShipDate]
+	,[dbo].[Purchase].[ExpectedDeliveryDate]
+	,[dbo].[Purchase].[TrackingIdentifier]
+	,[dbo].[Purchase].[PaymentMethodType]
+	,[dbo].[Purchase].[PaymentSourceType]
+	,[dbo].[Purchase].[DateCreated] AS [PurchaseDateCreated]
+	,[dbo].[Purchase].[DateUpdated] AS [PurchaseDateUpdated]
+FROM
+	[dbo].[Person]
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
+;
+```
+</details>
+
+## Update Assignments via Entity Comparison
+By design, dbExpression does not provide any entity change tracking features.  However, dbExpression does provide a feature to allow for constructing an UPDATE operation based on the delta of property values between two entities.
+
+```c#
+...
+var person = db.SelectOne<Person>()
+     .From(dbo.Person)
+     .Where(dbo.Person.Id == 1)
+     .Execute();
+
+...
+
+//change some properties on the person instance
+person.CreditLimit = 5000;
+person.YearOfLastCreditLimitReview = DateTime.UtcNow.Year;
+
+...
+
+var currentDbState = db.SelectOne<Person>()
+    .From(dbo.Person)
+    .Where(dbo.Person.Id == person.Id)
+    .Execute();
+
+var updateFields = dbex.BuildAssignmentsFor(dbo.Person).From(currentDbState).To(person);
+
+//update based on the comparison.  updateFields will contain a SET for CreditLimit and YearOfLastCreditLimitReview
+db.Update(
+        updateFields
+    )
+    .From(dbo.Person)
+    .Where(dbo.Person.Id == unchanged.Id)
+    .Execute();
+```
+<summary>SQL Statement</summary>
+<details>
+
+```sql
+exec sp_executesql N'UPDATE
+	[dbo].[Person]
+SET
+	[CreditLimit] = @P1,
+	[YearOfLastCreditLimitReview] = @P2
+FROM
+	[dbo].[Person]
+WHERE
+	[dbo].[Person].[Id] = @P3
+
+; SELECT @@ROWCOUNT;',N'@P1 int,@P2 int,@P3 int',@P1=5000,@P2=2021,@P3=1
+```
+</details>
+

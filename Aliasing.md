@@ -1,0 +1,216 @@
+The aliasing of columns, tables, and subqueries in QueryExpressions is required when a QueryExpression would result in a SQL statement that results in ambiguity to the target database engine and/or mapping operations with returned rowsets.  dbExpression supports field aliasing, table aliasing, and subquery aliasing to help with these situations.
+
+### Column Aliasing
+Column aliasing in dbExpression can be used to eliminate ambiguity in identical column names in a returned rowset, or to simply change the name of a column in a returned rowset.  For example, the following QueryExpression would return two columns with a name of 'Id':
+
+```c#
+IList<dynamic> purchases = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Person.LastName,
+        dbo.Purchase.Id,
+        dbo.Purchase.TotalPurchaseAmount
+    )
+    .From(dbo.Purchase)
+    .InnerJoin(dbo.Person).On(dbo.Purchase.PersonId == dbo.Person.Id)
+    .Execute();
+    
+//execution of this would cause the following runtime exception during mapping to a dynamic object:
+//HatTrick.DbEx.Sql.DbExpressionException : An element with the same key 'Id' already exists in the ExpandoObject.
+```
+This can be corrected by providing a field-level alias on one (or more) of the 'Id' fields by using the ```As(string alias)``` method:
+```c#
+IList<dynamic> purchases = db.SelectMany(
+        dbo.Person.Id.As("PersonId"),
+        dbo.Person.LastName,
+        dbo.Purchase.Id,
+        dbo.Purchase.TotalPurchaseAmount
+    )
+    .From(dbo.Purchase)
+    .InnerJoin(dbo.Person).On(dbo.Purchase.PersonId == dbo.Person.Id)
+    .Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+	[dbo].[Person].[Id] AS [PersonId]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Purchase].[Id]
+	,[dbo].[Purchase].[TotalPurchaseAmount]
+FROM
+	[dbo].[Purchase]
+	INNER JOIN [dbo].[Person] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id]
+;
+```
+</details>
+
+This QueryExpression will execute without exception, and the returned dynamic objects will each of properties named ```PersonId``` and ```Id``` (and ```LastName``` and ```TotalPurchaseAmount```).
+
+### Table Aliasing
+Table aliasing in dbExpression eliminates ambiguity in identical table names in a SQL statement.  For example, the following QueryExpression would fail during execution because the database engine cannot process the SQL statement with two tables named 'Person':
+
+```c#
+IList<dynamic> persons = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Person.FirstName,
+        dbo.Person.LastName,
+        sec.Person.SocialSecurityNumber
+    )
+    .From(dbo.Person)
+    .InnerJoin(sec.Person).On(dbo.Person.Id == sec.Person.Id)
+    .Execute();
+    
+//execution of this would cause the following runtime exception during execution:
+//System.Data.SqlClient.SqlException : The objects "sec.Person" and "dbo.Person" in the FROM clause have the same exposed names. Use correlation names to distinguish them.
+```
+By aliasing one of the tables, the query will execute without exception:
+```c#
+IList<dynamic> persons = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Person.FirstName,
+        dbo.Person.LastName,
+        sec.Person.As("secure").SocialSecurityNumber // <- use table alias for sec.Person to retrieve column
+    )
+    .From(dbo.Person)
+    .InnerJoin(sec.Person.As("secure")) // <- establish table alias for sec.Person
+        .On(dbo.Person.Id == sec.Person.As("secure").Id)  // <- use table alias for sec.Person in join condition
+    .Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+	[dbo].[Person].[Id]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[secure].[SSN] AS [SocialSecurityNumber]
+FROM
+	[dbo].[Person]
+	INNER JOIN [sec].[Person] AS [secure] ON [dbo].[Person].[Id] = [secure].[Id]
+;
+```
+</details>
+
+The QueryExpression can be simplified by using a variable to reference the table alias (produces an identical SQL statement):
+```c#
+var secPerson = sec.Person.As("secure");
+
+IList<dynamic> persons = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Person.FirstName,
+        dbo.Person.LastName,
+        secPerson.SocialSecurityNumber
+    )
+    .From(dbo.Person)
+    .InnerJoin(secPerson).On(dbo.Person.Id == secPerson.Id)
+    .Execute();
+```
+
+### Subquery Aliasing
+When using subqueries, providing an alias for the subquery is required by database engines.  dbExpression supports the aliasing of subqueries to enable simple and complex QueryExpressions. Let's look at the following (fairly) complex QueryExpression:
+
+```c#
+int year = 2021;
+int purchaseCount = 3;  //any person making 3 or more purchases in a calendar year are considered VIP customers
+
+db.SelectMany(
+        dbo.Person.Id.As("PersonId"),
+        (dbo.Person.FirstName + " " + dbo.Person.LastName).As("FullName"),
+        dbex.Alias("vips", "PurchaseCount"),
+        dbex.Alias("vips", "PurchaseYear")
+    )
+    .From(dbo.Person)
+    .InnerJoin(
+        db.SelectMany(
+            dbo.Purchase.PersonId,
+            db.fx.DatePart(DateParts.Year, dbo.Purchase.PurchaseDate).As("PurchaseYear"),
+            db.fx.Count(dbo.Purchase.Id).As("PurchaseCount")
+        )
+        .From(dbo.Purchase)
+        .GroupBy(
+            dbo.Purchase.PersonId,
+            db.fx.DatePart(DateParts.Year, dbo.Purchase.PurchaseDate)
+        )
+        .Having(
+            db.fx.Count(dbo.Purchase.PurchaseDate) >= purchaseCount
+            & db.fx.DatePart(DateParts.Year, dbo.Purchase.PurchaseDate) == year
+        )
+    ).As("vips").On(dbo.Person.Id == dbex.Alias("vips", "PersonId"))
+    .OrderBy(
+        dbo.Person.LastName,
+        dbo.Person.FirstName,
+        dbex.Alias("vips", "PurchaseCount").Desc
+    );
+
+```
+This query is retrieving a list of persons (customers) who have made 3 or more purchases in the year 2021 - these are considered "vip" customers in this example.
+
+The "outer" ```SelectMany```
+```
+...
+    dbo.Person.Id.As("PersonId"),
+    (dbo.Person.FirstName + " " + dbo.Person.LastName).As("FullName"),
+    dbex.Alias("vips", "PurchaseCount"),
+    dbex.Alias("vips", "PurchaseYear")
+...
+```
+
+uses field aliasing to alias 'Id' as 'PersonId' and the concatenation of 'FirstName' and 'LastName' as 'FullName', but to return columns from the subquery, the use of the special ```dbex.Alias``` method is required.  In the "first" INNER JOIN, we join an aggregation query that gets a count of purchases by person by year.
+
+```
+...
+    dbo.Purchase.PersonId,
+    db.fx.DatePart(DateParts.Year, dbo.Purchase.PurchaseDate).As("PurchaseYear"),
+    db.fx.Count(dbo.Purchase.Id).As("PurchaseCount")
+...
+```
+The selected fields use field aliasing to alias these as ```PurchaseYear``` and ```PurchaseCount```.  The subquery is aliased using ```As(string alias)``` to alias the subquery as 'vips'.  The join condition between the "outer" query and the subquery uses ```dbex.Alias``` to ensure a valid ON condition:
+```
+...
+    .On(dbo.Person.Id == dbex.Alias("vips", "PersonId"))
+...
+```
+The subquery alias of 'vip' enables the aliasing of the subquery fields in the "outer" ```SelectMany```:
+```
+...
+    dbex.Alias("vips", "PurchaseCount"),
+    dbex.Alias("vips", "PurchaseYear")
+...
+```
+The outer query is wrapped up by ordering by 'LastName' and 'FirstName' ascending, and using ```dbex.Alias``` to order by the 'PurchaseCount' field descending.
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id] AS [PersonId]
+	,(([dbo].[Person].[FirstName] + @P1) + [dbo].[Person].[LastName]) AS [FullName]
+	,[vips].[PurchaseCount]
+	,[vips].[PurchaseYear]
+FROM
+	[dbo].[Person]
+	INNER JOIN (
+		SELECT
+			[dbo].[Purchase].[PersonId]
+			,DATEPART(year, [dbo].[Purchase].[PurchaseDate]) AS [PurchaseYear]
+			,COUNT([dbo].[Purchase].[Id]) AS [PurchaseCount]
+		FROM
+			[dbo].[Purchase]
+		GROUP BY
+			[dbo].[Purchase].[PersonId]
+			,DATEPART(year, [dbo].[Purchase].[PurchaseDate])
+		HAVING
+			COUNT([dbo].[Purchase].[PurchaseDate]) >= @P2
+			AND
+			DATEPART(year, [dbo].[Purchase].[PurchaseDate]) = @P3
+	) AS [vips] ON [dbo].[Person].[Id] = [vips].[PersonId]
+ORDER BY
+	[dbo].[Person].[LastName] ASC
+	,[dbo].[Person].[FirstName] ASC
+	,[vips].[PurchaseCount] DESC
+;',N'@P1 char(1),@P2 int,@P3 int',@P1=' ',@P2=3,@P3=2019
+```
+</details>

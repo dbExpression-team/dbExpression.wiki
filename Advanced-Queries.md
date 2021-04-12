@@ -1,4 +1,4 @@
-The topics in this section describe advanced usage scenarios for dbExpression.  Each example demonstrates the c# based dbExpression operation and the translated SQL equivalent that would be sent to the database server for processing.
+This section describe advanced usage scenarios for dbExpression.  Each example demonstrates the c# based dbExpression operation and the translated SQL equivalent that would be sent to the database server for processing.
 
 See the [examples project](https://github.com/HatTrickLabs/db-ex/blob/release/0.7/samples/mssql/NetCoreConsoleApp/Examples/AdvancedExpressions) for the examples included below and additional examples demonstrating advanced usage of dbExpression.
 
@@ -20,7 +20,7 @@ IList<Person> people = db.SelectMany<Person>()
 ```
 
 <details>
-<summary>Left Join SQL</summary>
+<summary>Left Join SQL Statement</summary>
 
 ```sql
 SELECT
@@ -66,7 +66,7 @@ return info;
 ```
 
 <details>
-<summary>Right Join SQL</summary>
+<summary>Right Join SQL Statement</summary>
 
 ```sql
 exec sp_executesql N'SELECT
@@ -101,7 +101,7 @@ IList<Address> addresses = db.SelectMany<Address>()
 ```
 
 <details>
-<summary>Inner Join SQL</summary>
+<summary>Inner Join SQL Statement</summary>
 
 ```sql
 exec sp_executesql N'SELECT
@@ -142,7 +142,7 @@ var purchases = db.SelectMany(
 ```
 
 <details>
-<summary>Full Join SQL</summary>
+<summary>Full Join SQL Statement</summary>
 
 ```sql
 exec sp_executesql N'SELECT
@@ -173,7 +173,7 @@ IList<double> prices = db.SelectMany(
 ```
 
 <details>
-<summary>Cross Join SQL</summary>
+<summary>Cross Join SQL Statement</summary>
 
 ```sql
 SELECT
@@ -252,6 +252,49 @@ ORDER BY
 ---------------
 <br/>
 
+## Having Clause
+
+```c#
+var maxPurchases = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Person.FirstName, 
+        dbo.Person.LastName,
+        db.fx.Max(dbo.Purchase.TotalPurchaseAmount).As("MaxPurchaseAmt")
+    )
+    .From(dbo.Person)
+    .InnerJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
+    .OrderBy(dbo.Person.LastName.Asc)
+    .GroupBy(dbo.Person.Id, dbo.Person.FirstName, dbo.Person.LastName)
+    .Having(db.fx.Max(dbo.Purchase.TotalPurchaseAmount) >= 18.00)
+    .Execute();
+```
+
+<details>
+<summary>Having Clause SQL Statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	MAX([dbo].[Purchase].[TotalPurchaseAmount]) AS [MaxPurchaseAmt]
+FROM
+	[dbo].[Person]
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id]
+GROUP BY
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName]
+HAVING
+	MAX([dbo].[Purchase].[TotalPurchaseAmount]) >= @P1
+ORDER BY
+	[dbo].[Person].[LastName] ASC;',N'@P1 float',@P1=18
+```
+
+</details>
+
+---------------
+<br/>
 
 ## Top
 
@@ -265,7 +308,7 @@ IList<Purchase> purchases = db.SelectMany<Purchase>()
 ```
 
 <details>
-<summary>Top SQL</summary>
+<summary>Top SQL Statement</summary>
 
 ```sql
 SELECT TOP(5)
@@ -304,7 +347,7 @@ IList<Person> people = db.SelectMany<Person>()
 ```
 
 <details>
-<summary>Pagination with Offset and Limit SQL</summary>
+<summary>Pagination with Offset and Limit SQL Statement</summary>
 
 ```sql
 exec sp_executesql N'SELECT
@@ -331,54 +374,13 @@ ORDER BY
 ---------------
 <br/>
 
-
-## Having Clause
-
-```c#
-var maxPurchases = db.SelectMany(
-        dbo.Person.Id,
-        dbo.Person.FirstName, 
-        dbo.Person.LastName,
-        db.fx.Max(dbo.Purchase.TotalPurchaseAmount).As("MaxPurchaseAmt")
-    )
-    .From(dbo.Person)
-    .InnerJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
-    .OrderBy(dbo.Person.LastName.Asc)
-    .GroupBy(dbo.Person.Id, dbo.Person.FirstName, dbo.Person.LastName)
-    .Having(db.fx.Max(dbo.Purchase.TotalPurchaseAmount) >= 18.00)
-    .Execute();
-```
-
-<details>
-<summary>Having Clause SQL</summary>
-
-```sql
-exec sp_executesql N'SELECT
-	[dbo].[Person].[Id],
-	[dbo].[Person].[FirstName],
-	[dbo].[Person].[LastName],
-	MAX([dbo].[Purchase].[TotalPurchaseAmount]) AS [MaxPurchaseAmt]
-FROM
-	[dbo].[Person]
-	INNER JOIN [dbo].[Purchase] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id]
-GROUP BY
-	[dbo].[Person].[Id],
-	[dbo].[Person].[FirstName],
-	[dbo].[Person].[LastName]
-HAVING
-	MAX([dbo].[Purchase].[TotalPurchaseAmount]) >= @P1
-ORDER BY
-	[dbo].[Person].[LastName] ASC;',N'@P1 float',@P1=18
-```
-
-</details>
-  
----------------
-<br/>
-
-
 ## Arithmetic
-dbExpression supports server side arithmetic for the following arithmetic operators: ```+```, ```-```, ```*```, ```/```, ```%```
+dbExpression supports server side arithmetic for the following arithmetic operators: 
+* addtion (```+```)
+* subtraction (```-```)
+* multiplication (```*```)
+* division (```/```)
+* modulus (```%```)
 
 ```c#
 //select the product info (inventory on hand, price of inventory and projected margin on sales)
@@ -394,7 +396,7 @@ var inventoryStats = db.SelectMany(
 ```
 
 <details>
-<summary>Arithmetic SQL</summary>
+<summary>Arithmetic SQL Statement</summary>
 
 ```sql
 SELECT
@@ -407,10 +409,9 @@ FROM
 	[dbo].[Product];
 ```
 </details>
-  
+
 ---------------
 <br/>
-
 
 ## String Concatenation
 ```c#
@@ -426,7 +427,7 @@ string fullAddress = db.SelectOne(
 ```
 
 <details>
-<summary></summary>
+<summary>String Contatentation SQL Statement</summary>
 
 ```sql
 exec sp_executesql N'SELECT TOP(1)
@@ -441,13 +442,12 @@ WHERE
     ',@P4=', ',@P5=' ',@P6=10
 ```
 </details>
-  
+
 ---------------
 <br/>
 
-
 ## General Functions
-dbExpression currently supports the following general functions:
+dbExpression currently supports the following general Microsoft SQL Server functions:
 
 * Concat
 * Coalesce
@@ -466,14 +466,13 @@ dbExpression currently supports the following general functions:
 * SysUtcDateTime
 * NewId
 
-These functions are used in building expressions by using the special ```fx``` class, which is a member of the ```db``` database class. So, accessing the ```GetDate``` function is simply:
-```db.fx.GetDate()```
+These functions are available for building QueryExpressions by using the ```fx``` property, a member of the ```db``` database class. So, accessing the ```GetDate``` function is simply ```db.fx.GetDate()```.
 
 ```c#
 //set year of last credit review equal current year
 db.Update(
 	    dbo.Person.YearOfLastCreditLimitReview.Set(
-			db.fx.DatePart(DateParts.Year, db.fx.GetDate())
+			db.fx.DatePart(DateParts.Year, db.fx.GetDate()) // <- use db.fx to access the DatePart function
 		)
 	)
 	.From(dbo.Person)
@@ -483,7 +482,7 @@ db.Update(
 ```
 
 <details>
-<summary>General Function SQL</summary>
+<summary>General Function SQL Statement</summary>
 
 ```sql
 exec sp_executesql N'UPDATE
@@ -503,7 +502,7 @@ SELECT @@ROWCOUNT;',N'@P1 int',@P1=4
 
 
 ## Aggregate Functions
-dbExpression currently supports the following aggregage functions:
+dbExpression currently supports the following aggregate functions:
 * Sum
 * Avg
 * Min
@@ -514,8 +513,7 @@ dbExpression currently supports the following aggregage functions:
 * Var
 * VarP
 
-These functions are used in building expressions by using the special ```fx``` class, which is a member of the ```db``` database class. So, accessing the ```Sum``` function is simply:
-```db.fx.Sum(...)```
+These functions are available for building QueryExpressions by using the ```fx``` property, a member of the ```db``` database class. So, accessing the ```Sum``` function is simply ```db.fx.Sum(...)```.
 
 ```c#
 //select the avg total purchase amount
@@ -524,7 +522,7 @@ double avgSale = db.SelectOne(db.fx.Avg(dbo.Purchase.TotalPurchaseAmount))
     .Execute();
 ```
 <details>
-<summary>Aggregate Function SQL</summary>
+<summary>Aggregate Function SQL Statement</summary>
 
 ```sql
 SELECT TOP(1)
@@ -537,68 +535,8 @@ FROM
 ---------------
 <br/>
 
-
-## Table Aliasing
-```c#
-//table aliasing
-var p1 = db.SelectOne(
-        dbo.Person.As("p1").Id, 
-        dbo.Person.As("p1").FirstName)
-    .From(dbo.Person.As("p1"))
-    .Where(dbo.Person.As("p1").Id == 1)
-    .Execute();
-```
-
-<details>
-<summary>Table Aliasing SQL</summary>
-
-```sql
-exec sp_executesql N'SELECT TOP(1)
-	[p1].[Id],
-	[p1].[FirstName]
-FROM
-	[dbo].[Person] AS [p1]
-WHERE
-	[p1].[Id] = @P1;',N'@P1 int',@P1=1
-```
-</details>
-  
----------------
-<br/>
-
-
-## Column Aliasing
-```c#
-var result = db.SelectOne(
-			dbo.Purchase.PersonId,
-			dbo.Purchase.Id.As("PurchaseId"),
-			dbo.Purchase.TotalPurchaseAmount.As("PurchaseAmount")
-		)
-	.From(dbo.Purchase)
-	.Where(dbo.Purchase.PersonId == 9)
-	.Execute();
-```
-
-<details>
-<summary>Column Aliasing SQL</summary>
-
-```sql
-exec sp_executesql N'SELECT TOP(1)
-	[dbo].[Purchase].[PersonId],
-	[dbo].[Purchase].[Id] AS [PurchaseId],
-	[dbo].[Purchase].[TotalPurchaseAmount] AS [PurchaseAmount]
-FROM
-	[dbo].[Purchase]
-WHERE
-	[dbo].[Purchase].[PersonId] = @P1;',N'@P1 int',@P1=9
-```
-</details>
-  
----------------
-<br/>
-
-
 ## Subqueries
+dbExpression supports subqueries in QueryExpressions.  The general form of subqueries in a JOIN condition:
 
 ```c#
 var vips = db.SelectMany(
@@ -624,7 +562,7 @@ var vips = db.SelectMany(
 ```
 
 <details>
-<summary>Subquery SQL</summary>
+<summary>Subquery SQL statement</summary>
 
 ```sql
 exec sp_executesql N'SELECT
@@ -649,7 +587,124 @@ FROM
 	) AS [t0] ON [t0].[PersonId] = [dbo].[Person].[Id];',N'@P1 float',@P1=25
 ```
 </details>
+
+Subqueries are discussed in more detail in [Subquery Aliasing](/Aliasing#subquery-aliasing)
   
 ---------------
 <br/>
+
+## Null Handling
+With dbExpression, it is necessary to use the ```DBNull``` type in certain conditions.  This is because to the CLR, ```null``` can be just about anything, from any object to any nullable primitive.  For example, the following QueryExpression will not compile as the right side of the equality can be just about anything, and dbExpression constrains what is accepted to ensure valid SQL statements.
+```c#
+db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == null).Execute();
+//generates the following compile error:
+//CS0034 Operator '==' is ambiguous on operands of type 'PersonEntity.LastLoginDateField' and '<null>'
+```
+dbExpression requires clarity on types, therefore the use of ```null``` should be replaced with ```DBNull.Value``` when it is expected to produce a SQL statement with a server side ```NULL```.  While you can cast a ```null``` as a specific type, it is *preferable* to use ```DBNull.Value```.  The following expressions are both valid and produce identical SQL statements:
+```c#
+//it is known that the equality comparison is to a type of DateTime? as we are casting a CLR null to DateTime?
+db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == (DateTime?)null).Execute();
+
+//equality comparison is to a DBNull.Value, which is fully understood by dbExpression
+db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == DBNull.Value).Execute();
+```
+<details>
+<summary>SQL Statement</summary>
+
+```sql
+SELECT TOP(1)
+	[dbo].[Person].[Id]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated]
+	,[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+WHERE
+	[dbo].[Person].[LastLoginDate] IS NULL
+;
+```
+</details>
+
+<br/>
+
+> It is *preferable* to use ```DBNull.Value``` instead of a cast operation to ```null```.  In some cases, there is no choice but to use ```DBNull.Value```, the compiler will indicate when.
+
+## Multiple Schemas
+dbExpression supports QueryExpressions using more than one schema.  For example, the following QueryExpression uses fields from the 'dbo' and 'sec' schema:
+```c#
+IList<dynamic> purchases = db.SelectMany(
+    sec.Person.Id,
+    sec.Person.SocialSecurityNumber,            
+    dbo.Purchase.PurchaseDate,
+    dbo.Purchase.OrderNumber,
+    dbo.Purchase.TotalPurchaseAmount
+)
+.From(sec.Person)
+.InnerJoin(dbo.Purchase).On(sec.Person.Id == dbo.Purchase.PersonId)
+.Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+	[sec].[Person].[Id]
+	,[sec].[Person].[SSN] AS [SocialSecurityNumber]
+	,[dbo].[Purchase].[PurchaseDate]
+	,[dbo].[Purchase].[OrderNumber]
+	,[dbo].[Purchase].[TotalPurchaseAmount]
+FROM
+	[sec].[Person]
+	INNER JOIN [dbo].[Purchase] ON [sec].[Person].[Id] = [dbo].[Purchase].[PersonId]
+;
+```
+</details>
+
+## Multiple Databases
+Using multiple databases with dbExpression is completely feasible.  There is nothing inherent to dbExpresssion that precludes the use of multiple databases.  However, namespace collisions are likely.  This is because (by default) scaffolding produces a database accessor named 'db' to use for fluently build QueryExpressions.  If you have scaffolded more than one database, both databases will expose a 'db' entry point for fluently building QueryExpressions.  The .NET compiler will not understand how to handle 'db' originating from two distinct namespaces.  There are two solutions:
+* *using alias directive(s)* at the top of any file that uses two or more databases
+* apply an override to scaffolding to generate a different database accessor for one (or more) of the databases
+
+### Using Alias Directive
+For example, given two databases that have been scaffolded with ```rootNamespace``` values 'ACME.Customer' and 'ACME.Sales'([see scaffold generation](/Advanced-Scaffold-Generation#root-namespace)).  When scaffolded using the dbExpression CLI tool, both of these will contain a 'db' class ('ACME.Customer.DataService.db' and 'ACME.Sales.DataService.db').  To use both of these in a single file and remove ambiguity to the compiler, add a *using alias directive* to the top of the file for each database (and utilized schemas if they have the same name):
+
+```c#
+...
+using ACME.Customer.DataService;
+using ACME.Customer.dboData;
+using ACME.Sales.DataService;
+using ACME.Sales.dboData;
+...
+
+using customerDb = ACME.Customer.DataService.db; // <- using alias directive for Customer database
+using customerDbo = ACME.Customer.dboDataService.dbo; // <- using alias directive for Sales database
+
+using salesDb = ACME.Sales.DataService.db; // <- using alias directive for dbo schema in Customer database
+using salesDbo = ACME.Sales.dboDataService.dbo; // <- using alias directive for dbo schema in Sales database
+
+namespace ACME.CRM
+{
+    public (Customer, IList<Orders>) GetOrdersByCustomerId(int customerId)
+    {
+        Customer customer = customerDb.SelectMany<Customer>())  // <- 'customerDb' instead of 'db'
+            .From(customerDbo.Customer)  // <- 'customerDbo' instead of 'dbo'
+            .Execute();
+            
+        IList<Order> orders = salesDb.SelectMany<Order>())  // <- 'salesDb' instead of 'db'
+            .From(salesDbo.Order)  // <- 'salesDbo' instead of 'dbo'
+            .Where(salesDbo.Order.CustomerIdentifier == customer.Identifier)
+            .Execute();
+            
+        return (customer, orders);
+    }
+}
+```
+
 
