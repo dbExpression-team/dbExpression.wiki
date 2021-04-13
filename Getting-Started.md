@@ -51,7 +51,7 @@ The scaffolding process generates classes for all of the following:
 
 ![Expression Composition](img/query-expression-composition.png)
 
-The default root namespace for the generated code is ```DbEx```.  This default can be overridden in the *dbex.config.json* configuration file.   See the [Advanced Scaffold Generation](/HatTrickLabs/db-ex/wiki/Advanced-Scaffold-Generation) section for advanced scoffolding topics.
+The default root namespace for the generated code is ```DbEx```.  This default can be overridden in the *dbex.config.json* configuration file.   See the [Advanced Scaffold Generation](Advanced-Scaffold-Generation) section for advanced scoffolding topics.
 
 ## Configure your application
 
@@ -93,20 +93,62 @@ To execute a QueryExpression, simply add ```Execute()``` or ```ExecuteAsync()```
 
 ![Expression Composition](img/query-expression-execution.png)
 
-Execution of this QueryExpression will select a single rowset of columns from the ```[dbo].[Person]``` table in the target database and map all rowset values to an instance of a ```Person``` entity.
+Execution of this QueryExpression will select a single rows from the ```[dbo].[Person]``` table in the target database and map all values to an instance of a ```Person``` entity.
+
+```c#
+Person person = db.SelectOne<Person>()
+    .From(dbo.Person)
+    .Where(dbo.Person.Id == 3)
+    .Execute();
+```
+The QueryExpression assembled as a SQL statement:
+```sql
+exec sp_executesql N'SELECT TOP(1)
+	[dbo].[Person].[Id]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated]
+	,[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+WHERE
+	[dbo].[Person].[Id] = @P1
+;',N'@P1 int',@P1=3
+```
+And a little ```Console.WriteLine``` action, and we can see the values of the ```Person``` entity:
+```c#
+Console.WriteLine($"{person.FirstName} {person.LastName} was born on {person.BirthDate.Value.ToShortDateString()}.");
+//OUTPUT:
+//Kyle Broflovski was born on 3/1/1996.
+```
 
 ## Sync vs Async Execution
 All dbExpression execution methods are exposed in synchronous and asynchronous variations.  To avoiding duplication, all the examples will be presented with the synchronous API option.  Switching any example from sync to async is as simple as changing the ending *.Execute()* to *.ExecuteAsync()* as in the examples below.
 
 #### Synchronous
 ```c#
-Person p = db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.Id == 1).Execute();
+Person p = db.SelectOne<Person>()
+    .From(dbo.Person)
+    .Where(dbo.Person.Id == 1)
+    .Execute();
 ```
 
 #### Asynchronous
 ```c#
-Person p = await db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.Id == 1).ExecuteAsync();
+Person p = await db.SelectOne<Person>()
+    .From(dbo.Person)
+    .Where(dbo.Person.Id == 1)
+    .ExecuteAsync();
 ```
 
 ## Examples
-The examples throughout the remainder of this wiki assume the existance of scaffolding code generated with the dbExpression CLI tool.  The CLI tool generates all the code necessary to write and execute expressions against your source database.  To build a local copy of the database used for these examples you can create an empty database named *MsSqlDbExTest* and build the schema with the file found [here](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/schema.sql) and load the sample database with data using the script found [here](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/data.sql) and [here](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/images.sql).
+The examples throughout the remainder of this wiki assume the existance of scaffolding code generated with the dbExpression CLI tool.  The CLI tool generates all the code necessary to write and execute expressions against your source database.  To build a local copy of the database and follow along with the examples:
+* Create an empty database named *MsSqlDbExTest* and build schema with the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/schema.sql).
+* Load the database with data using the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/data.sql). 
+* (Optionally) add some binary images to the database using the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/images.sql).

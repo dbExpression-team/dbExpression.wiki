@@ -2,16 +2,17 @@ When QueryExpressions are executed using one of the execute methods (```Execute`
 * Assembly - translating the QueryExpression created in code to a SQL statement to execute against the target database.
 * Execution - acquiring a SQL connection, creating a SQL command, populating parameters, and executing the SQL statement against the target database.
 * Conversion/Mapping - managing the returned data/rowsets and mapping to entities, scalar values, or dynamic objects.
+* Event publishing - publishing events that are subscribed to (via configuration)l
 
-> Certain aspects of query execution are global in nature, while others are specific to the executed query.
+> Certain aspects of query execution are global in nature, while others are specific to the executed QueryExpression.
 
 ## Execute and ExecuteAsync methods
-The ```Execute``` and ```ExecuteAsync``` methods have several overloads, which enable custom behavior at the query execution level.  These overloads include:
+The ```Execute``` and ```ExecuteAsync``` methods have several overloads, which enable custom behavior at the QueryExpression execution level.  These overloads include:
 
 * ```commandTimeout``` - an integer value that represents the number of seconds a query operation can take before the query operation will timeout if it is not yet complete.
-* ```connection``` - a SQL connection to use for query execution.  Using this parameter with a valid connection is the foundation of transaction support ([see Connections and Transactions](/Connections-and-Transactions)).
+* ```connection``` - a SQL connection to use for query execution.  Using this parameter with a valid connection is the foundation of transaction support ([see Connections and Transactions](Connections-and-Transactions)).
 
-The ```ExecuteAsync``` method also supports Task based usage and honors provided CancellationTokens.  The remaining discussion and examples in this section omit discussion of these for brevity.
+The ```ExecuteAsync``` method also supports Task based usage and honors a ```CancellationToken``` if provided.  The remaining discussion and examples in this section omit discussion of these for brevity.
 
 ## Events
 When a QueryExpression is executed by an execution pipeline, the execution pipeline raises events that enable the application of cross-cutting concerns across all queries.  An example use case would be setting an audit field value to a value from the current logged on user, or to log certain activities.  While all QueryExpressions are executed using ```Execute``` or ```ExecuteAsync```, the actual constructed execution pipeline is different based on whether the query is a SELECT, INSERT, UPDATE, or DELETE operation.  Each of these distinct execution pipelines raise different event types.  However, all execution pipelines raise the following events:
@@ -71,12 +72,20 @@ Console.WriteLine($"[{person.Id}]: Last Name: {person.LastName}, First Name: {pe
 * ```Func<ISqlFieldReader,T>``` - when supplied, the delegate will manage mapping a scalar value to a value that will be returned from execution.
 ```c#
 var person = new Person { Id = 3, LastName = "Smith" };
-person.FirstName = db.SelectOne(dbo.Person.FirstName)
+var name = db.SelectOne(
+        dbo.Person.FirstName,
+        dbo.Person.LastName
+    )
     .From(dbo.Person)
     .Where(dbo.Person.Id == person.Id)
-    .Execute(reader => reader.GetValue<string>(0) == "Joe" ? "Joseph" : reader.GetValue<string>(0));
+    .Execute(reader => 
+    {
+        var firstName = reader.ReadField().GetValue<string>();
+        firstName = firstName == "Joe" ? "Joseph" : firstName;
+        return new { FirstName = firstName, LastName = reader.ReadField().GetValue<string>() };
+    });
                 
-Console.WriteLine($"[{person.Id}]: Last Name: {person.LastName}, First Name: {person.FirstName}");
+Console.WriteLine($"[{person.Id}]: Last Name: {name.LastName}, First Name: {name.FirstName}");
 // [3]: Last Name: Smith, First Name: Joseph
 
 ```
@@ -87,7 +96,7 @@ var person = new Person { Id = 3, LastName = "Smith" };
 db.SelectOne(dbo.Person.FirstName)
     .From(dbo.Person)
     .Where(dbo.Person.Id == person.Id)
-    .Execute(value => value == "Joe" ? "Joseph" : value);
+    .Execute(value => person.FirstName = value == "Joe" ? "Joseph" : value);
                 
 Console.WriteLine($"[{person.Id}]: Last Name: {person.LastName}, First Name: {person.FirstName}");
 // [3]: Last Name: Smith, First Name: Joseph

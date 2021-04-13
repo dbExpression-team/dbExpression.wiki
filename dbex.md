@@ -1,9 +1,9 @@
-.NET CLR languages and SQL have an inherint [impedance mismatch](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) as each were designed for completely different use cases.  While dbExpression aims to make compiled code resemble SQL as closely as possible, some differences require bridges that try to reduce the impedance mismatch as much as possible.  With this, dbExpression exposes a ```dbex``` static utility class.
+.NET CLR languages and SQL have an inherent [impedance mismatch](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) as each were designed for completely different use cases.  While dbExpression aims to make compiled code resemble SQL as closely as possible, some differences require the use of utility methods to help bridge the impedance mismatch as much as possible.  With this, dbExpression exposes a ```dbex``` static utility class.
 
 > ```dbex``` provides utilities to bridge the differences between .NET CLR languages and SQL.
 
-## Coerce
-It's possible to logically construct a query that returns a CLR type that is different than the one inferred by dbExpression.  For example, let's say there is a 'Person' table in the database with a 'BirthDate' column that has a SQL DbType of ```DATETIMEOFFSET``` and allows null.  In this example, the following QueryExpression would return a value of type ```DateTime?```:
+## dbex.Coerce
+It's possible to logically construct a query that returns a CLR type that is different than the one inferred by dbExpression.  For example, given a 'Person' table in the database with a 'BirthDate' column that has a SQL DbType of ```DATETIMEOFFSET``` and allows null, the following QueryExpression would return a value of type ```DateTime?```:
 ```c#
 DateTime? birthDate = db.SelectOne(dbo.Person.BirthDate)
     .From(dbo.Person)
@@ -35,11 +35,12 @@ DateTime birthDate = db.SelectOne(dbex.Coerce(dbo.Person.BirthDate))
     .Execute();
 ```
 
-## Alias
-dbExpression supports aliasing for columns, tables, and subqueries.  the ```dbex.Alias``` method is commonly used in conjunction with subqueries.  The use of ```dbex.Alias``` is discussed in full detail in the [Aliasing](/Aliasing) section.
+## dbex.Alias
+dbExpression supports aliasing for columns, tables, and subqueries.  the ```dbex.Alias``` method is commonly used in conjunction with subqueries.  The use of ```dbex.Alias``` is discussed in full detail in the [Aliasing](Aliasing) section.
 
-## Default Mapping for Entities
+## dbex.GetDefaultMappingFor
 When building and executing QueryExpressions to return entities, the ```dbex.GetDefaultMappingFor``` method returns an ```Action``` delegate that uses the scaffolded mapping mechanism to map rowset data to an instance of an entity.  This method is useful when the default mapping should be applied, but some changes to the entity need to be made before returning from execution (using a custom mapping delegate).
+
 ```c#
 IList<Person> persons = db.SelectMany<Person>()
     .From(dbo.Person)
@@ -78,9 +79,9 @@ FROM
 ```
 </details>
 
-The ```dbex.GetDefaultMappingFor``` method is more useful, and is more commonly used in conjunction with [```dbex.SelectAllFor```](/Uncategorized#select-all).
+The ```dbex.GetDefaultMappingFor``` method is more useful, and is more commonly used in conjunction with ```dbex.SelectAllFor```.
 
-## Select All
+## dbex.SelectAllFor
 When executing QueryExpressions and returning entities, simply using an entity based QueryExpression works fine:
 ```c#
 IList<Person> persons = db.SelectMany<Person>()
@@ -101,11 +102,11 @@ IList<Person> persons = db.SelectMany(
         }
     );
 ```
-Both of these strategies continue to work as modifications to the schema are made and the code is kept in-sync with those change through scaffolding via the dbExpression CLI tool.  For example, if a new field is added too or removed from the 'Person' table, these will continue to work as expected.  While the second example works, it doesn't have good readability and it's not as easy to discern what is happening as compared to the first example.
+Both of these strategies continue to work as modifications to the schema are made and the code is kept in-sync with those change through scaffolding via the dbExpression CLI tool.  For example, if a new field is added too or removed from the 'Person' table, these will continue to work as expected.  While the second example works, it doesn't readability is poor and it's not as easy to discern what is happening as compared to the first example.
 
 *So why are we covering this?*
 
-Sometimes it's useful to return additional properties in a single query, but guard for future schema changes.  For example, a QueryExpression that returns a list of 'Person's and *additionally* includes the state of their mailing address:
+Sometimes it's useful to return additional properties in a single query, but guard for future schema changes.  For example, a QueryExpression that returns a list of 'Person' and *additionally* includes the state of their mailing address:
 ```c#
 IList<(Person, StateType?)> persons = db.SelectMany(
         dbex.SelectAllFor(dbo.Person),
@@ -113,7 +114,7 @@ IList<(Person, StateType?)> persons = db.SelectMany(
     )
     .From(dbo.Person)
     .LeftJoin(dbo.PersonAddress).On(dbo.Person.Id == dbo.PersonAddress.PersonId)
-    .LeftJoin(dbo.Address).On(dbo.PersonAddress.Id == dbo.Address.Id & dbo.Address.AddressType == AddressType.Mailing)
+    .LeftJoin(dbo.Address).On(dbo.PersonAddress.AddressId == dbo.Address.Id & dbo.Address.AddressType == AddressType.Mailing)
     .Execute(reader => 
         { 
             var person = new Person(); 
@@ -144,14 +145,14 @@ exec sp_executesql N'SELECT
 FROM
 	[dbo].[Person]
 	LEFT JOIN [dbo].[Person_Address] ON [dbo].[Person].[Id] = [dbo].[Person_Address].[PersonId]
-	LEFT JOIN [dbo].[Address] ON [dbo].[Person_Address].[Id] = [dbo].[Address].[Id]
+	LEFT JOIN [dbo].[Address] ON [dbo].[Person_Address].[AddressId] = [dbo].[Address].[Id]
 	AND
 	[dbo].[Address].[AddressType] = @P1
 ;',N'@P1 int',@P1=1
 ```
 </details>
 
-If the QueryExpression had been written where the fields of 'dbo.Person' were all enumerated:
+If the QueryExpression had been written where all fields of 'Person' were enumerated:
 ```c#
 IList<(Person, StateType?)> persons = db.SelectMany(
         dbo.Person.Id,
@@ -169,7 +170,7 @@ IList<(Person, StateType?)> persons = db.SelectMany(
     )
     .From(dbo.Person)
     .LeftJoin(dbo.PersonAddress).On(dbo.Person.Id == dbo.PersonAddress.PersonId)
-    .LeftJoin(dbo.Address).On(dbo.PersonAddress.Id == dbo.Address.Id & dbo.Address.AddressType == AddressType.Mailing)
+    .LeftJoin(dbo.Address).On(dbo.PersonAddress.AddressId == dbo.Address.Id & dbo.Address.AddressType == AddressType.Mailing)
     .Execute(reader => 
         { 
             var person = new Person(); 
@@ -191,9 +192,11 @@ IList<(Person, StateType?)> persons = db.SelectMany(
         }
     );
 ```
-If a schema change was made to introduce a non-nullable column of ```SqlDbType``` ```Currency``` named 'DiscountToApplyToGrossPurchaseAmount', any executed QueryExpressions would not retrieve or map the value.  All 'Person' instances retrieved using this QueryExpression would contain the default value for 'DiscountToApplyToGrossPurchaseAmount', which could result in incorrect calculations for purchases.
+Now, a schema change is made to introduce a non-nullable column of ```SqlDbType``` ```Currency``` named 'DiscountToApplyToGrossPurchaseAmount', any executed QueryExpressions would not retrieve or map the value.  All 'Person' instances retrieved using this QueryExpression would contain the default value for 'DiscountToApplyToGrossPurchaseAmount', which could result in incorrect calculations for purchases.
 
-Using ```dbex.SelectAllFor``` returns all columns/fields from 'dbo.Person'; effectively a ```SELECT *```.  Any column additions or deletes from 'dbo.Person' will be reflected in entity based QueryExpressions and when using ```dbex.SelectAllFor```. So, using this approach ensures schema changes do not introduce breaking changes to the business rules and/or processes.
+Using ```dbex.SelectAllFor``` returns all columns/fields for 'Person'; effectively a ```SELECT *```.  Any column additions or deletes from 'Person' will be reflected in entity based QueryExpressions and when using ```dbex.SelectAllFor```. So, using this approach ensures schema changes do not introduce breaking changes to the business rules and/or processes.
+
+> Using ```dbex.SelectAllFor``` when retrieving all columns from a table ensures schema changes do not introduce breaking changes to the business rules and/or processes.
 
 ```dbex.SelectAllFor``` includes an overload that provides aliasing functionality.  This is useful when selecting from more than one table, and the resulting rowset has more than one column with the same name and mapping to ```dynamic``` objects.  For example:
 
@@ -210,7 +213,8 @@ IList<dynamic> person_purchases = db.SelectMany(
 //execution of this would cause the following runtime exception during mapping to a dynamic object:
 //HatTrick.DbEx.Sql.DbExpressionException : An element with the same key 'Id' already exists in the ExpandoObject.
 ```
-This can be corrected by using a [column alias](/Aliasing#column-aliasing) on ```dbo.Purchase.Id```:
+
+This can be corrected by using a [column alias](Aliasing#column-aliasing) on ```dbo.Purchase.Id```:
 ```c#
 IList<dynamic> person_purchases = db.SelectMany(
         dbex.SelectAllFor(dbo.Person),
@@ -282,7 +286,7 @@ FROM
 ```
 </details>
 
-Or prepend an alias to all columns for 'Person': 
+Or prepend a value to create an alias to all columns for 'Person': 
 ```c#
 IList<dynamic> person_purchases = db.SelectMany(
         dbex.SelectAllFor(dbo.Person, "Person_"),
@@ -331,7 +335,7 @@ static string alias(string entity, string name)
             case nameof(dbo.Person.Id):
             case nameof(dbo.Person.DateCreated):
             case nameof(dbo.Person.DateUpdated):
-            case nameof(dbo.Purchase.PersonId): return $"{entity}{name}";
+            case nameof(dbo.Purchase.PersonId): return $"{entity}_{name}";
             default: return name;
         }
     };
@@ -351,7 +355,7 @@ IList<dynamic> person_purchases = db.SelectMany(
 
 ```sql
 SELECT
-	[dbo].[Person].[Id] AS [PersonId]
+	[dbo].[Person].[Id] AS [Person_Id]
 	,[dbo].[Person].[FirstName]
 	,[dbo].[Person].[LastName]
 	,[dbo].[Person].[BirthDate]
@@ -360,10 +364,10 @@ SELECT
 	,[dbo].[Person].[YearOfLastCreditLimitReview]
 	,[dbo].[Person].[RegistrationDate]
 	,[dbo].[Person].[LastLoginDate]
-	,[dbo].[Person].[DateCreated] AS [PersonDateCreated]
-	,[dbo].[Person].[DateUpdated] AS [PersonDateUpdated]
+	,[dbo].[Person].[DateCreated] AS [Person_DateCreated]
+	,[dbo].[Person].[DateUpdated] AS [Person_DateUpdated]
 	,[dbo].[Purchase].[Id] AS [PurchaseId]
-	,[dbo].[Purchase].[PersonId] AS [PurchasePersonId]
+	,[dbo].[Purchase].[PersonId] AS [Purchase_PersonId]
 	,[dbo].[Purchase].[OrderNumber]
 	,[dbo].[Purchase].[TotalPurchaseQuantity]
 	,[dbo].[Purchase].[TotalPurchaseAmount]
@@ -373,8 +377,8 @@ SELECT
 	,[dbo].[Purchase].[TrackingIdentifier]
 	,[dbo].[Purchase].[PaymentMethodType]
 	,[dbo].[Purchase].[PaymentSourceType]
-	,[dbo].[Purchase].[DateCreated] AS [PurchaseDateCreated]
-	,[dbo].[Purchase].[DateUpdated] AS [PurchaseDateUpdated]
+	,[dbo].[Purchase].[DateCreated] AS [Purchase_DateCreated]
+	,[dbo].[Purchase].[DateUpdated] AS [Purchase_DateUpdated]
 FROM
 	[dbo].[Person]
 	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
@@ -382,37 +386,39 @@ FROM
 ```
 </details>
 
-## Update Assignments via Entity Comparison
-By design, dbExpression does not provide any entity change tracking features.  However, dbExpression does provide a feature to allow for constructing an UPDATE operation based on the delta of property values between two entities.
+## dbex.BuildAssignmentsFor
+By design, dbExpression does not provide any entity change tracking features.  However, dbExpression does provide a feature to allow for constructing an UPDATE based on the delta of property values between two entities.
 
 ```c#
-...
-var person = db.SelectOne<Person>()
-     .From(dbo.Person)
-     .Where(dbo.Person.Id == 1)
-     .Execute();
 
+int personId = 1;
+
+...
+var personWithChanges = db.SelectOne<Person>()
+     .From(dbo.Person)
+     .Where(dbo.Person.Id == personId)
+     .Execute();
 ...
 
 //change some properties on the person instance
-person.CreditLimit = 5000;
-person.YearOfLastCreditLimitReview = DateTime.UtcNow.Year;
+personWithChanges.CreditLimit = 5000;
+personWithChanges.YearOfLastCreditLimitReview = DateTime.UtcNow.Year;
 
 ...
 
-var currentDbState = db.SelectOne<Person>()
+var persistedState = db.SelectOne<Person>()
     .From(dbo.Person)
     .Where(dbo.Person.Id == person.Id)
     .Execute();
 
-var updateFields = dbex.BuildAssignmentsFor(dbo.Person).From(currentDbState).To(person);
+var fieldUpdates = dbex.BuildAssignmentsFor(dbo.Person).From(persistedState).To(personWithChanges);
 
 //update based on the comparison.  updateFields will contain a SET for CreditLimit and YearOfLastCreditLimitReview
 db.Update(
-        updateFields
+        fieldUpdates
     )
     .From(dbo.Person)
-    .Where(dbo.Person.Id == unchanged.Id)
+    .Where(dbo.Person.Id == personId)
     .Execute();
 ```
 <summary>SQL Statement</summary>

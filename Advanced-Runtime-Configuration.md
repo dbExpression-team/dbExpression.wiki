@@ -1,10 +1,12 @@
 dbExpression requires runtime configuration to function.  At a minimum it needs:
-* a connection string so it can connect to the target database to execute SQL statements 
-* the runtime version of Microsoft SQL Server.  *Why does it need the Microsoft SQL Server version?* This enables local developers to scaffold a database using the dbExpression CLI tool from a different version than the version in a production environment.  This is common when a developer machine has the latest and greatest version of Microsoft SQL Server, but the production environment is constrained to an older version.
+* A connection string so it can connect to the target database to execute SQL statements .
+* The runtime version of Microsoft SQL Server.  
 
-> dbExpression handles aspects of execution differently based on the version of Microsoft SQL Server.
+*Why does it need the Microsoft SQL Server version?* This enables local developers to scaffold a database using the dbExpression CLI tool from a different version than the version in a production environment.  This is common when a developer machine has the latest and greatest version of Microsoft SQL Server, but the production environment is constrained to an older version.
 
-dbExpression configuration is performed in the startup of your application, which has slightly different characteristics when running in an environment that uses dependency injection.  Let's discuss dbExpression configuration without the use of dependency injection for now (we'll cover it later).
+> dbExpression handles aspects of QueryExpression execution differently based on the version of Microsoft SQL Server.
+
+dbExpression configuration is performed in the startup of your application, which has slightly different characteristics when running in an environment that uses dependency injection.  Let's discuss dbExpression configuration without the use of dependency injection for now (we'll cover it later in the [Dependency Injection](Dependency-Injection) section).
 
 The most basic startup configuration:
 ```c#
@@ -32,19 +34,19 @@ The configuration uses the static ```dbExpression``` class to configure the ```S
 	}
 }
 ```
-**dbExpression is extensible by design**.  If you don't like the way dbExpression handles certain aspects, or you need to provide custom behavior, you can override runtime behavior.  In the sample code above, the ```dbex``` variable is a configuration builder.  This builder enables fluent configuration of the various runtime operational characteristics of dbExpression.  
+*dbExpression is extensible by design*.  If you don't like the way dbExpression handles certain aspects, or you need to provide custom behavior, you can override runtime behavior.  In the sample code above, the ```dbex``` variable is a configuration builder.  This builder enables fluent configuration of the various runtime operational characteristics of dbExpression.  
 
 dbExpression uses factories to retrieve the services it needs, where a factory is responsible for providing a service instance to perform a specific operation.  The following is a list of the factories used by dbExpression:
 
 * Appender Factory (```IAppenderFactory```) - creates instances of ```IAppender```, which are used to write elements of a QueryExpression to a stream.  The default implementation of ```IAppenderFactory``` returns a ```StringBuilder``` backed implementation of a stream writer.
 * Parameter Builder Factory (```ISqlParameterBuilderFactory```) - creates instances of an ```ISqlParameterBuilder```, which are responsible for creating SQL parameters.
-* SQL Statement Builder Factory (```ISqlStatementBuilderFactory```) - creates instances of ```ISqlStatementBuilder```, which turn a QueryExpression into a SQL statement.
+* SQL Statement Builder Factory (```ISqlStatementBuilderFactory```) - creates instances of ```ISqlStatementBuilder```, which assemble a QueryExpression into a SQL statement.
 * SQL Statement Executor Factory (```ISqlStatementExecutorFactory```) - creates instances of ```ISqlStatementExecutor```, which execute SQL statements against a target database.
 * Mapper Factory (```IMapperFactory```) - creates instances of an ```IEntityMapper<T>``` or an ```IExpandoObjectMapper```, which map rowset data returned from execution of a SQL statement onto an instance of an entity of type ```T``` or to a ```dynamic``` object.
 * Entity Factory (```IEntityFactory```) - creates instances of an ```IDbEntity```, which are the entities (POCOs) that rowset data is mapped to by an ```IEntityMapper<T>```.
-* Query Expression Factory (```IQueryExpressionFactory```) - creates instances of an ```QueryExpression```, which is the "container" behind the fluent builder for SQL statements.
+* Query Expression Factory (```IQueryExpressionFactory```) - creates instances of an ```QueryExpression```, which is the "container" behind the fluent builder for QueryExpressions.
 * Value Converter Factory (```IValueConverterFactory```) - creates instances of an ```IValueConverter```, which convert types as they are emitted to and read from the target database during SQL statement execution.
-* Execution Pipeline Factory (```IExecutionPipelineFactory```) - creates instances of an ```IExecutionPipeline```, the "workflow" controllers that manage the order of operations between taking a QueryExpression, building a SQL statement, executing the SQL statement, and mapping/converting rowset/scalar data.  .
+* Execution Pipeline Factory (```IExecutionPipelineFactory```) - creates instances of an ```IExecutionPipeline```, the "workflow" controllers that manage the order of operations from ```Execute()``` of a QueryExpression, assembling a SQL statement, executing the SQL statement, and mapping/converting rowset/scalar data.
 * Element Appender Factory (```IExpressionElementAppenderFactory```) - creates instances of ```IExpressionElementAppender```, which append elements of a QueryExpression to an implementation of ```IAppender```.
 * SQL Connection Factory (```ISqlConnectionFactory```) - creates instances of ```System.Data.IDbConnection```, which are used to create connections to the target database for SQL statement execution.
 * Connection String Factory (```IConnectionStringFactory```) - provides connection strings as needed to connect to the target database.
@@ -119,7 +121,7 @@ Configure options for appending QueryExpression elements to an appender.  Elemen
 * ```Use(IExpressionElementAppenderFactory factory)```: use the provided factory
 
 ### SqlStatements.Assembly.StatementAppender
-Configure options for appending SQL statements.  Statement appenders differ from element appenders in that a statement appender is responsible for the entire statement; i.e. the entire SELECT, INSERT, UPDATE, and/or DELETE statements.  Statement appenders use many element appenders to create a complete SQL statement.
+Configure options for appending SQL statements.  Statement appenders differ from element appenders in that a statement appender is responsible for the entire statement; i.e. the entire SELECT, INSERT, UPDATE, and/or DELETE statements.  Statement appenders typically use numerous element appenders to create a complete SQL statement.
 * ```UseDefaultFactory()```: use the default factory
 * ```Use(Func<IAppender> factory)```: use the provided delegate to provide an ```IAppender```
 * ```Use<T>()```: use the type ```T```, which implements ```IAppenderFactory```
@@ -128,7 +130,7 @@ Configure options for appending SQL statements.  Statement appenders differ from
 
 ### SqlStatements.Assembly.ParameterBuilder
 Configure options for creating parameters for literal values for use with SQL commands.
-* ```Use(Func<ISqlParameterBuilder> factory)```: use the provided delegate to provide an ```IAppender```
+* ```Use(Func<ISqlParameterBuilder> factory)```: use the provided delegate to provide an ```ISqlParameterBuilder```
 * ```Use<T>()```: use the type ```T```, which implements ```ISqlParameterBuilderFactory```
 * ```Use<T>(Action<T> configureFactory)```: use the type ```T```, which implements ```ISqlParameterBuilderFactory``` and configure the factory using the provided delegate
 * ```Use(ISqlParameterBuilderFactory factory)```: use the provided factory
@@ -153,7 +155,7 @@ FROM
     [Person]
 ```
 
-* ```PrependCommaOnSelectClause``` - whether to emit commas at the beginning of a line in a SQL statement instead of at the end.  A value of ```true`` would emit:
+* ```PrependCommaOnSelectClause``` - whether to emit commas at the beginning of a line in a SQL statement instead of at the end.  A value of ```true``` would emit:
 ```sql
 SELECT
     [dbo].[Person].[Id]
@@ -293,11 +295,11 @@ dbex.AddMsSql2019Database<NorthwindDatabase>(
         {
             database.ConnectionString.Use(Configuration.GetConnectionString("Default"));
 
-            database.Events.OnBeforeSqlStatmentAssembly(context =>
+            database.Events.OnBeforeSqlStatmentExecution(context =>
                 {
                     if (context.Expression is SelectQueryExpression)
                     {
-                        logger.LogDebug("{Name} is selecting {Entity} records.", HttpContext.Current.User.Name, context.EntityType);
+                        logger.LogDebug("{Name} is selecting {Entity} records.", HttpContext.User.Name, context.EntityType);
                     }
                 }
             );
