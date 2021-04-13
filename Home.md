@@ -16,13 +16,13 @@ dbExpression is SQL database connector that enables fluent composition of type s
 
 Implementing dbExpression into your applications will eliminate 95% of the aforementioned coding tasks.
 
-### Why dbExpression
+### Why dbExpression?
 dbExpression was created to close the gap between application code and raw sql, specifically to help manage the [impedance mismatch](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) between an RDBMS's native language and an object-oriented language like C#.  The design emphasis behind dbExpression was not centered around object relational mapping (ORM) concepts, but instead focuses on allowing you to write powerful type checked SQL queries comparable to queries written directly in the target RDMBS language (i.e. TSQL).  The dbExpression tooling provides a tight coupling between your database and your compiled code; effectively exposing the database directly to your application code.
 
-### Who is dbExpression For
+### Who is dbExpression for?
 Release 0.7+ of dbExpression is for application developers writing software targeting Microsoft SQL Server versions 2005 through 2019.  Although no official roadmap currently exists, future plans include connectors for MySql, PostgressSQL and possibly Oracle (contingent on interest and demand).
 
-### When was dbExpression Created?
+### When was dbExpression created?
 Initial conception of dbExpression was back around ~2008.  The basic idea was implemented and utilized for private consulting projects.  The original code base and tooling have gradually evolved over the past ten year period, the tools have been used as the foundation to create data layers for dozens of large and small scale applications covering a wide range of software domains: financial services, transaction processing, healthcare, education, non-profit, legal, underwriting, time tracking, issue tracking, real estate, data migrations, data mining and manufacturing.  As the number of developers using dbExpression grew, there has been ever increasing pressure to open source the library and tools.
 
 ### How is dbExpression used?
