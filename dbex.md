@@ -1,5 +1,9 @@
+.NET CLR languages and SQL have an inherint [impedance mismatch](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) as each were designed for completely different use cases.  While dbExpression aims to make compiled code resemble SQL as closely as possible, some differences require bridges that try to reduce the impedance mismatch as much as possible.  With this, dbExpression exposes a ```dbex``` static utility class.
+
+> ```dbex``` provides utilities to bridge the differences between .NET CLR languages and SQL.
+
 ## Coerce
-It is possible to logically construct a query that returns a CLR type that is different than the one inferred by dbExpression.  For example, let's say there is a 'Person' table in the database with a 'BirthDate' column that has a SQL DbType of ```DATETIMEOFFSET``` and allows null.  In this example, the following QueryExpression would return a value of type ```DateTime?```:
+It's possible to logically construct a query that returns a CLR type that is different than the one inferred by dbExpression.  For example, let's say there is a 'Person' table in the database with a 'BirthDate' column that has a SQL DbType of ```DATETIMEOFFSET``` and allows null.  In this example, the following QueryExpression would return a value of type ```DateTime?```:
 ```c#
 DateTime? birthDate = db.SelectOne(dbo.Person.BirthDate)
     .From(dbo.Person)

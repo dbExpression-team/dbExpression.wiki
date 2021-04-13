@@ -3,10 +3,10 @@
 ### [Getting Started](/HatTrickLabs/db-ex/wiki/Home)
 * [Introduction](/HatTrickLabs/db-ex/wiki/Home#introduction)
 * [Installation](/HatTrickLabs/db-ex/wiki/Getting-Started#installation)
-* [Scaffolding](???)
+* [Scaffolding](/HatTrickLabs/db-ex/wiki/Getting-Started#scaffolding)
 * [Runtime Configuration](/HatTrickLabs/db-ex/wiki/Getting-Started#configure-your-application)
 * [Your First Query](/HatTrickLabs/db-ex/wiki/Getting-Started#query-execution)
-* [Sync and Async](/HatTrickLabs/db-ex/wiki/Home#sync-vs-async-execution)
+* [Sync and Async](/HatTrickLabs/db-ex/wiki/Getting-Started#sync-vs-async-execution)
   
 ### [Basic Queries](/HatTrickLabs/db-ex/wiki/Basic-Expressions)
 * [Updates](/HatTrickLabs/db-ex/wiki/Basic-Expressions#updates)
@@ -42,16 +42,13 @@
 * [Comparison Expressions](/HatTrickLabs/db-ex/wiki/Exploring-Filters#comparison-expressions)
 * [Filter Expression Composition](/HatTrickLabs/db-ex/wiki/Exploring-Filters#filter-expression-composition)
 * [Filter Usage Contexts](/HatTrickLabs/db-ex/wiki/Exploring-Filters#filter-usage-contexts)
- 
-### [dbex](/HatTrickLabs/db-ex/wiki/dbex)
+
+### [Utilities](/HatTrickLabs/db-ex/wiki/dbex)
 * [dbex.Coerce](/HatTrickLabs/db-ex/wiki/dbex#coerce)
 * [dbex.Alias](/HatTrickLabs/db-ex/wiki/dbex#alias)
-* [dbex.GetDefaultMappingFor (Default Entity Mapping)](/HatTrickLabs/db-ex/wiki/dbex#default-mapping-for-entities)
-* [dbex.SelectAllFor (Select *)](/HatTrickLabs/db-ex/wiki/dbex#select-all)
-* [dbex.BuildAssignmentsFor (Updates via Entity Comparison)](/HatTrickLabs/db-ex/wiki/dbex#update-assignments-via-entity-comparison)
-
-//TODO:* [x db.fx](???)
-
+* [dbex.GetDefaultMappingFor](/HatTrickLabs/db-ex/wiki/dbex#default-mapping-for-entities)
+* [dbex.SelectAllFor](/HatTrickLabs/db-ex/wiki/dbex#select-all)
+* [dbex.BuildAssignmentsFor](/HatTrickLabs/db-ex/wiki/dbex#update-assignments-via-entity-comparison)
 
 ### [Connections and Transactions](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions)
 * [Get and Manage Connections](/HatTrickLabs/db-ex/wiki/Connections-and-Transactions#get-and-manage-a-connection)

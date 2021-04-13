@@ -466,7 +466,9 @@ dbExpression currently supports the following general Microsoft SQL Server funct
 * SysUtcDateTime
 * NewId
 
-These functions are available for building QueryExpressions by using the ```fx``` property, a member of the ```db``` database class. So, accessing the ```GetDate``` function is simply ```db.fx.GetDate()```.
+These functions are available for building QueryExpressions by using ```fx```, a member of the ```db``` database class. So, accessing the ```GetDate``` function is simply ```db.fx.GetDate()```.
+
+> Use ```db.fx``` to access database functions
 
 ```c#
 //set year of last credit review equal current year
