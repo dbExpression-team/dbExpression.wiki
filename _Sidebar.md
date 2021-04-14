@@ -69,7 +69,7 @@
 * [Dependency Injection](Dependency-Injection)
 * [x Enum Conversion](???)
 
-### [Query Execution Pipelines](other-topics#Query-Execution-Pipelines)
+### [Query Execution Pipelines](Query-Execution-Pipelines)
 * [Query Execution](other-topics#Query-Execution-Pipelines#execute-and-execute-async-methods)
 * [Events](other-topics#Query-Execution-Pipelines#events)
 * [Select](other-topics#Query-Execution-Pipelines#select-query-execution-pipeline)
