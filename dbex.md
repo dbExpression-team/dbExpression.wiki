@@ -421,8 +421,8 @@ db.Update(
     .Where(dbo.Person.Id == personId)
     .Execute();
 ```
-<summary>SQL Statement</summary>
 <details>
+<summary>SQL Statement</summary>
 
 ```sql
 exec sp_executesql N'UPDATE
