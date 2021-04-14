@@ -65,7 +65,7 @@
 * [Override Definition](Advanced-Scaffold-Generation#override-definition)
 
 ### [Advanced Runtime Configuration](Advanced-Runtime-Configuration)
-* [Configuration Options](Runtime-Configuration#Configuration-Options)
+* [Configuration Options](Advanced-Runtime-Configuration#Configuration-Options)
 * [Dependency Injection](Dependency-Injection)
 * [x Enum Conversion](???)
 
