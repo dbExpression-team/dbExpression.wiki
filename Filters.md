@@ -52,7 +52,7 @@ db.fx.Sum(dbo.Purchase.TotalPurchaseAmount) >= 2500
 You can combine comparison operations using logical operators.
 ```c#
 //logical AND
-dbo.Person.DateCreated >= DateTime.Now.AddYears(-1) & dbo.Peson.CreditLimit > 100000
+dbo.Person.DateCreated >= DateTime.Now.AddYears(-1) & dbo.Person.CreditLimit > 100000
 
 //logical OR
 dbo.Address.Zip == "75000" | dbo.Address.Zip == "76000"
