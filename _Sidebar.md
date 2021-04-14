@@ -39,11 +39,11 @@
 * [Table Aliasing](Aliasing#table-aliasing)
 * [Subquery Aliasing](Aliasing#subquery-aliasing)
 
-### [Filters](Exploring-Filters)
-* [Supported Operators](Exploring-Filters#supported-filter-expression-operators)
-* [Comparison Expressions](Exploring-Filters#comparison-expressions)
-* [Filter Expression Composition](Exploring-Filters#filter-expression-composition)
-* [Filter Usage Contexts](Exploring-Filters#filter-usage-contexts)
+### [Filters](Filters)
+* [Supported Operators](Filters#supported-filter-expression-operators)
+* [Comparison Expressions](Filters#comparison-expressions)
+* [Filter Expression Composition](Filters#filter-expression-composition)
+* [Filter Usage Contexts](Filters#filter-usage-contexts)
 
 ### [Utilities](dbex)
 * [dbex.Coerce](dbex#coerce)
