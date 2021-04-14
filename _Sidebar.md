@@ -70,12 +70,12 @@
 * [x Enum Conversion](???)
 
 ### [Query Execution Pipelines](Query-Execution-Pipelines)
-* [Query Execution](other-topics#Query-Execution-Pipelines#execute-and-execute-async-methods)
-* [Events](other-topics#Query-Execution-Pipelines#events)
-* [Select](other-topics#Query-Execution-Pipelines#select-query-execution-pipeline)
-* [Override Default Mapping](other-topics#Query-Execution-Pipelines#select-query-execution-pipeline)
-* [Insert](other-topics#Query-Execution-Pipelines#insert-query-execution-pipeline)
-* [Update](other-topics#Query-Execution-Pipelines#update-query-execution-pipeline)
-* [Delete](other-topics#Query-Execution-Pipelines#delete-query-execution-pipeline)
+* [Query Execution](Query-Execution-Pipelines#execute-and-execute-async-methods)
+* [Events](Query-Execution-Pipelines#events)
+* [Select](Query-Execution-Pipelines#select-query-execution-pipeline)
+* [Override Default Mapping](Query-Execution-Pipelines#select-query-execution-pipeline)
+* [Insert](Query-Execution-Pipelines#insert-query-execution-pipeline)
+* [Update](Query-Execution-Pipelines#update-query-execution-pipeline)
+* [Delete](Query-Execution-Pipelines#delete-query-execution-pipeline)
 
 
