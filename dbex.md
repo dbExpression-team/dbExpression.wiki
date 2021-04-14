@@ -88,7 +88,7 @@ IList<Person> persons = db.SelectMany<Person>()
     .From(dbo.Person)
     .Execute();
 ```
-But, there is an equivalent method to return exactly the same thing:
+There is an equivalent approach to return exactly the same results:
 ```c#
 IList<Person> persons = db.SelectMany(
         dbex.SelectAllFor(dbo.Person)
