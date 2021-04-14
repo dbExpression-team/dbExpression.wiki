@@ -67,7 +67,7 @@ dbo.Person.LastName.Like("E%") & dbo.Person.CreditLimit <= 15000
 Comparison operation precedence can be controlled with parenthesis.  The following expression retrieves results for males within zip codes 80456 or 94043 and females within zip codes 10002 or 02801.
 ```c#
 //( (Male AND (reside in Zip 80456 OR Zip 94043))  OR (Female AND (reside in Zip 10002 OR Zip 02801)) )
- (
+(
     (dbo.Person.GenderType == GenderType.Male & (dbo.Address.Zip == "80456" | dbo.Address.Zip == "94043"))
     |
     (dbo.Person.GenderType == GenderType.Female & (dbo.Address.Zip == "10002" | dbo.Address.Zip == "02801"))
