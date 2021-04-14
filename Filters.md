@@ -23,7 +23,7 @@ Comparison operations within a QueryExpression must follow the same type check c
 ```c#
 ...Where(dbo.Person.Id == "4000")...
 ```
-This would cause a compilation error:  ```CS0019 Operator '==' cannot be applied to operands of type 'PurchaseEntity.IdField' and 'string'```
+This would cause a compilation error:  ```CS0019 Operator '==' cannot be applied to operands of type 'PersonEntity.IdField' and 'string'```
 
 ## Filter Expression Composition
 The most basic filter expression is a single comparison operation.  
