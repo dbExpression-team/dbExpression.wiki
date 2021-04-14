@@ -57,8 +57,8 @@ IList<Person> persons = db.SelectMany<Person>()
     );
 ```
 
-<summary>SQL statement</summary>
 <details>
+<summary>SQL statement</summary>
 
 ```sql
 SELECT
