@@ -102,7 +102,7 @@ IList<Person> persons = db.SelectMany(
         }
     );
 ```
-Both of these strategies continue to work as modifications to the schema are made and the code is kept in-sync with those change through scaffolding via the dbExpression CLI tool.  For example, if a new field is added too or removed from the 'Person' table, these will continue to work as expected.  While the second example works, it doesn't readability is poor and it's not as easy to discern what is happening as compared to the first example.
+Both of these strategies continue to work as modifications to the schema are made and the code is kept in-sync with those changes through scaffolding via the dbExpression CLI tool.  For example, if a new field is added too or removed from the 'Person' table, these will continue to work as expected.  While the second example works, it doesn't readability is poor and it's not as easy to discern what is happening as compared to the first example.
 
 *So why are we covering this?*
 
