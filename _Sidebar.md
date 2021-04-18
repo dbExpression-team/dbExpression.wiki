@@ -1,36 +1,36 @@
 ![dbExpression logo](img/dbex-logo.jpg)
 
-### [Getting Started](Home)
-* [Introduction](Home#introduction)
+### [What is dbExpression?](Home)
+
+### [Getting Started](Getting-Started)
 * [Installation](Getting-Started#installation)
 * [Scaffolding](Getting-Started#scaffolding)
-* [Runtime Configuration](Getting-Started#configure-your-application)
-* [Your First Query](Getting-Started#query-execution)
-* [Sync and Async](Getting-Started#sync-vs-async-execution)
+* [Configure your application](Getting-Started#configure-your-application)
+* [Execute a Query](Getting-Started#execute-a-query)
+* [Sync and Async Execution](Getting-Started#sync-vs-async-execution)
 
-### [Terminology](Terminology)
-  
 ### [Basic Queries](Basic-Query-Expressions)
-* [Updates](Basic-Query-Expressions#updates)
-* [Deletes](Basic-Query-Expressions#deletes)
-* [Select Entities](Basic-Query-Expressions#select-one-or-many-entities)
-* [Select Scalar Values](Basic-Query-Expressions#select-one-or-many-scalar-values)
-* [Select Dynamic Projections](Basic-Query-Expressions#select-one-or-many-dynamic-projections)
-* [Insert](Basic-Query-Expressions#inserts)
-* [Batch Insert](Basic-Query-Expressions#insert-a-record-batch)
+* [Select](Basic-Query-Expressions#select)
+* [Insert](Basic-Query-Expressions#insert)
+* [Update](Basic-Query-Expressions#update)
+* [Delete](Basic-Query-Expressions#delete)
+* [Join Clause](Basic-Query-Expressions#join-clause)
+* [Order By Clause](Basic-Query-Expressions#order-by-clause)
+* [Group By Clause](Basic-Query-Expressions#group-by-clause)
+* [Having Clause](Basic-Query-Expressions#having-clause)
+* [In Clause](Basic-Query-Expressions#in-clause)
+* [Top](Basic-Query-Expressions#top)
+* [Offset and Limit (Pagination)](Basic-Query-Expressions#offset-and-limit-pagination)
 
 ### [Advanced Queries](Advanced-Query-Expressions)
-* [Joins](Advanced-Query-Expressions#joins)
-* [Order By](Advanced-Query-Expressions#order-by)
-* [Group By](Advanced-Query-Expressions#group-by)
-* [Having Clause](Advanced-Query-Expressions#having-clause)
-* [Top](Advanced-Query-Expressions#top)
-* [Pagination](Advanced-Query-Expressions#pagination-with-offset-limit)
 * [Arithmetic](Advanced-Query-Expressions#arithmetic)
 * [String Concatenation](Advanced-Query-Expressions#string-concatenation)
-* [General Functions](Advanced-Query-Expressions#general-functions)
-* [Aggregate Functions](Advanced-Query-Expressions#aggregate-functions)
+* [Database Functions](Advanced-Query-Expressions#database-functions)
+* [Aggregate Database Functions](Advanced-Query-Expressions#aggregate-database-functions)
+* [Subqueries](Advanced-Query-Expressions#subqueries)
+* [Views](Advanced-Query-Expressions#views)
 * [Null Handling](Advanced-Query-Expressions#null-handling)
+* [Using Enums](Advanced-Query-Expressions#using-enums)
 * [Multiple Schemas](Advanced-Query-Expressions#multiple-schemas)
 * [Multiple Databases](Advanced-Query-Expressions#multiple-databases)
 
@@ -40,10 +40,10 @@
 * [Subquery Aliasing](Aliasing#subquery-aliasing)
 
 ### [Filters](Filters)
-* [Supported Operators](Filters#supported-filter-expression-operators)
 * [Comparison Expressions](Filters#comparison-expressions)
-* [Filter Expression Composition](Filters#filter-expression-composition)
-* [Filter Usage Contexts](Filters#filter-usage-contexts)
+* [Arithmetic Expressions](Filters#arithmetic-expressions)
+* [Logical Expressions](Filters#logical-expressions)
+* [Filter Expressions](Filters#filter-expressions)
 
 ### [Utilities](dbex)
 * [dbex.Coerce](dbex#coerce)
@@ -66,8 +66,8 @@
 
 ### [Advanced Runtime Configuration](Advanced-Runtime-Configuration)
 * [Configuration Options](Advanced-Runtime-Configuration#Configuration-Options)
+* [Enum Configuration](Advanced-Runtime-Configuration#enum-configuration)
 * [Dependency Injection](Dependency-Injection)
-* [x Enum Conversion](???)
 
 ### [Query Execution Pipelines](Query-Execution-Pipelines)
 * [Query Execution](Query-Execution-Pipelines#execute-and-execute-async-methods)
@@ -77,5 +77,7 @@
 * [Insert](Query-Execution-Pipelines#insert-query-execution-pipeline)
 * [Update](Query-Execution-Pipelines#update-query-execution-pipeline)
 * [Delete](Query-Execution-Pipelines#delete-query-execution-pipeline)
+
+#### *[About dbExpression](about)*
 
 

@@ -1,9 +1,199 @@
-The topics in this section describe the basic usage of dbExpression to build strongly-typed queries for execution against the target database.  Each example demonstrates the c# based dbExpression operation and the assembled SQL equivalent that would be sent to the database server for processing.
+This section details how to fluently build strongly-typed QueryExpressions for execution against the target database using dbExpression.  Topics include:
+* [**Select**](#select)
+* [**Insert**](#insert)
+* [**Update**](#update)
+* [**Delete**](#delete)
+* [**Join Clause**](#join-clause)
+* [**Order By Clause**](#order-by-clause)
+* [**Group By Clause**](#group-by-clause)
+* [**Having Clause**](#having-clause)
+* [**In Clause**](#in-clause)
+* [**Top**](#top)
+* [**Offset and Limit (Pagination)**](#offset-and-limit-pagination)
 
-## Updates
-dbExpression allows you to compose direct update statements against your target database.  Unlike typical ORM style frameworks, it isn't standard procedure to retrieve data in order to issue an UPDATE statement.  The following expression issues an update to the *Person* table where *Person.Id* is equal to 1 and sets that person's credit limit to 25,000.
+Each example demonstrates the QueryExpression and the assembled SQL statement.
 
-### Update QueryExpression
+## Select
+### Select One or Many Entities
+Entities in dbExpression refer to the data package classes (POCOs) that are generated via the scaffolding process.  Data package classes are generated for all tables and views in the target database (by default).  The ```SelectOne``` query type returns a single entity (type defined by the provided generic parameter ```<T>```).  The ```SelectMany``` expression expects multiple results and returns an ```IList<T>```.  
+
+An explicit *TOP(1)* clause is appended to all SQL statements assembled using the ```SelectOne``` query type to ensure no additional data is buffered for the data reader beyond the single result that was intended.
+
+> dbExpression does not check or validate that execution of a SelectOne QueryExpression returns more than one result.
+
+#### Select One Entity
+To select a single entity, use the ```SelectOne``` query type (```db.SelectOne<T>```) when fluently building a QueryExpression, where ```T``` is the entity type.
+```c#
+Person person = db.SelectOne<Person>()
+    .From(dbo.Person)
+    .Where(dbo.Person.Id == 1)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT TOP(1)
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName],
+    [dbo].[Person].[BirthDate],
+    [dbo].[Person].[GenderType],
+    [dbo].[Person].[CreditLimit],
+    [dbo].[Person].[YearOfLastCreditLimitReview],
+    [dbo].[Person].[RegistrationDate],
+    [dbo].[Person].[LastLoginDate],
+    [dbo].[Person].[DateCreated],
+    [dbo].[Person].[DateUpdated]
+FROM
+    [dbo].[Person]
+WHERE
+    [dbo].[Person].[Id] = @P1;',N'@P1 int',@P1=1
+```
+</details>
+
+#### Select Many Entities
+To select a list of entities, use the ```SelectMany``` query type (```db.SelectMany<T>```) when fluently building a QueryExpression, where ```T``` is the entity type.
+```c#
+IList<Person> people = db.SelectMany<Person>()
+    .From(dbo.Person)
+    .Where(dbo.Person.LastName == "Cartman")
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName],
+    [dbo].[Person].[BirthDate],
+    [dbo].[Person].[GenderType],
+    [dbo].[Person].[CreditLimit],
+    [dbo].[Person].[YearOfLastCreditLimitReview],
+    [dbo].[Person].[RegistrationDate],
+    [dbo].[Person].[LastLoginDate],
+    [dbo].[Person].[DateCreated],
+    [dbo].[Person].[DateUpdated]
+FROM
+    [dbo].[Person]
+WHERE
+    [dbo].[Person].[LastName] = @P1;',N'@P1 varchar(20)',@P1='Cartman'
+```
+</details>
+
+### Select One or Many Scalar Values
+Returning a single column value from a table or view is achieved by providing a single field expression (or any valid expression element) to the ```SelectOne``` or ```SelectMany``` method.  The result is a single ```T``` or an ```IList<T>``` where ```T``` is the .NET CLR type that maps to the SQL column type.
+
+#### Select One Scalar Value
+```c#
+string firstName = db.SelectOne(dbo.Person.FirstName)
+    .From(dbo.Person)
+    .Where(dbo.Person.Id == 1)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT TOP(1)
+    [dbo].[Person].[FirstName]
+FROM
+    [dbo].[Person]
+WHERE
+    [dbo].[Person].[Id] = @P1;',N'@P1 int',@P1=1
+```
+</details>
+
+#### Select Many Scalar Values
+```c#
+IList<string> firstNames = db.SelectMany(dbo.Person.FirstName)
+    .From(dbo.Person)
+    .Where(dbo.Person.LastName == "Cartman")
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+    [dbo].[Person].[FirstName]
+FROM
+    [dbo].[Person]
+WHERE
+    [dbo].[Person].[LastName] = @P1;',N'@P1 varchar(20)',@P1='Cartman'
+```
+</details>
+
+### Select One or Many Dynamic Projections
+The term *dynamic projection* describes a constructed QueryExpression resulting in the selection of more than one field for which no first class data package class exists.  Execution of the ```SelectOne``` or ```SelectMany``` query types results in ```dynamic``` or ```IList<dynamic>```.  The properties of the dynamic objects created from execution of the QueryExpression will match the field names of the columns selected ('Id', 'FirstName', 'LastName', etc.).
+
+#### Select One Dynamic Projection
+To select a single dynamic object, provide more than one field expression (or any other valid expression element) to the ```SelectOne``` method.
+```c#
+dynamic record = db.SelectOne(
+    	dbo.Person.Id, 
+    	dbo.Person.FirstName, 
+    	dbo.Person.LastName
+    )
+    .From(dbo.Person)
+    .Where(dbo.Person.Id == 1)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT TOP(1)
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName]
+FROM
+    [dbo].[Person]
+WHERE
+    [dbo].[Person].[Id] = @P1;',N'@P1 int',@P1=1
+```
+</details>
+
+#### Select Many Dynamic Projections
+To select a list of dynamic objects, provide more than one field expression (or any other valid expression element) to the ```SelectMany``` method.
+```c#
+IList<dynamic> records = db.SelectMany(
+        dbo.Person.Id, 
+        dbo.Person.FirstName, 
+        dbo.Person.LastName
+    )
+    .From(dbo.Person)
+    .Where(dbo.Person.LastName == "Cartman")
+    .Execute();	
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName]
+FROM
+    [dbo].[Person]
+WHERE
+    [dbo].[Person].[LastName] = @P1;',N'@P1 varchar(20)',@P1='Cartman'
+```
+</details>
+
+## Update
+dbExpression allows you to compose direct update statements against your target database.  Unlike typical ORM style frameworks, it's not standard or required to retrieve data in order to execute an UPDATE statement.  
+
+To update a field value, use the ```Set``` method of the field expression. The following QueryExpression issues an update to the ```Person``` table where ```Person.Id``` is equal to the literal value ```1``` and sets that person's credit limit to the literal value ```25,000```.
+
 ```c#
 int affected = db.Update(dbo.Person.CreditLimit.Set(25000))
     .From(dbo.Person)
@@ -12,7 +202,7 @@ int affected = db.Update(dbo.Person.CreditLimit.Set(25000))
 ```
 
 <details>
-<summary>Update SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 exec sp_executesql N'UPDATE
@@ -29,9 +219,8 @@ SELECT @@ROWCOUNT;',N'@P1 int,@P2 int',@P1=25000,@P2=1
 
 > Execution of an UPDATE QueryExpression returns the affected row count.  
 
-It's also possible to perform arithmetic on the target database within the *Set* operation; for example, if you needed to increase the list price of products in a specific category by n%, the adjustment could be accomplished (without data retrieval) using server side arithmetic.
+It's also possible to perform arithmetic on the target database within the ```Set``` method; for example, if you needed to increase the list price of products in a specific category by n%, the adjustment is accomplished (without data retrieval) using server side arithmetic.
 
-### Update QueryExpression with Server-Side Arithmetic
 ```c#
 int affected = db.Update(
         dbo.Product.ListPrice.Set(dbo.Product.ListPrice * 1.1)
@@ -42,7 +231,7 @@ int affected = db.Update(
 ```
 
 <details>
-<summary>Update SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 exec sp_executesql N'UPDATE
@@ -58,12 +247,11 @@ WHERE
 ```
 </details>
 
-See [Arithmetic](Advanced-Query-Expressions#arithmetic) section for details on server side arithmetic.
+See [Arithmetic](Advanced-Query-Expressions#arithmetic) section for more detail on using server side arithmetic.
   
-## Deletes
-Similar to UPDATE QueryExpressions, dbExpression allows you to compose and execute DELETE QueryExpressions without first retrieving the target records.  The following expression issues a delete to the *Purchase* table where *Purchase.Id* equals 9.  Execution of a delete expression returns the affected row count.
+## Delete
+Similar to UPDATE QueryExpressions, dbExpression allows you to compose and execute DELETE QueryExpressions without first retrieving the target records.  The following expression issues a delete to the ```Purchase``` table where ```Purchase.Id``` equals ```9```.  Execution of a delete QueryExpression returns the affected row count.
 
-### Delete QueryExpression
 ```c#
 int affected = db.Delete()
     .From(dbo.Product)
@@ -72,7 +260,7 @@ int affected = db.Delete()
 ```
 
 <details>
-<summary>Delete SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 exec sp_executesql N'DELETE
@@ -85,181 +273,11 @@ SELECT @@ROWCOUNT;',N'@P1 int',@P1=9
 ```
 </details>
 
-> Execution of an UPDATE QueryExpression returns the affected row count.
+> Execution of an UPDATE QueryExpression returns the affected row count
 
-## Select One or Many Entities
-Entities in dbExpression refer to the data package classes (POCOs) that are generated via the scaffolding process.  By default, data package classes get generated for every table and view of the target database.  The ```SelectOne``` query type returns a single entity (type defined by the provided generic parameter ```<T>```) on execution.  The ```SelectMany``` expression expects multiple results and returns an ```IList<T>``` on execution.  An explicit *TOP(1)* clause is appended to all SQL statements assembled from ```SelectOne``` QueryExpressions to ensure no additional data is buffered for the data reader beyond the single result that was intended.
+## Insert
+An INSERT QueryExpression relies on the data packages generated via the scaffolding process.  In the example below, we set properties of the ```Person``` entity instance and pass it to the ```Insert``` method.  dbExpression handles the mapping and parameterization of the data and sends it to the target database as a *Merge* statement.  The *Merge* statement returns (as output) all the resulting columns, which are mapped back onto the person entity instance.  This process allows for the return of data for fields with an identity specification, computed column value, created with a server side default constraint, or data affected by a trigger.
 
-> dbExpression does not enforce that execution of a SelectOne QueryExpression returns a single result only.
-
-### Select One Entity QueryExpression
-```c#
-Person person = db.SelectOne<Person>()
-    .From(dbo.Person)
-    .Where(dbo.Person.Id == 1)
-    .Execute();
-```
-
-<details>
-<summary>Select One Entity SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT TOP(1)
-    [dbo].[Person].[Id],
-    [dbo].[Person].[FirstName],
-    [dbo].[Person].[LastName],
-    [dbo].[Person].[BirthDate],
-    [dbo].[Person].[GenderType],
-    [dbo].[Person].[CreditLimit],
-    [dbo].[Person].[YearOfLastCreditLimitReview],
-    [dbo].[Person].[RegistrationDate],
-    [dbo].[Person].[LastLoginDate],
-    [dbo].[Person].[DateCreated],
-    [dbo].[Person].[DateUpdated]
-FROM
-    [dbo].[Person]
-WHERE
-    [dbo].[Person].[Id] = @P1;',N'@P1 int',@P1=1
-```
-</details>
-
-### Select Many Entities QueryExpression
-```c#
-IList<Person> people = db.SelectMany<Person>()
-    .From(dbo.Person)
-    .Where(dbo.Person.LastName == "Cartman")
-    .Execute();
-```
-
-<details>
-<summary>Select Many Entities SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT
-    [dbo].[Person].[Id],
-    [dbo].[Person].[FirstName],
-    [dbo].[Person].[LastName],
-    [dbo].[Person].[BirthDate],
-    [dbo].[Person].[GenderType],
-    [dbo].[Person].[CreditLimit],
-    [dbo].[Person].[YearOfLastCreditLimitReview],
-    [dbo].[Person].[RegistrationDate],
-    [dbo].[Person].[LastLoginDate],
-    [dbo].[Person].[DateCreated],
-    [dbo].[Person].[DateUpdated]
-FROM
-    [dbo].[Person]
-WHERE
-    [dbo].[Person].[LastName] = @P1;',N'@P1 varchar(20)',@P1='Cartman'
-```
-</details>
-
-## Select One or Many Scalar Values
-Returning a single column value from a table or view is achieved by providing a single field expression to the ```SelectOne``` or ```SelectMany``` QueryExpressions.  The result is a single ```<T>``` or an ```IList<T>``` where ```T``` is the .NET CLR type that maps to the SQL column type.
-
-### Select One Scalar Value QueryExpression
-```c#
-string firstName = db.SelectOne(dbo.Person.FirstName)
-    .From(dbo.Person)
-    .Where(dbo.Person.Id == 1)
-    .Execute();
-```
-
-<details>
-<summary>Select One Scalar Value SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT TOP(1)
-    [dbo].[Person].[FirstName]
-FROM
-    [dbo].[Person]
-WHERE
-    [dbo].[Person].[Id] = @P1;',N'@P1 int',@P1=1
-```
-</details>
-
-### Select Many Scalar Values QueryExpression
-```c#
-IList<string> firstNames = db.SelectMany(dbo.Person.FirstName)
-    .From(dbo.Person)
-    .Where(dbo.Person.LastName == "Cartman")
-    .Execute();
-```
-
-<details>
-<summary>Select Many Scalar Values SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT
-    [dbo].[Person].[FirstName]
-FROM
-    [dbo].[Person]
-WHERE
-    [dbo].[Person].[LastName] = @P1;',N'@P1 varchar(20)',@P1='Cartman'
-```
-</details>
-
-## Select One or Many Dynamic Projections
-The term *dynamic projection* describes a QueryExpression resulting in the selection of one or many sets of fields for which no first class data package class exists.  Execution of the ```SelectOne``` or ```SelectMany``` expressions results in ```dynamic``` or ```IList<dynamic>```.  The properties of the dynamic objects created from execution of the QueryExpression will match the field names of the columns selected (Id, FirstName, LastName, etc.).  More advanced projections can be assembled using field aliasing and join expressions as discussed in [Advanced Queries](Advanced-Query-Expressions.md).
-
-### Select One Dynamic Projection QueryExpression
-```c#
-dynamic record = db.SelectOne(
-    	dbo.Person.Id, 
-    	dbo.Person.FirstName, 
-    	dbo.Person.LastName
-    )
-    .From(dbo.Person)
-    .Where(dbo.Person.Id == 1)
-    .Execute();
-```
-
-<details>
-<summary>Select One Dynamic Projection SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT TOP(1)
-    [dbo].[Person].[Id],
-    [dbo].[Person].[FirstName],
-    [dbo].[Person].[LastName]
-FROM
-    [dbo].[Person]
-WHERE
-    [dbo].[Person].[Id] = @P1;',N'@P1 int',@P1=1
-```
-</details>
-
-### Select Many Dynamic Projections QueryExpression
-```c#
-IList<dynamic> records = db.SelectMany(
-        dbo.Person.Id, 
-        dbo.Person.FirstName, 
-        dbo.Person.LastName
-    )
-    .From(dbo.Person)
-    .Where(dbo.Person.LastName == "Cartman")
-    .Execute();	
-```
-
-<details>
-<summary>Select One Dynamic Projection SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT
-    [dbo].[Person].[Id],
-    [dbo].[Person].[FirstName],
-    [dbo].[Person].[LastName]
-FROM
-    [dbo].[Person]
-WHERE
-    [dbo].[Person].[LastName] = @P1;',N'@P1 varchar(20)',@P1='Cartman'
-```
-</details>
-
-## Insert a Record
-A dbExpression INSERT QueryExpression relies on the data packages generated via the scaffolding process.  In the example below, we load the *Person* entity instance with data and pass it to the ```Insert``` expression.  dbExpression handles the mapping and parameterization of the data and sends it to the target database as a *Merge* statement.  The *Merge* statement returns (as output) all the resulting columns, which are mapped back onto the person entity instance.  This process allows us to return data for columns with an identity specification, computed column value, data created with a server side default constraint, or data affected by a trigger.
-
-### Insert QueryExpression
 ```c#
 var charlie = new Person()
 {
@@ -282,7 +300,7 @@ db.Insert(charlie).Into(dbo.Person).Execute();
 ```
 
 <details>
-<summary>Insert SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 exec sp_executesql N'SET NOCOUNT ON;
@@ -339,10 +357,9 @@ OUTPUT
 ```
 </details>
 
-## Insert a Record Batch
-You can insert a batch of records with a single ```InsertMany``` expression.  ```InsertMany``` utilizes the same insert strategy as ```Insert``` described above.  Upon return of the the ```InsertMany``` execution all the supplied objects will have identity, computed and default properties populated.
+#### Insert a Record Batch
+To insert a batch of records, use the ```InsertMany``` query type while building a QueryExpression.  ```InsertMany``` utilizes the same insert strategy as ```Insert``` described above.  Upon return from execution of the ```InsertMany```, all the supplied objects will have identity, computed and default properties populated.
 
-### Insert Many QueryExpression
 ```c#
 var sally = new Person()
 {
@@ -387,7 +404,7 @@ db.InsertMany(sally, linus, lucy).Into(dbo.Person).Execute();
 ```
 
 <details>
-<summary>Insert Many SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 exec sp_executesql N'SET NOCOUNT ON;
@@ -448,3 +465,488 @@ OUTPUT
 	@P15='Lucy',@P16='1952-03-03',@P17='2021-02-25 10:52:43.7211025 -06:00',@P18=NULL
 ```
 </details>
+
+## Join Clause
+dbExpression supports the following join types in QueryExpressions: 
+* Left Join
+* Right Join
+* Inner Join
+* Full Join
+* Cross Join
+
+### Left Join
+```c#
+//select all people who do not have an address
+IList<Person> people = db.SelectMany<Person>()
+    .From(dbo.Person)
+    .LeftJoin(dbo.PersonAddress).On(dbo.PersonAddress.PersonId == dbo.Person.Id)
+    .Where(dbo.PersonAddress.Id == DBNull.Value)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName],
+    [dbo].[Person].[BirthDate],
+    [dbo].[Person].[GenderType],
+    [dbo].[Person].[CreditLimit],
+    [dbo].[Person].[YearOfLastCreditLimitReview],
+    [dbo].[Person].[RegistrationDate],
+    [dbo].[Person].[LastLoginDate],
+    [dbo].[Person].[DateCreated],
+    [dbo].[Person].[DateUpdated]
+FROM
+    [dbo].[Person]
+    LEFT JOIN [dbo].[Person_Address] ON [dbo].[Person_Address].[PersonId] = [dbo].[Person].[Id]
+WHERE
+    [dbo].[Person_Address].[Id] IS NULL;
+```
+</details>
+
+### Right Join
+```c#
+//get person credit limit info for people in zip 94043
+var info = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Person.FirstName,
+        dbo.Person.LastName,
+        dbo.Person.CreditLimit,
+        dbo.Person.YearOfLastCreditLimitReview
+    ).From(dbo.Address)
+    .RightJoin(dbo.PersonAddress).On(dbo.PersonAddress.AddressId == dbo.Address.Id)
+    .RightJoin(dbo.Person).On(dbo.Person.Id == dbo.PersonAddress.PersonId)
+    .Where(dbo.Address.Zip == zip & dbo.Address.AddressType == AddressType.Billing)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName],
+    [dbo].[Person].[CreditLimit],
+    [dbo].[Person].[YearOfLastCreditLimitReview]
+FROM
+    [dbo].[Address]
+    RIGHT JOIN [dbo].[Person_Address] ON [dbo].[Person_Address].[AddressId] = [dbo].[Address].[Id]
+    RIGHT JOIN [dbo].[Person] ON [dbo].[Person].[Id] = [dbo].[Person_Address].[PersonId]
+WHERE
+    [dbo].[Address].[Zip] = @P1
+    AND
+    [dbo].[Address].[AddressType] = @P2;',N'@P1 varchar(10),@P2 int',@P1='94043',@P2=2
+```
+</details>
+
+### Inner Join
+```c#
+//select all address records for person with id equal 1
+IList<Address> addresses = db.SelectMany<Address>()
+    .From(dbo.Address)
+    .InnerJoin(dbo.PersonAddress).On(dbo.PersonAddress.AddressId == dbo.Address.Id)
+    .Where(dbo.PersonAddress.PersonId == 1)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Address].[Id],
+	[dbo].[Address].[AddressType],
+	[dbo].[Address].[Line1],
+	[dbo].[Address].[Line2],
+	[dbo].[Address].[City],
+	[dbo].[Address].[State],
+	[dbo].[Address].[Zip],
+	[dbo].[Address].[DateCreated],
+	[dbo].[Address].[DateUpdated]
+FROM
+	[dbo].[Address]
+	INNER JOIN [dbo].[Person_Address] ON [dbo].[Person_Address].[AddressId] = [dbo].[Address].[Id]
+WHERE
+	[dbo].[Person_Address].[PersonId] = @P1;',N'@P1 int',@P1=1
+```
+</details>
+
+### Full Join
+```c#
+//select data set for people's purchases
+var purchases = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Person.FirstName,
+        dbo.Person.LastName,
+        dbo.Purchase.OrderNumber,
+        db.fx.IsNull(dbo.Purchase.TotalPurchaseAmount, 0.0).As("TotalPurchaseAmount")
+    )
+    .From(dbo.Person)
+    .FullJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName],
+    [dbo].[Purchase].[OrderNumber],
+    ISNULL([dbo].[Purchase].[TotalPurchaseAmount], @P1) AS [PurchaseAmount]
+FROM
+    [dbo].[Person]
+    FULL JOIN [dbo].[Purchase] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id];',N'@P1 float',@P1=0
+```
+</details>
+
+### Cross Join
+```c#
+//select all 2 product combinations price totals
+IList<double> prices = db.SelectMany(
+        (dbo.Product.As("p1").Price + dbo.Product.As("p2").Price)
+    )
+    .From(dbo.Product.As("p1"))
+    .CrossJoin(dbo.Product.As("p2"))
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+    ([p1].[Price] + [p2].[Price])
+FROM
+    [dbo].[Product] AS [p1]
+    CROSS JOIN [dbo].[Product] AS [p2];
+```
+</details>
+
+## Order By Clause
+Results can be ordered either ascending or descending by using the ```Asc``` or ```Desc``` properties of a field expression (or any valid expression element).  When not provided, order defaults to ascending.  dbExpression supports ordering by any number of expression elements.
+```c#
+//select all people ordered by last name descending
+IList<Person> people = db.SelectMany<Person>()
+    .From(dbo.Person)
+    .OrderBy(dbo.Person.LastName.Desc)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName],
+    [dbo].[Person].[BirthDate],
+    [dbo].[Person].[GenderType],
+    [dbo].[Person].[CreditLimit],
+    [dbo].[Person].[YearOfLastCreditLimitReview],
+    [dbo].[Person].[RegistrationDate],
+    [dbo].[Person].[LastLoginDate],
+    [dbo].[Person].[DateCreated],
+    [dbo].[Person].[DateUpdated]
+FROM
+    [dbo].[Person]
+ORDER BY
+    [dbo].[Person].[LastName] DESC;
+```
+</details>
+
+```c#
+//select all people ordered by gender type ascending and last name ascending
+IList<Person> people = db.SelectMany<Person>()
+    .From(dbo.Person)
+    .OrderBy(
+        dbo.Person.GenderType,
+        dbo.Person.LastName
+    )
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName],
+    [dbo].[Person].[BirthDate],
+    [dbo].[Person].[GenderType],
+    [dbo].[Person].[CreditLimit],
+    [dbo].[Person].[YearOfLastCreditLimitReview],
+    [dbo].[Person].[RegistrationDate],
+    [dbo].[Person].[LastLoginDate],
+    [dbo].[Person].[DateCreated],
+    [dbo].[Person].[DateUpdated]
+FROM
+    [dbo].[Person]
+ORDER BY
+    [dbo].[Person].[GenderType] ASC,
+    [dbo].[Person].[LastName] ASC;
+```
+</details>
+
+## Group By Clause
+Results can be grouped by using the ```GroupBy``` method while composing a QueryExpression. dbExpression supports grouping by any number of expression elements.  Group by is typically used with aggregation functions, but works also as a means to select distinct items.
+```c#
+//select unique last names ordered ascending
+IList<string> uniqueLastNames = db.SelectMany(dbo.Person.LastName)
+    .From(dbo.Person)
+    .GroupBy(dbo.Person.LastName)
+    .OrderBy(dbo.Person.LastName.Asc)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+    [dbo].[Person].[LastName]
+FROM
+    [dbo].[Person]
+GROUP BY
+    [dbo].[Person].[LastName]
+ORDER BY
+    [dbo].[Person].[LastName] ASC;
+```
+</details>
+
+## Having Clause
+Aggregated results can be filtered by using the ```Having``` method while composing a QueryExpression.
+```c#
+var maxPurchases = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Person.FirstName, 
+        dbo.Person.LastName,
+        db.fx.Max(dbo.Purchase.TotalPurchaseAmount).As("MaxPurchaseAmt")
+    )
+    .From(dbo.Person)
+    .InnerJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
+    .OrderBy(dbo.Person.LastName.Asc)
+    .GroupBy(dbo.Person.Id, dbo.Person.FirstName, dbo.Person.LastName)
+    .Having(db.fx.Max(dbo.Purchase.TotalPurchaseAmount) >= 18.00)
+    .Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName],
+    MAX([dbo].[Purchase].[TotalPurchaseAmount]) AS [MaxPurchaseAmt]
+FROM
+    [dbo].[Person]
+    INNER JOIN [dbo].[Purchase] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id]
+GROUP BY
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName]
+HAVING
+    MAX([dbo].[Purchase].[TotalPurchaseAmount]) >= @P1
+ORDER BY
+    [dbo].[Person].[LastName] ASC;',N'@P1 float',@P1=18
+```
+
+</details>
+
+The having clause is discussed in greater detail in [Filters](Filters).
+
+## In Clause
+Results can be filtered by using the ```In``` method of a field expression while composing a QueryExpression.
+```c#
+//select records where the value matches one of the items in the list
+IList<Purchase> purchases = db.SelectMany<Purchase>()
+    .From(dbo.Purchase)
+    .Where(
+        dbo.Purchase.PaymentMethodType.In(
+            PaymentMethodType.CreditCard, 
+            PaymentMethodType.ACH, 
+            PaymentMethodType.PayPal
+        )
+    )
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Purchase].[Id]
+	,[dbo].[Purchase].[PersonId]
+	,[dbo].[Purchase].[OrderNumber]
+	,[dbo].[Purchase].[TotalPurchaseQuantity]
+	,[dbo].[Purchase].[TotalPurchaseAmount]
+	,[dbo].[Purchase].[PurchaseDate]
+	,[dbo].[Purchase].[ShipDate]
+	,[dbo].[Purchase].[ExpectedDeliveryDate]
+	,[dbo].[Purchase].[TrackingIdentifier]
+	,[dbo].[Purchase].[PaymentMethodType]
+	,[dbo].[Purchase].[PaymentSourceType]
+	,[dbo].[Purchase].[DateCreated]
+	,[dbo].[Purchase].[DateUpdated]
+FROM
+	[dbo].[Purchase]
+WHERE
+	[dbo].[Purchase].[PaymentMethodType] IN (@P1,@P2,@P3)
+;',N'@P1 varchar(20),@P2 varchar(20),@P3 varchar(20)',@P1='CreditCard',@P2='ACH',@P3='PayPal'
+```
+</details>
+
+## Top
+Use the ```Top``` method while composing a QueryExpression to limit the number of results affected/returned from execution.
+
+```c#
+//select the top 5 purchases by dollar amount
+IList<Purchase> purchases = db.SelectMany<Purchase>()
+    .Top(5)
+    .From(dbo.Purchase)
+    .OrderBy(dbo.Purchase.TotalPurchaseAmount.Desc)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT TOP(5)
+    [dbo].[Purchase].[Id],
+    [dbo].[Purchase].[PersonId],
+    [dbo].[Purchase].[OrderNumber],
+    [dbo].[Purchase].[TotalPurchaseQuantity],
+    [dbo].[Purchase].[TotalPurchaseAmount],
+    [dbo].[Purchase].[PurchaseDate],
+    [dbo].[Purchase].[ShipDate],
+    [dbo].[Purchase].[ExpectedDeliveryDate],
+    [dbo].[Purchase].[TrackingIdentifier],
+    [dbo].[Purchase].[PaymentMethodType],
+    [dbo].[Purchase].[PaymentSourceType],
+    [dbo].[Purchase].[DateCreated],
+    [dbo].[Purchase].[DateUpdated]
+FROM
+    [dbo].[Purchase]
+ORDER BY
+    [dbo].[Purchase].[TotalPurchaseAmount] DESC;
+```
+</details>
+
+```Top``` can also be used in conjunction with the ```Distinct``` method.
+```c#
+//select the top 5 distinct persons by name
+IList<Person> persons = db.SelectMany(
+        dbo.Person.FirstName,
+        dbo.Person.LastName
+    )
+    .Top(expected)
+    .Distinct()
+    .From(dbo.Person)
+    .OrderBy(
+        dbo.Person.LastName.Asc, 
+        dbo.Person.FirstName.Asc
+    )
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT DISTINCT TOP(5)
+	[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+FROM
+	[dbo].[Person]
+ORDER BY
+	[dbo].[Person].[LastName] ASC
+	,[dbo].[Person].[FirstName] ASC
+;
+```
+</details>
+
+## Offset and Limit (Pagination)
+Use the ```Offset``` and ```Limit``` methods while composing a QueryExpression to return a window of results from execution of a QueryExpression.
+```c#
+//skip the first 10 matched records, and only return 10 records
+IList<Person> people = db.SelectMany<Person>()
+    .From(dbo.Person)
+    .OrderBy(dbo.Person.DateCreated.Desc)
+    .Offset(10)
+    .Limit(10)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName],
+    [dbo].[Person].[BirthDate],
+    [dbo].[Person].[GenderType],
+    [dbo].[Person].[CreditLimit],
+    [dbo].[Person].[YearOfLastCreditLimitReview],
+    [dbo].[Person].[RegistrationDate],
+    [dbo].[Person].[LastLoginDate],
+    [dbo].[Person].[DateCreated],
+    [dbo].[Person].[DateUpdated]
+FROM
+    [dbo].[Person]
+ORDER BY
+    [dbo].[Person].[DateCreated] DESC
+    OFFSET @P1 ROWS
+    FETCH NEXT @P2 ROWS ONLY;',N'@P1 int,@P2 int',@P1=10,@P2=10
+```
+</details>
+
+```c#
+//skip the first record, and return all remaining records
+IList<Person> notTheLastPersonToRegister = db.SelectMany<Person>()
+    .From(dbo.Person)
+    .OrderBy(dbo.Person.RegistrationDate.Desc)
+    .Offset(1)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+    [dbo].[Person].[Id]
+    ,[dbo].[Person].[FirstName]
+    ,[dbo].[Person].[LastName]
+    ,[dbo].[Person].[BirthDate]
+    ,[dbo].[Person].[GenderType]
+    ,[dbo].[Person].[CreditLimit]
+    ,[dbo].[Person].[YearOfLastCreditLimitReview]
+    ,[dbo].[Person].[RegistrationDate]
+    ,[dbo].[Person].[LastLoginDate]
+    ,[dbo].[Person].[DateCreated]
+    ,[dbo].[Person].[DateUpdated]
+FROM
+    [dbo].[Person]
+ORDER BY
+    [dbo].[Person].[RegistrationDate] DESC
+    OFFSET @P1	 ROWS
+;',N'@P1 int',@P1=1
+```
+</details>
+

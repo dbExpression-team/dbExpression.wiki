@@ -34,7 +34,7 @@ public class Startup
     }
 }
 ```
-Also note the addition of ```app.UseDbExpression()``` in the ```Configure``` method.  This line is **REQUIRED** and needs to appear before any other middleware that executes queries using dbExpression.
+Also note the addition of ```app.UseDbExpression()``` in the ```Configure``` method.  This line is *required* and be listed before any other middleware that executes queries using dbExpression.
 
 To register your own implementation of a service, simply add a registration for the service (either before or after the call to ```AddDbExpression```).  For example, given the following code which stores the current Principal with the QueryExpression (to be accessed in events, element appenders, etc):
 
@@ -57,7 +57,7 @@ public class AuthenticatedQueryExpressionFactory : QueryExpressionFactory
 }
 ```
 
-This factory can then be registered:
+This factory can then be registered with the service collection:
 
 ```c#
 ...

@@ -1,55 +1,101 @@
-## Supported Filter Operators
-
-| Operator | Type        | Description                |
-|:--------:|-------------|----------------------------|
-|   ==     | Comparison  | Is equal to                |
-|   !=     | Comparison  | Is not equal to            |
-|   >      | Comparison  | Is greater than            |
-|   <      | Comparison  | Is less than               |
-|   >=     | Comparison  | Is greater than or equal to|
-|   <\=    | Comparison  | Is less than or equal to   |
-|   &      | Logical     | AND                        |
-|   \      | Logical     | OR                         |
-|   Like   | Logical     | Like(...)                  |
-|   !      | Logical     | Negation                   |
-|   +      | Arithmetic  | Addition                   |
-|   -      | Arithmetic  | Subtraction                |
-|   *      | Arithmetic  | Multiplication             |
-|   /      | Arithmetic  | Division                   |
-|   %      | Arithmetic  | Modulus                    |
+dbExpression supports combining individual expression elements and literal values to create new composite expressions.  The composition of these into new composite expressions are typically used as filters (filter expressions) to limit the data affected/returned from the target database.  This section covers:
+* **Comparison Expressions** - the operators supported to create comparisons between expression elements and/or literal values.
+* **Arithmetic Expressions** - the operators supported to create new expressions using arithmetic operators and other expression elements.
+* **Logical Expressions** - the operators supported to create new composite expressions through the application of logical 'and' and 'or' to comparison and/or arithmetic expressions.
+* **Filter Expressions** - the use of one or more logical expressions to create expressions to limit the data affected/returned from the target database.
+    * Filter expressions in Where clauses
+    * Filter expressions in Join clauses
+    * Filter expressions in Having clauses
 
 ## Comparison Expressions
-Comparison operations within a QueryExpression must follow the same type check constraints the .NET CLR enforces for any other comparison expression.  For example, if a QueryExpression field represents an integer column within your database, comparing that field to a string literal would raise a compile time error.
+Comparison expressions are created by using one of the following operators between two expressions or literal values:
+
+| Operator | Description                |
+|:--------:|----------------------------|
+|   ==     | Is equal to                |
+|   !=     | Is not equal to            |
+|   >      | Is greater than            |
+|   <      | Is less than               |
+|   >=     | Is greater than or equal to|
+|   <\=    | Is less than or equal to   |
+
+Comparison operations within a QueryExpression must follow the same type check constraints the .NET CLR enforces for any other comparison expression.  For example, if a QueryExpression field represents an integer column in your database, comparing that field to a string literal would raise a compile time error.
 ```c#
-...Where(dbo.Person.Id == "4000")...
+dbo.Person.Id == "4000"
 ```
 This would cause a compilation error:  ```CS0019 Operator '==' cannot be applied to operands of type 'PersonEntity.IdField' and 'string'```
 
-## Filter Expression Composition
-The most basic filter expression is a single comparison operation.  
+A basic comparison expression is a comparison operator between a database field and a literal value.  
 ```c#
  dbo.Person.Id == 3 
  ```
-The left operand in the expression above is a dbExpression field, the right operand is a numeric literal.  Filters can be written using 1-n comparison operations.  Operands of each comparison can be dbExpression fields, any type of CLR literal or the result of any other expression.  The examples below represent comparisons using different types of operands.
+The left argument in the expression above is a field expression, the right argument is a numeric literal.  Operands of each comparison can be field expressions, the result of any other expression composition, or any CLR literal.  The examples below represent comparisons using different types of operands:
 
 ```c#
 //string field to string literal
 dbo.Person.LastName == "Broflovski"
 
-//int field to int literal
+//int field expression to int literal
 dbo.Person.Id == 3
 
-//DateTime field to DateTime field
+//DateTime field expression to DateTime field expression
 dbo.Person.DateCreated == dbo.Person.DateUpdated
 
-//arithmetic expression result to double literal
-(dbo.Purchase.TotalPurchaseAmount * 2) < 100.0
+//function expression result to int literal
+db.fx.IsNull(dbo.Person.CreditLimit, 0) < 1000
 
 //aggregate function expression result to double literal
 db.fx.Sum(dbo.Purchase.TotalPurchaseAmount) >= 2500
 ```
 
-You can combine comparison operations using logical operators.
+## Arithmetic Expressions
+Arithmetic expressions are used to specify arithmetic calculations that are performed by the database engine - not in compiled code.  Arithmetic expressions are created by using one of the following operators between two (or more) expressions or literal values:
+
+| Operator | Description                |
+|:--------:|----------------------------|
+|   +      | Addition                   |
+|   -      | Subtraction                |
+|   *      | Multiplication             |
+|   /      | Division                   |
+|   %      | Modulus                    |
+
+```c#
+//double field expression subtracted from a double field expression
+dbo.Product.ListPrice - dbo.Product.Price
+ ```
+The left argument in the expression above is a field expression, the right argument is another field expression.  Arithmetic can be performed on field expressions, the result of any other expression composition, or any CLR literal - provided the data types can be used together for arithmetic.  For example, the following is not a valid arithmetic expression:
+```c#
+//double field expression multiplied by a string field expression
+dbo.Purchase.TotalPurchaseAmount * dbo.Person.FirstName
+```
+This would cause a compilation error:  ```CS0019 Operator '*' cannot be applied to operands of type 'PurchaseEntity.TotalPurchaseAmountField' and 'PersonEntity.FirstNameField'```
+
+The examples below represent arithmetic expressions using different types of arithmetic operators:
+```c#
+//double field expression divided by literal value
+dbo.Purchase.TotalPurchaseAmount / 2
+
+//int field expression multiplied by an int field expression
+dbo.Product.Price * dbo.Product.Quantity
+
+//decimal function expression multiplied by decimal function expression
+db.fx.IsNull(dbo.Product.Height, 0) * db.fx.IsNull(dbo.Product.Width, 0)
+
+//decimal function expressions multiplied
+db.fx.IsNull(dbo.Product.Height, 0) * db.fx.IsNull(dbo.Product.Width, 0) * db.fx.IsNull(dbo.Product.Depth, 0)
+```
+
+## Logical Expressions
+Logical expressions equate to a true/false result.  Logical expressions are created by using one of the following operators between two (or more) comparison expressions or literal values:
+
+| Operator | Description                |
+|:--------:|----------------------------|
+|   &      | AND                        |
+|   \      | OR                         |
+|   Like   | Like(...)                  |
+|   !      | Negation                   |
+
+You can combine any number of comparison and/or arithmetic expressions using logical operators to create composite expressions.
 ```c#
 //logical AND
 dbo.Person.DateCreated >= DateTime.Now.AddYears(-1) & dbo.Person.CreditLimit > 100000
@@ -64,88 +110,279 @@ dbo.Address.Zip == "75000" | dbo.Address.Zip == "76000"
 dbo.Person.LastName.Like("E%") & dbo.Person.CreditLimit <= 15000
 ```
 
-Comparison operation precedence can be controlled with parenthesis.  The following expression retrieves results for males within zip codes 80456 or 94043 and females within zip codes 10002 or 02801.
+Precedence is controlled with parenthesis in the expression.  The following expression retrieves results for males within zip codes 80456 or 94043 and females within zip codes 10002 or 02801.
 ```c#
 //( (Male AND (reside in Zip 80456 OR Zip 94043))  OR (Female AND (reside in Zip 10002 OR Zip 02801)) )
 (
-    (dbo.Person.GenderType == GenderType.Male & (dbo.Address.Zip == "80456" | dbo.Address.Zip == "94043"))
-    |
-    (dbo.Person.GenderType == GenderType.Female & (dbo.Address.Zip == "10002" | dbo.Address.Zip == "02801"))
+    dbo.Person.GenderType == GenderType.Male 
+    & 
+    (dbo.Address.Zip == "80456" | dbo.Address.Zip == "94043")
+)
+|
+(
+    dbo.Person.GenderType == GenderType.Female 
+    & 
+    (dbo.Address.Zip == "10002" | dbo.Address.Zip == "02801")
 )
 ```
 
-## Filter Usage Contexts
-Filter expressions can be used with three QueryExpression clauses: Where, On and Having.  The following examples demonstrate QueryExpressions for each of the different clause types.
+## Filter Expressions
+Filter expressions are logical expressions used to limit the data affected/returned during execution of a QueryExpression.  Filter expressions can be used with: Where clauses, On conditions of a Join clause, and Having clauses.  The following examples demonstrate QueryExpressions for each of the different clause types.
 
-### Where Clause Filters
+### Filter expressions in Where clauses
 ```c#
 DateTimeOffset registration = db.SelectOne(dbo.Person.RegistrationDate)
     .From(dbo.Person)
-    //int field to int literal
+    //int field expression comparison to int literal value
     .Where(dbo.Person.Id == 1)
     .Execute();
+```
+<details>
+<summary>SQL statement</summary>
 
-var now = DateTime.Now.AddDays(-1);
-var p = db.SelectMany<Person>()
+```sql
+exec sp_executesql N'SELECT TOP(1)
+	[dbo].[Person].[RegistrationDate]
+FROM
+	[dbo].[Person]
+WHERE
+	[dbo].[Person].[Id] = @P1
+;',N'@P1 int',@P1=1
+```
+</details>
+
+```c#
+var yesterday = DateTime.Now.Date.AddDays(-1);
+IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
-    //DateTime field to DateTime
-    .Where(dbo.Person.UpdatedDate > now)
+    //DateTime field expression comparison to DateTime literal value
+    .Where(dbo.Person.LastLoginDate > yesterday)
     .Execute();
+```
+<details>
+<summary>SQL statement</summary>
 
-var p1 = db.SelectMany<Person>()
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated]
+	,[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+WHERE
+	[dbo].[Person].[LastLoginDate] > @P1
+;',N'@P1 datetimeoffset(7)',@P1='2021-04-14 00:00:00 -05:00'
+```
+</details>
+
+```c#
+IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
-    //string field to string literal
+    //string field expression comparison to string literal value
     .Where(dbo.Person.LastName == "Cartman")
     .Execute();
+```
+<details>
+<summary>SQL statement</summary>
 
-var p2 = db.SelectMany<Person>()
-    .From(dbo.Person)
-    //logical And
-    .Where(
-        dbo.Person.YearOfLastCreditReview > DateTime.Now.AddYears(-1) & dbo.Person.CreditLimit >= 25000
-    )
-    .Execute();
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated]
+	,[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+WHERE
+	[dbo].[Person].[LastName] = @P1
+;',N'@P1 varchar(20)',@P1='Cartman'
+```
+</details>
 
-var p3 = db.SelectMany<Person>()
+```c#
+IList<Person> people = db.SelectMany<Person>()
+   .From(dbo.Person)
+   //logical And
+   .Where(
+       dbo.Person.YearOfLastCreditLimitReview > DateTime.Now.AddYears(-1).Year
+       &
+       dbo.Person.CreditLimit >= 25000
+   )
+   .Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated]
+	,[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+WHERE
+	[dbo].[Person].[YearOfLastCreditLimitReview] > @P1
+	AND
+	[dbo].[Person].[CreditLimit] >= @P2
+;',N'@P1 int,@P2 int',@P1=2020,@P2=25000
+```
+</details>
+
+```c#
+IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
     //logical Or
     .Where(
-        dbo.Person.LastName == "Broflovski" | dbo.Person.LastName = "Cartman" | dbo.Person.LastName = "McCormick"
-    )
-    .Execute();
-
-var p4 = db.SelectMany<Person>()
-    .From(dbo.Person)
-    //Negation via ! (NOT)
-    .Where(
-        !(dbo.Person.LastName == "Broflovski" | dbo.Person.LastName = "Cartman" | dbo.Person.LastName = "McCormick")
+        dbo.Person.LastName == "Broflovski" 
+        | 
+        dbo.Person.LastName == "Cartman" 
+        | 
+        dbo.Person.LastName == "McCormick"
     )
     .Execute();
 ```
 
-### On Clause Filters
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated]
+	,[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+WHERE
+	(
+		[dbo].[Person].[LastName] = @P1
+		OR
+		[dbo].[Person].[LastName] = @P2
+	)
+	OR
+	[dbo].[Person].[LastName] = @P3
+;',N'@P1 varchar(20),@P2 varchar(20),@P3 varchar(20)',@P1='Broflovski',@P2='Cartman',@P3='McCormick'
+```
+</details>
+
+### Filter expressions in Join clauses
 ```c#
-IList<string> zipCodes = db.SelectMany(
+IList<dynamic> person_totals = db.SelectMany(
         dbo.Person.Id,
-        dbo.Person.LastName,
-        dbo.Peson.CreditLimit
-        db.fx.Sum(dbo.Purchase.TotalPurchaseAmount)
+        db.fx.Sum(dbo.Purchase.TotalPurchaseAmount).As("LifetimeValue")
     )
     .From(dbo.Person)
-    //int field to int field comparison
-    .InnerJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
+    //int field expression comparison to int field expression
+    .InnerJoin(dbo.Purchase).On(dbo.Person.Id == dbo.Purchase.PersonId)
+    .GroupBy(dbo.Person.Id)
     .Execute();
 ```
+<details>
+<summary>SQL statement</summary>
 
-### Having Clause Filters
+```sql
+SELECT
+	[dbo].[Person].[Id]
+	,SUM([dbo].[Purchase].[TotalPurchaseAmount]) AS [LifetimeValue]
+FROM
+	[dbo].[Person]
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
+GROUP BY
+	[dbo].[Person].[Id]
+;
+```
+</details>
+
 ```c#
-var people = db.SelectMany(
+IList<dynamic> person_zips = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Address.Zip
+    )
+    .From(dbo.Person)
+    //int field expression comparison to int field expression
+    .InnerJoin(dbo.PersonAddress).On(dbo.Person.Id == dbo.PersonAddress.PersonId)
+    //int field expression comparison to int field expression AND enum field expression comparison to literal enum value
+    .InnerJoin(dbo.Address).On(
+        dbo.PersonAddress.AddressId == dbo.Address.Id
+        &
+        dbo.Address.AddressType == AddressType.Mailing
+    )
+    .Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id]
+	,[dbo].[Address].[Zip]
+FROM
+	[dbo].[Person]
+	INNER JOIN [dbo].[Person_Address] ON [dbo].[Person].[Id] = [dbo].[Person_Address].[PersonId]
+	INNER JOIN [dbo].[Address] ON [dbo].[Person_Address].[AddressId] = [dbo].[Address].[Id]
+	AND
+	[dbo].[Address].[AddressType] = @P1
+;',N'@P1 int',@P1=1
+```
+</details>
+
+### Filter expressions in Having clauses
+```c#
+IList<dynamic> people = db.SelectMany(
         dbo.Person.LastName,
-        db.fx.Count(dbo.Person.Id)
+        db.fx.Count(dbo.Person.Id).As("LastNameCount")
     )
     .From(dbo.Person)
     .GroupBy(dbo.Person.LastName)
-    //Aggregate result to int literal
-    .Having(db.fx.Count(dbo.Person.Id) > 1)
+    //aggregate function comparison to int literal value
+    .Having(
+        db.fx.Count(dbo.Person.Id) > 1
+    )
     .Execute();
 ```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[LastName]
+	,COUNT([dbo].[Person].[Id]) AS [LastNameCount]
+FROM
+	[dbo].[Person]
+GROUP BY
+	[dbo].[Person].[LastName]
+HAVING
+	COUNT([dbo].[Person].[Id]) > @P1
+;',N'@P1 int',@P1=1
+```
+</details>

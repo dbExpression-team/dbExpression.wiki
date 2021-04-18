@@ -1,411 +1,16 @@
-This section describes advanced usage scenarios of dbExpression.  Each example demonstrates the c# based dbExpression operation and the assembled SQL statement that would be sent to the database server for processing.
+This section covers advanced topics of QueryExpressions.  Advanced topics include:
+* [**Arithmetic**](#arithmetic)
+* [**String Concatenation**](#string-concatenation)
+* [**Database Functions**](#database-functions)
+* [**Aggregate Database Functions**](#aggregate-database-functions)
+* [**Subqueries**](#subqueries)
+* [**Views**](#views)
+* [**Null Handling**](#null-handling)
+* [**Using Enums**](#using-enums)
+* [**Multiple Schemas**](#multiple-schemas)
+* [**Multiple Databases**](#multiple-databases)
 
-See the [examples project](https://github.com/HatTrickLabs/db-ex/blob/release/0.7/samples/mssql/NetCoreConsoleApp/Examples/AdvancedExpressions) for the examples included below and additional examples demonstrating advanced usage of dbExpression.
-
-## Joins
-dbExpression supports the following join operations: 
-* Left Join
-* Right Join
-* Inner Join
-* Full Join
-
-### Left Join
-```c#
-//select all people who do not have an address
-IList<Person> people = db.SelectMany<Person>()
-    .From(dbo.Person)
-    .LeftJoin(dbo.PersonAddress).On(dbo.PersonAddress.PersonId == dbo.Person.Id)
-    .Where(dbo.PersonAddress.Id == DBNull.Value)
-    .Execute();
-```
-
-<details>
-<summary>Left Join SQL Statement</summary>
-
-```sql
-SELECT
-    [dbo].[Person].[Id],
-    [dbo].[Person].[FirstName],
-    [dbo].[Person].[LastName],
-    [dbo].[Person].[BirthDate],
-    [dbo].[Person].[GenderType],
-    [dbo].[Person].[CreditLimit],
-    [dbo].[Person].[YearOfLastCreditLimitReview],
-    [dbo].[Person].[RegistrationDate],
-    [dbo].[Person].[LastLoginDate],
-    [dbo].[Person].[DateCreated],
-    [dbo].[Person].[DateUpdated]
-FROM
-    [dbo].[Person]
-    LEFT JOIN [dbo].[Person_Address] ON [dbo].[Person_Address].[PersonId] = [dbo].[Person].[Id]
-WHERE
-    [dbo].[Person_Address].[Id] IS NULL;
-```
-</details>
-
-### Right Join
-```c#
-//get person credit limit info for people in zip 94043
-var info = db.SelectMany(
-        dbo.Person.Id,
-        dbo.Person.FirstName,
-        dbo.Person.LastName,
-        dbo.Person.CreditLimit,
-        dbo.Person.YearOfLastCreditLimitReview
-    ).From(dbo.Address)
-    .RightJoin(dbo.PersonAddress).On(dbo.PersonAddress.AddressId == dbo.Address.Id)
-    .RightJoin(dbo.Person).On(dbo.Person.Id == dbo.PersonAddress.PersonId)
-    .Where(dbo.Address.Zip == zip & dbo.Address.AddressType == AddressType.Billing)
-    .Execute();
-```
-
-<details>
-<summary>Right Join SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT
-    [dbo].[Person].[Id],
-    [dbo].[Person].[FirstName],
-    [dbo].[Person].[LastName],
-    [dbo].[Person].[CreditLimit],
-    [dbo].[Person].[YearOfLastCreditLimitReview]
-FROM
-    [dbo].[Address]
-    RIGHT JOIN [dbo].[Person_Address] ON [dbo].[Person_Address].[AddressId] = [dbo].[Address].[Id]
-    RIGHT JOIN [dbo].[Person] ON [dbo].[Person].[Id] = [dbo].[Person_Address].[PersonId]
-WHERE
-    [dbo].[Address].[Zip] = @P1
-    AND
-    [dbo].[Address].[AddressType] = @P2;',N'@P1 varchar(10),@P2 int',@P1='94043',@P2=2
-```
-</details>
-
-### Inner Join
-```c#
-//select all address records for person with id equal 1
-IList<Address> addresses = db.SelectMany<Address>()
-    .From(dbo.Address)
-    .InnerJoin(dbo.PersonAddress).On(dbo.PersonAddress.AddressId == dbo.Address.Id)
-    .Where(dbo.PersonAddress.PersonId == 1)
-    .Execute();
-```
-
-<details>
-<summary>Inner Join SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT
-	[dbo].[Address].[Id],
-	[dbo].[Address].[AddressType],
-	[dbo].[Address].[Line1],
-	[dbo].[Address].[Line2],
-	[dbo].[Address].[City],
-	[dbo].[Address].[State],
-	[dbo].[Address].[Zip],
-	[dbo].[Address].[DateCreated],
-	[dbo].[Address].[DateUpdated]
-FROM
-	[dbo].[Address]
-	INNER JOIN [dbo].[Person_Address] ON [dbo].[Person_Address].[AddressId] = [dbo].[Address].[Id]
-WHERE
-	[dbo].[Person_Address].[PersonId] = @P1;',N'@P1 int',@P1=1
-```
-</details>
-
-### Full Join
-```c#
-//select data set for people's purchases
-var purchases = db.SelectMany(
-        dbo.Person.Id,
-        dbo.Person.FirstName,
-        dbo.Person.LastName,
-        dbo.Purchase.OrderNumber,
-        db.fx.IsNull(dbo.Purchase.TotalPurchaseAmount, 0.0).As("TotalPurchaseAmount")
-    )
-    .From(dbo.Person)
-    .FullJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
-    .Execute();
-```
-
-<details>
-<summary>Full Join SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT
-    [dbo].[Person].[Id],
-    [dbo].[Person].[FirstName],
-    [dbo].[Person].[LastName],
-    [dbo].[Purchase].[OrderNumber],
-    ISNULL([dbo].[Purchase].[TotalPurchaseAmount], @P1) AS [PurchaseAmount]
-FROM
-    [dbo].[Person]
-    FULL JOIN [dbo].[Purchase] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id];',N'@P1 float',@P1=0
-```
-</details>
-
-### Cross Join
-```c#
-//select all 2 product combinations price totals
-IList<double> prices = db.SelectMany(
-        (dbo.Product.As("p1").Price + dbo.Product.As("p2").Price)
-    )
-    .From(dbo.Product.As("p1"))
-    .CrossJoin(dbo.Product.As("p2"))
-    .Execute();
-```
-
-<details>
-<summary>Cross Join SQL Statement</summary>
-
-```sql
-SELECT
-    ([p1].[Price] + [p2].[Price])
-FROM
-    [dbo].[Product] AS [p1]
-    CROSS JOIN [dbo].[Product] AS [p2];
-```
-</details>
-
-## Order By
-```c#
-//select all people ordered by last name desc
-IList<Person> people = db.SelectMany<Person>()
-    .From(dbo.Person)
-    .OrderBy(dbo.Person.LastName.Desc)
-    .Execute();
-```
-
-<details>
-<summary>Order By SQL Statement</summary>
-
-```sql
-SELECT
-    [dbo].[Person].[Id],
-    [dbo].[Person].[FirstName],
-    [dbo].[Person].[LastName],
-    [dbo].[Person].[BirthDate],
-    [dbo].[Person].[GenderType],
-    [dbo].[Person].[CreditLimit],
-    [dbo].[Person].[YearOfLastCreditLimitReview],
-    [dbo].[Person].[RegistrationDate],
-    [dbo].[Person].[LastLoginDate],
-    [dbo].[Person].[DateCreated],
-    [dbo].[Person].[DateUpdated]
-FROM
-    [dbo].[Person]
-ORDER BY
-    [dbo].[Person].[LastName] DESC;
-```
-</details>
-
-## Group By
-```c#
-//select unique last names ordered asc
-IList<string> uniqueLastNames = db.SelectMany(dbo.Person.LastName)
-    .From(dbo.Person)
-    .GroupBy(dbo.Person.LastName)
-    .OrderBy(dbo.Person.LastName.Asc)
-    .Execute();
-```
-
-<details>
-<summary>Group By SQL Statement</summary>
-
-```sql
-SELECT
-    [dbo].[Person].[LastName]
-FROM
-    [dbo].[Person]
-GROUP BY
-    [dbo].[Person].[LastName]
-ORDER BY
-    [dbo].[Person].[LastName] ASC;
-```
-</details>
-
-## Having Clause
-
-```c#
-var maxPurchases = db.SelectMany(
-        dbo.Person.Id,
-        dbo.Person.FirstName, 
-        dbo.Person.LastName,
-        db.fx.Max(dbo.Purchase.TotalPurchaseAmount).As("MaxPurchaseAmt")
-    )
-    .From(dbo.Person)
-    .InnerJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
-    .OrderBy(dbo.Person.LastName.Asc)
-    .GroupBy(dbo.Person.Id, dbo.Person.FirstName, dbo.Person.LastName)
-    .Having(db.fx.Max(dbo.Purchase.TotalPurchaseAmount) >= 18.00)
-    .Execute();
-```
-
-<details>
-<summary>Having Clause SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT
-    [dbo].[Person].[Id],
-    [dbo].[Person].[FirstName],
-    [dbo].[Person].[LastName],
-    MAX([dbo].[Purchase].[TotalPurchaseAmount]) AS [MaxPurchaseAmt]
-FROM
-    [dbo].[Person]
-    INNER JOIN [dbo].[Purchase] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id]
-GROUP BY
-    [dbo].[Person].[Id],
-    [dbo].[Person].[FirstName],
-    [dbo].[Person].[LastName]
-HAVING
-    MAX([dbo].[Purchase].[TotalPurchaseAmount]) >= @P1
-ORDER BY
-    [dbo].[Person].[LastName] ASC;',N'@P1 float',@P1=18
-```
-
-</details>
-
-## In Clause
-
-```c#
-//select records where the value matches one of the items in the list
-IList<Purchase> purchases = db.SelectMany<Purchase>()
-    .From(dbo.Purchase)
-    .Where(
-        dbo.Purchase.PaymentMethodType.In(PaymentMethodType.CreditCard, PaymentMethodType.ACH, PaymentMethodType.PayPal)
-    )
-    .Execute();
-```
-
-<details>
-<summary>In Clause SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT
-	[dbo].[Purchase].[Id]
-	,[dbo].[Purchase].[PersonId]
-	,[dbo].[Purchase].[OrderNumber]
-	,[dbo].[Purchase].[TotalPurchaseQuantity]
-	,[dbo].[Purchase].[TotalPurchaseAmount]
-	,[dbo].[Purchase].[PurchaseDate]
-	,[dbo].[Purchase].[ShipDate]
-	,[dbo].[Purchase].[ExpectedDeliveryDate]
-	,[dbo].[Purchase].[TrackingIdentifier]
-	,[dbo].[Purchase].[PaymentMethodType]
-	,[dbo].[Purchase].[PaymentSourceType]
-	,[dbo].[Purchase].[DateCreated]
-	,[dbo].[Purchase].[DateUpdated]
-FROM
-	[dbo].[Purchase]
-WHERE
-	[dbo].[Purchase].[PaymentMethodType] IN (@P1,@P2,@P3)
-;',N'@P1 varchar(20),@P2 varchar(20),@P3 varchar(20)',@P1='CreditCard',@P2='ACH',@P3='PayPal'
-```
-</details>
-
-## Top
-
-```c#
-//select the top 5 purchases by dollar amount
-IList<Purchase> purchases = db.SelectMany<Purchase>()
-    .Top(5)
-    .From(dbo.Purchase)
-    .OrderBy(dbo.Purchase.TotalPurchaseAmount.Desc)
-    .Execute();
-```
-
-<details>
-<summary>Top SQL Statement</summary>
-
-```sql
-SELECT TOP(5)
-    [dbo].[Purchase].[Id],
-    [dbo].[Purchase].[PersonId],
-    [dbo].[Purchase].[OrderNumber],
-    [dbo].[Purchase].[TotalPurchaseQuantity],
-    [dbo].[Purchase].[TotalPurchaseAmount],
-    [dbo].[Purchase].[PurchaseDate],
-    [dbo].[Purchase].[ShipDate],
-    [dbo].[Purchase].[ExpectedDeliveryDate],
-    [dbo].[Purchase].[TrackingIdentifier],
-    [dbo].[Purchase].[PaymentMethodType],
-    [dbo].[Purchase].[PaymentSourceType],
-    [dbo].[Purchase].[DateCreated],
-    [dbo].[Purchase].[DateUpdated]
-FROM
-    [dbo].[Purchase]
-ORDER BY
-    [dbo].[Purchase].[TotalPurchaseAmount] DESC;
-```
-</details>
-
-## Top with Distinct
-
-```c#
-//select the top 5 distinct persons by name
-IList<Person> persons = db.SelectMany(
-        dbo.Person.FirstName,
-        dbo.Person.LastName
-    )
-    .Top(expected)
-    .Distinct()
-    .From(dbo.Person)
-    .OrderBy(
-        dbo.Person.LastName.Asc, 
-        dbo.Person.FirstName.Asc
-    )
-    .Execute();
-```
-
-<details>
-<summary>Top SQL Statement</summary>
-
-```sql
-SELECT DISTINCT TOP(5)
-	[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-FROM
-	[dbo].[Person]
-ORDER BY
-	[dbo].[Person].[LastName] ASC
-	,[dbo].[Person].[FirstName] ASC
-;
-```
-</details>
-
-## Pagination with Offset and Limit
-```c#
-IList<Person> people = db.SelectMany<Person>()
-    .From(dbo.Person)
-    .OrderBy(dbo.Person.DateCreated.Desc)
-    .Offset(10)
-    .Limit(10)
-    .Execute();
-```
-
-<details>
-<summary>Pagination with Offset and Limit SQL Statement</summary>
-
-```sql
-exec sp_executesql N'SELECT
-    [dbo].[Person].[Id],
-    [dbo].[Person].[FirstName],
-    [dbo].[Person].[LastName],
-    [dbo].[Person].[BirthDate],
-    [dbo].[Person].[GenderType],
-    [dbo].[Person].[CreditLimit],
-    [dbo].[Person].[YearOfLastCreditLimitReview],
-    [dbo].[Person].[RegistrationDate],
-    [dbo].[Person].[LastLoginDate],
-    [dbo].[Person].[DateCreated],
-    [dbo].[Person].[DateUpdated]
-FROM
-    [dbo].[Person]
-ORDER BY
-    [dbo].[Person].[DateCreated] DESC
-    OFFSET @P1 ROWS
-    FETCH NEXT @P2 ROWS ONLY;',N'@P1 int,@P2 int',@P1=10,@P2=10
-```
-</details>
+Each example demonstrates the C# QueryExpression and the SQL statement that would be sent to the database server for processing. See the [examples project](https://github.com/HatTrickLabs/db-ex/blob/release/0.7/samples/mssql/NetCoreConsoleApp/Examples/AdvancedExpressions) for the examples included below and additional examples demonstrating advanced usage.
 
 ## Arithmetic
 dbExpression supports server side arithmetic for the following arithmetic operators: 
@@ -429,7 +34,7 @@ var inventoryStats = db.SelectMany(
 ```
 
 <details>
-<summary>Arithmetic SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 SELECT
@@ -442,6 +47,8 @@ FROM
     [dbo].[Product];
 ```
 </details>
+
+Expressions using arithmetic for filtering data in Where (and other) clauses is discussed in greater detail in [Filters](Filters).
 
 ## String Concatenation
 ```c#
@@ -457,7 +64,7 @@ string fullAddress = db.SelectOne(
 ```
 
 <details>
-<summary>String Concatenation SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 exec sp_executesql N'SELECT TOP(1)
@@ -473,9 +80,9 @@ WHERE
 ```
 </details>
 
-## General Functions
+## Database Functions
 
-dbExpression currently supports the following general Microsoft SQL Server functions:
+dbExpression currently supports the following database functions in QueryExpresions:
 * Concat
 * Coalesce
 * IsNull
@@ -511,7 +118,7 @@ db.Update(
 ```
 
 <details>
-<summary>General Function SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 exec sp_executesql N'UPDATE
@@ -526,7 +133,7 @@ SELECT @@ROWCOUNT;',N'@P1 int',@P1=4
 ```
 </details>
 
-## Aggregate Functions
+## Aggregate Database Functions
 
 dbExpression currently supports the following aggregate functions:
 * Sum
@@ -548,7 +155,7 @@ double avgSale = db.SelectOne(db.fx.Avg(dbo.Purchase.TotalPurchaseAmount))
     .Execute();
 ```
 <details>
-<summary>Aggregate Function SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 SELECT TOP(1)
@@ -559,7 +166,6 @@ FROM
 </details>
 
 ## Subqueries
-
 dbExpression supports subqueries in QueryExpressions.  The general form of subqueries in a JOIN condition:
 
 ```c#
@@ -586,7 +192,7 @@ var vips = db.SelectMany(
 ```
 
 <details>
-<summary>Subquery SQL statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 exec sp_executesql N'SELECT
@@ -614,6 +220,161 @@ FROM
 
 Subqueries are discussed in more detail in [Subquery Aliasing](Aliasing#subquery-aliasing)
 
+## Views
+QueryExpressions can also be composed with database views.  Given the following QueryExpression which selects aggregated data for a person:
+```c#
+db.SelectOne(
+    dbo.Person.Id,
+    db.fx.Sum(dbo.Purchase.TotalPurchaseAmount).As("TotalAmount"),
+    db.fx.Count(dbo.Purchase.Id).As("TotalCount")
+)
+.From(dbo.Person)
+.InnerJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
+.GroupBy(
+    dbo.Person.Id
+)
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT        
+	[dbo].[Person].[Id], 
+	SUM([dbo].[Purchase].[TotalPurchaseAmount]) AS [TotalAmount],
+	COUNT([dbo].[Purchase].[Id]) AS [TotalCount]
+FROM            
+	[dbo].[Person] 
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id]
+GROUP BY 
+	[dbo].[Person].[Id]
+```
+</details>
+
+We can materialize this into a database view named 'PersonTotalPurchasesView':
+```sql
+CREATE VIEW [dbo].[PersonTotalPurchasesView]
+AS
+SELECT        
+	[dbo].[Person].[Id], 
+	SUM([dbo].[Purchase].[TotalPurchaseAmount]) AS [TotalAmount],
+	COUNT([dbo].[Purchase].[Id]) AS [TotalCount]
+FROM            
+	[dbo].[Person] 
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id]
+GROUP BY 
+	[dbo].[Person].[Id]
+
+GO
+```
+
+Regenerating code using the dbExpression CLI tool (```dbex gen```), the code will now contain a database entity (POCO) named ```PersonTotalPurchasesView```, which can be used in any query operation that supports views.  For example, to retrieve view data for a single person:
+```c#
+PersonTotalPurchasesView person_total = db.SelectOne<PersonTotalPurchasesView>()
+    .From(dbo.PersonTotalPurchasesView)
+    .Where(dbo.PersonTotalPurchasesView.Id == 1)
+    .Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT TOP(1)
+	[dbo].[PersonTotalPurchasesView].[Id]
+	,[dbo].[PersonTotalPurchasesView].[TotalAmount]
+	,[dbo].[PersonTotalPurchasesView].[TotalCount]
+FROM
+	[dbo].[PersonTotalPurchasesView]
+WHERE
+	[dbo].[PersonTotalPurchasesView].[Id] = @P1
+;',N'@P1 int',@P1=1
+```
+</details>
+
+This returns an instance of ```PersonTotalPurchasesView``` with properties ```PersonId```, ```TotalAmount```, and ```TotalCount``` properties.
+
+To retrieve view data for many:
+```c#
+IList<PersonTotalPurchasesView> people_totals = db.SelectMany<PersonTotalPurchasesView>()
+    .From(dbo.PersonTotalPurchasesView)
+    .Where(dbo.PersonTotalPurchasesView.TotalAmount > 2500)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[PersonTotalPurchasesView].[Id]
+	,[dbo].[PersonTotalPurchasesView].[TotalAmount]
+	,[dbo].[PersonTotalPurchasesView].[TotalCount]
+FROM
+	[dbo].[PersonTotalPurchasesView]
+WHERE
+	[dbo].[PersonTotalPurchasesView].[TotalAmount] > @P1
+;',N'@P1 money',@P1=$2500.0000
+```
+</details>
+
+The result is a list of ```PersonTotalPurchasesView```, where the list contains any person who has a sum of purchases exceeding $2,500.
+
+Using a view to update records:
+```c#
+//update any person's credit limit by 10% (rounding down to the nearest integer) who has spent more than $2,500 and a credit limit exists
+int affectedCount = db.Update(
+        dbo.Person.CreditLimit.Set(db.fx.Cast(db.fx.Floor(dbo.Person.CreditLimit * 1.1)).AsInt())
+    )
+    .From(dbo.Person)
+    .InnerJoin(dbo.PersonTotalPurchasesView).On(dbo.Person.Id == dbo.PersonTotalPurchasesView.Id)
+    .Where(dbo.PersonTotalPurchasesView.TotalAmount > 2500)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'UPDATE
+	[dbo].[Person]
+SET
+	[CreditLimit] = CAST(FLOOR(([CreditLimit] * @P1)) AS Int)
+FROM
+	[dbo].[Person]
+	INNER JOIN [dbo].[PersonTotalPurchasesView] ON [dbo].[Person].[Id] = [dbo].[PersonTotalPurchasesView].[Id]
+WHERE
+	[dbo].[PersonTotalPurchasesView].[TotalAmount] > @P2
+
+; SELECT @@ROWCOUNT;',N'@P1 float,@P2 money',@P1=1.1000000000000001,@P2=$2500.0000
+```
+</details>
+
+Using a view to delete records:
+```c#
+//delete persons who haven't made any purchases
+int affectedCount = db.Delete()
+    .From(dbo.Person)
+    .LeftJoin(dbo.PersonTotalPurchasesView).On(dbo.Person.Id == dbo.PersonTotalPurchasesView.Id)
+    .Where(dbo.PersonTotalPurchasesView.Id == DBNull.Value)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+DELETE
+	[dbo].[Person]
+FROM
+	[dbo].[Person]
+	LEFT JOIN [dbo].[PersonTotalPurchasesView] ON [dbo].[Person].[Id] = [dbo].[PersonTotalPurchasesView].[Id]
+WHERE
+	[dbo].[PersonTotalPurchasesView].[Id] IS NULL
+
+; SELECT @@ROWCOUNT;
+```
+</details>
+
 ## Null Handling
 With dbExpression, use the ```System.DBNull``` type instead of ```null``` in most cases.  This is because to the CLR, ```null``` can be just about anything, from any object to any nullable primitive.  For example, the following QueryExpression will not compile as the right side of the equality can be just about anything, and dbExpression constrains what is accepted to ensure valid SQL statements.
 
@@ -635,7 +396,7 @@ db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == DBNull
 ```
 
 <details>
-<summary>SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 SELECT TOP(1)
@@ -658,9 +419,212 @@ WHERE
 ```
 </details>
 
+## Using Enums
+Enums are fully supported in dbExpression.  Enums are challenging in the context of SQL queries, as they are almost always defined within an application domain and have to be "translated" to their numeric or string equivalent for persistence in the target database.  So, dbExpression itself doesn't (and can't) understand something like ```MySuperDuperEnum``` that is defined in *your* code.  To use enums, you must tell dbExpression a little about them:
+* The fully qualified type name of your enum
+* Where you plan to use them
+* How you would like to convert them to and from the target database
+
+These are all aspects of scaffolding and are covered in [enum scaffolding configuration](Advanced-Scaffold-Generation#enum-declaration).
+
+Using enums in QueryExpressions is like using any other data type.  In the [sample project](https://github.com/HatTrickLabs/db-ex/tree/release/0.7/samples/mssql/NetCoreConsoleApp),  we have a few enums defined, let's look at one of these, ```AddressType```:
+```c#
+public enum AddressType : int
+{
+    [Display(Name = "Shipping", Description = "Shipping Address")]
+    Shipping = 0,
+    [Display(Name = "Mailing", Description = "Mailing Address")]
+    Mailing = 1,
+    [Display(Name = "Billing", Description = "Billing Address")]
+    Billing = 2,
+}
+```
+
+So, some examples of how to use enums in QueryExpressions, starting with a few SELECT operations using the ```AddressType``` enum:
+
+```c#
+IList<Address> billing_addresses = db.SelectMany<Address>()
+    .From(dbo.Address)
+    .Where(dbo.Address.AddressType == AddressType.Billing)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Address].[Id]
+	,[dbo].[Address].[AddressType]
+	,[dbo].[Address].[Line1]
+	,[dbo].[Address].[Line2]
+	,[dbo].[Address].[City]
+	,[dbo].[Address].[State]
+	,[dbo].[Address].[Zip]
+	,[dbo].[Address].[DateCreated]
+	,[dbo].[Address].[DateUpdated]
+FROM
+	[dbo].[Address]
+WHERE
+	[dbo].[Address].[AddressType] = @P1
+;',N'@P1 int',@P1=2
+```
+</details>
+
+With an ```In``` clause:
+```c#
+IList<Address> billing_and_mailing_addresses = db.SelectMany<Address>()
+    .From(dbo.Address)
+    .Where(dbo.Address.AddressType.In(AddressType.Billing, AddressType.Mailing))
+    .Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Address].[Id]
+	,[dbo].[Address].[AddressType]
+	,[dbo].[Address].[Line1]
+	,[dbo].[Address].[Line2]
+	,[dbo].[Address].[City]
+	,[dbo].[Address].[State]
+	,[dbo].[Address].[Zip]
+	,[dbo].[Address].[DateCreated]
+	,[dbo].[Address].[DateUpdated]
+FROM
+	[dbo].[Address]
+WHERE
+	[dbo].[Address].[AddressType] IN (@P1,@P2)
+;',N'@P1 int,@P2 int',@P1=2,@P2=1
+```
+</details>
+
+In a ```GroupBy``` clause:
+```c#
+IList<dynamic> count_by_address_type = db.SelectMany(
+        dbo.Address.AddressType,
+        db.fx.Count(dbo.Address.Id).As("AddressCount")
+    )
+    .From(dbo.Address)
+    .GroupBy(dbo.Address.AddressType)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+	[dbo].[Address].[AddressType]
+	,COUNT([dbo].[Address].[Id]) AS [AddressCount]
+FROM
+	[dbo].[Address]
+GROUP BY
+	[dbo].[Address].[AddressType]
+;
+```
+</details>
+
+In an ```IsNull``` database function:
+```c#
+IList<AddressType> address_types = db.SelectMany(
+        db.fx.IsNull(dbo.Address.AddressType, AddressType.Billing)
+    )
+    .From(dbo.Address)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	ISNULL([dbo].[Address].[AddressType], @P1)
+FROM
+	[dbo].[Address]
+;',N'@P1 int',@P1=2
+```
+</details>
+
+Using the ```AddressType``` enum in an UPDATE operation:
+```c#
+db.Update(
+        dbo.Address.AddressType.Set(AddressType.Mailing)
+    )
+    .From(dbo.Address)
+    .Where(dbo.Address.AddressType == DBNull.Value)
+    .Execute();
+```                
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'UPDATE
+	[dbo].[Address]
+SET
+	[AddressType] = @P1
+FROM
+	[dbo].[Address]
+WHERE
+	[dbo].[Address].[AddressType] IS NULL
+
+; SELECT @@ROWCOUNT;',N'@P1 int',@P1=1
+```
+</details>
+
+Let's look at another enum from the [sample project](https://github.com/HatTrickLabs/db-ex/tree/release/0.7/samples/mssql/NetCoreConsoleApp), ```PaymentMethodType```:
+```c#
+public enum PaymentMethodType : int
+{
+	[Display(Name = "Credit Card", Description = "Credit Card")]
+	CreditCard = 1,
+	[Display(Name = "ACH", Description = "ACH")]
+	ACH = 2,
+	[Display(Name = "Pay Pal", Description = "Pay Pal")]
+	PayPal = 3
+}
+```
+  
+This enum has been configured (in scaffolding configuration) similar to configuring the ```AddressType``` enum.  We have also indicated that we desire to persist the enum using it's string value as detailed in [runtime configuration of enums](Advanced-Runtime-Configuration#enum-configuration).  So, the 'PaymentMethodType' column in the 'Purchase' table has a database type of ```VARCHAR(20)```.  Using this in QueryExpressions is *exactly* the same as those that are persisted using their numeric value.  For example:
+
+```c#
+IList<Purchase> credit_card_purchases = db.SelectMany<Purchase>()
+    .From(dbo.Purchase)
+    .Where(dbo.Purchase.PaymentMethodType == PaymentMethodType.CreditCard)
+    .Execute();
+```
+
+SQL statement
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Purchase].[Id]
+	,[dbo].[Purchase].[PersonId]
+	,[dbo].[Purchase].[OrderNumber]
+	,[dbo].[Purchase].[TotalPurchaseQuantity]
+	,[dbo].[Purchase].[TotalPurchaseAmount]
+	,[dbo].[Purchase].[PurchaseDate]
+	,[dbo].[Purchase].[ShipDate]
+	,[dbo].[Purchase].[ExpectedDeliveryDate]
+	,[dbo].[Purchase].[TrackingIdentifier]
+	,[dbo].[Purchase].[PaymentMethodType]
+	,[dbo].[Purchase].[PaymentSourceType]
+	,[dbo].[Purchase].[DateCreated]
+	,[dbo].[Purchase].[DateUpdated]
+FROM
+	[dbo].[Purchase]
+WHERE
+	[dbo].[Purchase].[PaymentMethodType] = @P1
+;',N'@P1 varchar(20)',@P1='CreditCard'
+```
+
+Note that in the SQL statement the parameter value (```@P1```) used in the where clause is the string value of the ```PaymentMethodType``` enum.
+
 ## Multiple Schemas
 
-dbExpression supports QueryExpressions using more than one schema when your database contains multiple schemas.  For example, the following QueryExpression uses fields from the 'dbo' and 'sec' schema:
+dbExpression supports QueryExpressions using more than one schema.  For example, the following QueryExpression uses fields from the 'dbo' and 'sec' schema:
 ```c#
 IList<dynamic> purchases = db.SelectMany(
         sec.Person.Id,
@@ -691,9 +655,9 @@ FROM
 </details>
 
 ## Multiple Databases
-Using multiple databases with dbExpression in a single code file is completely feasible.  There is nothing inherent to dbExpresssion that precludes the use of multiple databases.  However, namespace collisions are likely.  This is because (*by default*) scaffolding produces a database accessor named ```db``` to use to fluently build QueryExpressions.  If you have scaffolded more than one database, both databases will expose a ```db``` entry point for fluently building QueryExpressions.  The .NET compiler will not understand how to handle ```db``` originating from two distinct namespaces.  There are two solutions:
+Using multiple databases with dbExpression in a single code file is completely feasible - there is nothing inherent to dbExpresssion that precludes the use of multiple databases.  However, namespace collisions are likely.  This is because (*by default*) scaffolding produces a database accessor named ```db``` to use to fluently build QueryExpressions (unless overridden in scaffolding).  If you have scaffolded more than one database, both databases will expose a ```db``` entry point for fluently building QueryExpressions.  The .NET compiler will have ambiguity in the ```db``` originating from two different namespaces.  There are two solutions:
 * *using alias directive(s)* at the top of any file that uses two or more databases
-* Apply overrides to scaffolding to generate a different database accessor names, database names, and/or schema names for one (or more) of the databases.  This is global in nature, it is highly recommended this decision is made prior to authoring a lot of QueryExpressions using ```db```.  If you are using dbExpression to migrate data from one database to another where the schema (and/or database names) are identical, this is the viable solution.
+* Apply overrides to scaffolding to generate a different database accessor names, database names, and/or schema names for one (or more) of the databases.  *This approach is global in nature*, it is highly recommended this decision is made prior to authoring a lot of QueryExpressions using ```db```.  If you are using dbExpression to migrate data from one database to another where the schema (and/or database names) are identical, this is the viable solution.
 
 ### Using Alias Directive
 For example, given two databases that have been scaffolded with ```rootNamespace``` values 'ACME.Customer' and 'ACME.Sales' ([see scaffold generation](Advanced-Scaffold-Generation#root-namespace)).  When scaffolded using the dbExpression CLI tool, both of these will contain a ```db``` class (```ACME.Customer.DataService.db``` and ```ACME.Sales.DataService.db```).  To use both of these in a single file and remove ambiguity to the compiler, add a *using alias directive* to the top of the file for each database accessor:
@@ -711,21 +675,78 @@ using sales_db = ACME.Sales.DataService.db; // <- using alias directive for 'Sal
 
 namespace ACME.CRM
 {
-    public (Customer, IList<Orders>) GetOrdersByCustomerId(int customerId)
+    public class CustomerService
     {
-        Customer customer = customer_db.SelectMany<Customer>()  // <- 'customer_db' instead of 'db'
-            .From(customer_db.dbo.Customer)  // <- qualify 'dbo' with the database accessor, 'customer_db'
-            .Where(customer_db.dbo.Customer.Id == customerId)  // <- qualify 'dbo' with the database accessor, 'customer_db'
-            .Execute();
-            
-        IList<Order> orders = sales_db.SelectMany<Order>())  // <- 'sales_db' instead of 'db'
-            .From(sales_db.dbo.Order)  // <- qualify 'dbo' with the database accessor, 'sales_db'
-            .Where(sales_db.dbo.Order.CustomerIdentifier == customer.Identifier)  // <- qualify 'dbo' with the database accessor, 'sales_db'
-            .Execute();
-            
-        return (customer, orders);
+        public (Customer, IList<Orders>) GetOrdersByCustomerId(int customerId)
+        {
+            Customer customer = customer_db.SelectMany<Customer>()  // <- 'customer_db' instead of 'db'
+                .From(customer_db.dbo.Customer)  // <- qualify 'dbo' with the database accessor, 'customer_db'
+                .Where(customer_db.dbo.Customer.Id == customerId)  // <- qualify 'dbo' with the database accessor, 'customer_db'
+                .Execute();
+                
+            IList<Order> orders = sales_db.SelectMany<Order>())  // <- 'sales_db' instead of 'db'
+                .From(sales_db.dbo.Order)  // <- qualify 'dbo' with the database accessor, 'sales_db'
+                .Where(sales_db.dbo.Order.CustomerIdentifier == customer.Identifier)  // <- qualify 'dbo' with the database accessor, 'sales_db'
+                .Execute();
+                
+            return (customer, orders);
+        }
     }
 }
 ```
 
 ### Using Scaffolding Overrides
+Continuing the 'ACME' example from above, to disambiguate the ```db``` accessor from two different databases in a single code file, an alternative is to change the code through scaffolding.  In the configuration file used for scaffolding the 'Customer' database (i.e. ```dbex.config.json```), ensure the following configuration:
+```json
+{
+    ...
+    "databaseAccessor": "customer_db"
+    ...
+    "overrides [...]"
+}
+```
+Scaffold the code using the dbExpression CLI tool (```dbex gen```).
+
+In the configuration file used for scaffolding the 'Sales' database (i.e. ```dbex.config.json```), ensure the following configuration:
+```json
+{
+    ...
+    "databaseAccessor": "sales_db"
+    ...
+    "overrides [...]"
+}
+```
+Scaffold the code using the dbExpression CLI tool (```dbex gen```).
+
+Now, the same code sample above becomes:
+```c#
+...
+using ACME.Customer.DataService;
+using ACME.Customer.dboData;
+using ACME.Sales.DataService;
+using ACME.Sales.dboData;
+...
+
+namespace ACME.CRM
+{
+    public class CustomerService
+    {
+        public (Customer, IList<Orders>) GetOrdersByCustomerId(int customerId)
+        {
+            Customer customer = customer_db.SelectMany<Customer>()  // <- 'customer_db' instead of 'db'
+                .From(customer_db.dbo.Customer)  // <- qualify 'dbo' with the database accessor, 'customer_db'
+                .Where(customer_db.dbo.Customer.Id == customerId)  // <- qualify 'dbo' with the database accessor, 'customer_db'
+                .Execute();
+                
+            IList<Order> orders = sales_db.SelectMany<Order>())  // <- 'sales_db' instead of 'db'
+                .From(sales_db.dbo.Order)  // <- qualify 'dbo' with the database accessor, 'sales_db'
+                .Where(sales_db.dbo.Order.CustomerIdentifier == customer.Identifier)  // <- qualify 'dbo' with the database accessor, 'sales_db'
+                .Execute();
+                
+            return (customer, orders);
+        }
+    }
+}
+```
+
+The only difference is the removal of the *using alias directive(s)* at the top, as now these usings are provided in the generated scaffold code.

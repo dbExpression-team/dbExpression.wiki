@@ -1,8 +1,19 @@
+This section covers utility methods available in ```dbex```:
+* [**dbex.Coerce**](#coerce)
+* [**dbex.Alias**](#alias)
+* [**dbex.GetDefaultMappingFor**](#get-default-mapping-for)
+* [**dbex.SelectAllFor**](#select-all-for)
+* [**dbex.BuildAssignmentsFor**](#build-assignments-for)
+
 .NET CLR languages and SQL have an inherent [impedance mismatch](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) as each were designed for completely different use cases.  While dbExpression aims to make compiled code resemble SQL as closely as possible, some differences require the use of utility methods to help bridge the impedance mismatch as much as possible.  With this, dbExpression exposes a ```dbex``` static utility class.
 
 > ```dbex``` provides utilities to bridge the differences between .NET CLR languages and SQL.
 
+<a name="coerce">
+
 ## dbex.Coerce
+</a>
+
 It's possible to logically construct a query that returns a CLR type that is different than the one inferred by dbExpression.  For example, given a 'Person' table in the database with a 'BirthDate' column that has a SQL DbType of ```DATETIMEOFFSET``` and allows null, the following QueryExpression would return a value of type ```DateTime?```:
 ```c#
 DateTime? birthDate = db.SelectOne(dbo.Person.BirthDate)
@@ -35,19 +46,27 @@ DateTime birthDate = db.SelectOne(dbex.Coerce(dbo.Person.BirthDate))
     .Execute();
 ```
 
+<a name="alias">
+
 ## dbex.Alias
+</a>
+
 dbExpression supports aliasing for columns, tables, and subqueries.  the ```dbex.Alias``` method is commonly used in conjunction with subqueries.  The use of ```dbex.Alias``` is discussed in full detail in the [Aliasing](Aliasing) section.
 
+<a name="get-default-mapping-for">
+
 ## dbex.GetDefaultMappingFor
+</a>
+
 When building and executing QueryExpressions to return entities, the ```dbex.GetDefaultMappingFor``` method returns an ```Action``` delegate that uses the scaffolded mapping mechanism to map rowset data to an instance of an entity.  This method is useful when the default mapping should be applied, but some changes to the entity need to be made before returning from execution (using a custom mapping delegate).
 
 ```c#
 IList<Person> persons = db.SelectMany<Person>()
     .From(dbo.Person)
-    .Execute(reader => 
+    .Execute(row => 
         { 
             var person = new Person(); 
-            dbex.GetDefaultMappingFor(dbo.Person).Invoke(reader, person);
+            dbex.GetDefaultMappingFor(dbo.Person).Invoke(row, person);
             if (DateTime.UtcNow.Year - person.YearOfLastCreditLimitReview > 5)
             {
                 person.CreditLimit = 0;
@@ -81,7 +100,11 @@ FROM
 
 The ```dbex.GetDefaultMappingFor``` method is more useful, and is more commonly used in conjunction with ```dbex.SelectAllFor```.
 
+<a name="select-all-for">
+
 ## dbex.SelectAllFor
+</a>
+
 When executing QueryExpressions and returning entities, simply using an entity based QueryExpression works fine:
 ```c#
 IList<Person> persons = db.SelectMany<Person>()
@@ -94,10 +117,10 @@ IList<Person> persons = db.SelectMany(
         dbex.SelectAllFor(dbo.Person)
     )
     .From(dbo.Person)
-    .Execute(reader => 
+    .Execute(row => 
         { 
             var person = new Person(); 
-            dbex.GetDefaultMappingFor(dbo.Person).Invoke(reader, person); 
+            dbex.GetDefaultMappingFor(dbo.Person).Invoke(row, person); 
             return person; 
         }
     );
@@ -115,11 +138,11 @@ IList<(Person, StateType?)> persons = db.SelectMany(
     .From(dbo.Person)
     .LeftJoin(dbo.PersonAddress).On(dbo.Person.Id == dbo.PersonAddress.PersonId)
     .LeftJoin(dbo.Address).On(dbo.PersonAddress.AddressId == dbo.Address.Id & dbo.Address.AddressType == AddressType.Mailing)
-    .Execute(reader => 
+    .Execute(row => 
         { 
             var person = new Person(); 
-            dbex.GetDefaultMappingFor(dbo.Person).Invoke(reader, person);
-            var state = reader.ReadField().GetValue<StateType?>();
+            dbex.GetDefaultMappingFor(dbo.Person).Invoke(row, person);
+            var state = row.ReadField().GetValue<StateType?>();
             return (person, state); 
         }
     );
@@ -171,23 +194,23 @@ IList<(Person, StateType?)> persons = db.SelectMany(
     .From(dbo.Person)
     .LeftJoin(dbo.PersonAddress).On(dbo.Person.Id == dbo.PersonAddress.PersonId)
     .LeftJoin(dbo.Address).On(dbo.PersonAddress.AddressId == dbo.Address.Id & dbo.Address.AddressType == AddressType.Mailing)
-    .Execute(reader => 
+    .Execute(row => 
         { 
             var person = new Person(); 
             {
-                Id = reader.ReadField().GetValue<long>(),
-                FirstName = reader.ReadField().GetValue<string>(),
-                LastName = reader.ReadField().GetValue<string>(),
-                BirthDate = reader.ReadField().GetValue<DateTime?>(),
-                GenderType = reader.ReadField().GetValue<GenderType?>(),
-                CreditLimit = reader.ReadField().GetValue<double?>(),
-                YearOfLastCreditLimitReview = reader.ReadField().GetValue<int?>(),
-                RegistrationDate = reader.ReadField().GetValue<DateTime>(),
-                LastLoginDate = reader.ReadField().GetValue<DateTime?>(),
-                DateCreated = reader.ReadField().GetValue<DateTime>(),
-                DateUpdated = reader.ReadField().GetValue<DateTime>(),
+                Id = row.ReadField().GetValue<long>(),
+                FirstName = row.ReadField().GetValue<string>(),
+                LastName = row.ReadField().GetValue<string>(),
+                BirthDate = row.ReadField().GetValue<DateTime?>(),
+                GenderType = row.ReadField().GetValue<GenderType?>(),
+                CreditLimit = row.ReadField().GetValue<double?>(),
+                YearOfLastCreditLimitReview = row.ReadField().GetValue<int?>(),
+                RegistrationDate = row.ReadField().GetValue<DateTime>(),
+                LastLoginDate = row.ReadField().GetValue<DateTime?>(),
+                DateCreated = row.ReadField().GetValue<DateTime>(),
+                DateUpdated = row.ReadField().GetValue<DateTime>(),
             };
-            var state = reader.ReadField().GetValue<StateType?>();
+            var state = row.ReadField().GetValue<StateType?>();
             return (person, state); 
         }
     );
@@ -226,7 +249,7 @@ IList<dynamic> person_purchases = db.SelectMany(
     .Execute();
 ```
 <details>
-<summary>SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 SELECT
@@ -262,7 +285,7 @@ IList<dynamic> person_purchases = db.SelectMany(
     .Execute();
 ```
 <details>
-<summary>SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 SELECT
@@ -298,7 +321,7 @@ IList<dynamic> person_purchases = db.SelectMany(
     .Execute();
 ```
 <details>
-<summary>SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 SELECT
@@ -351,7 +374,7 @@ IList<dynamic> person_purchases = db.SelectMany(
 ```
 
 <details>
-<summary>SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 SELECT
@@ -386,7 +409,11 @@ FROM
 ```
 </details>
 
+<a name="build-assignments-for">
+
 ## dbex.BuildAssignmentsFor
+</a>
+
 By design, dbExpression does not provide any entity change tracking features.  However, dbExpression does provide a feature to allow for constructing an UPDATE based on the delta of property values between two entities.
 
 ```c#
@@ -422,7 +449,7 @@ db.Update(
     .Execute();
 ```
 <details>
-<summary>SQL Statement</summary>
+<summary>SQL statement</summary>
 
 ```sql
 exec sp_executesql N'UPDATE

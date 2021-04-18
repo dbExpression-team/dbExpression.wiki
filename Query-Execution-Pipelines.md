@@ -1,27 +1,29 @@
-When QueryExpressions are executed using one of the execute methods (```Execute``` or ```ExecuteAsync```), an execution pipeline is created that manages:
-* Assembly - translating the QueryExpression created in code to a SQL statement to execute against the target database.
-* Execution - acquiring a SQL connection, creating a SQL command, populating parameters, and executing the SQL statement against the target database.
-* Conversion/Mapping - managing the returned data/rowsets and mapping to entities, scalar values, or dynamic objects.
-* Event publishing - publishing events that are subscribed to (via configuration)l
+When QueryExpressions are executed using one of the execute methods (```Execute``` or ```ExecuteAsync```), an execution pipeline is created that manages the assembly, execution, and conversion/mapping of data to and from the database.  This section covers how a QueryExpression is assembled and executed against the target database.
+* **Execute and ExecuteAsync** - provide parameters that effect the execution of a single QueryExpression.
+* **Execution Pipeline Events** - the common events that are published and can be subscribed to when QueryExpressions are executed.
+* **SELECT Execution Pipeline** - the workflow and pipeline events specific to QueryExpressions for a SELECT operation.
+* **INSERT Execution Pipeline** - the workflow and pipeline events specific to QueryExpressions for an INSERT operation.
+* **UPDATE Execution Pipeline** - the workflow and pipeline events specific to QueryExpressions for an UPDATE operation.
+* **DELETE Execution Pipeline** - the workflow and pipeline events specific to QueryExpressions for a DELETE operation.
 
 > Certain aspects of query execution are global in nature, while others are specific to the executed QueryExpression.
 
-## Execute and ExecuteAsync methods
+## Execute and ExecuteAsync
 The ```Execute``` and ```ExecuteAsync``` methods have several overloads, which enable custom behavior at the QueryExpression execution level.  These overloads include:
 
 * ```commandTimeout``` - an integer value that represents the number of seconds a query operation can take before the query operation will timeout if it is not yet complete.
 * ```connection``` - a SQL connection to use for query execution.  Using this parameter with a valid connection is the foundation of transaction support ([see Connections and Transactions](Connections-and-Transactions)).
 
-The ```ExecuteAsync``` method also supports Task based usage and honors a ```CancellationToken``` if provided.  The remaining discussion and examples in this section omit discussion of these for brevity.
+*The ```ExecuteAsync``` method also supports Task based usage and honors a ```CancellationToken``` if provided.  The remaining discussion and examples in this section omit discussion of these for brevity*.
 
-## Events
-When a QueryExpression is executed by an execution pipeline, the execution pipeline raises events that enable the application of cross-cutting concerns across all queries.  An example use case would be setting an audit field value to a value from the current logged on user, or to log certain activities.  While all QueryExpressions are executed using ```Execute``` or ```ExecuteAsync```, the actual constructed execution pipeline is different based on whether the query is a SELECT, INSERT, UPDATE, or DELETE operation.  Each of these distinct execution pipelines raise different event types.  However, all execution pipelines raise the following events:
+## Execution Pipeline Events
+When a QueryExpression is executed by an execution pipeline, the execution pipeline raises events that enable the application of cross-cutting concerns across all queries.  Example use cases: setting an audit field value to a value from the current logged on user, logging activities, ensuring multi-tenancy aspects of a query.  While all QueryExpressions are executed using ```Execute``` or ```ExecuteAsync```, the actual constructed execution pipeline is different based on whether the query is a SELECT, INSERT, UPDATE, or DELETE operation.  Each of these distinct execution pipelines raise different event types.  However, all execution pipelines raise the following events:
 * ```OnBeforeSqlStatementAssembly``` - This event is fired *prior* to constructing a SQL statement from the QueryExpression.  The QueryExpression can be modified at this point.
 * ```OnAfterSqlStatementAssembly``` - This event is fired *after* constructing a SQL statement from the QueryExpression.  At this stage, a SQL statement and all parameters have been constructed.
 * ```OnBeforeSqlStatementExecution``` - This event is fired *just before* a SQL command is executed against the target database.
 * ```OnAfterSqlStatementExecution``` - This event is fired *just after* a SQL command is executed against the target database.  At this stage, any output parameters are available.
 
-### SELECT Query Execution Pipeline
+### SELECT Execution Pipeline
 For SELECT operations (including QueryExpressions with a Query Type of ```SelectOne``` or ```SelectMany```), the following pipeline is executed:
 
 ![Select Query Expression Pipeline](img/select-execution-pipeline.png)
@@ -40,10 +42,10 @@ var person = db.SelectOne(
     )
     .From(dbo.Person)
     .Where(dbo.Person.Id == 3)
-    .Execute(reader => new Person 
+    .Execute(row => new Person 
         { 
-            Id = reader.ReadField().GetValue<long>(), 
-            FirstName = reader.ReadField().GetValue<string>()
+            Id = row.ReadField().GetValue<long>(), 
+            FirstName = row.ReadField().GetValue<string>()
         });
                     
 Console.WriteLine($"[{person.Id}]: Last Name: {person.LastName}, First Name: {person.FirstName}");
@@ -57,11 +59,11 @@ var person = new Person { Id = 3, LastName = "Smith" };
 db.SelectOne<Person>()
     .From(dbo.Person)
     .Where(dbo.Person.Id == person.Id)
-    .Execute(reader =>
+    .Execute(row =>
         { 
-            //the reader has all columns from [dbo].[Person], but only mapping [Id] and [FirstName]
-            person.Id = reader.ReadField().GetValue<long>(), 
-            person.FirstName = reader.ReadField().GetValue<string>()
+            //the row has all columns from [dbo].[Person], but only mapping [Id] and [FirstName]
+            person.Id = row.ReadField().GetValue<long>(), 
+            person.FirstName = row.ReadField().GetValue<string>()
         });
                     
 Console.WriteLine($"[{person.Id}]: Last Name: {person.LastName}, First Name: {person.FirstName}");
@@ -78,11 +80,11 @@ var name = db.SelectOne(
     )
     .From(dbo.Person)
     .Where(dbo.Person.Id == person.Id)
-    .Execute(reader => 
+    .Execute(row => 
     {
-        var firstName = reader.ReadField().GetValue<string>();
+        var firstName = row.ReadField().GetValue<string>();
         firstName = firstName == "Joe" ? "Joseph" : firstName;
-        return new { FirstName = firstName, LastName = reader.ReadField().GetValue<string>() };
+        return new { FirstName = firstName, LastName = row.ReadField().GetValue<string>() };
     });
                 
 Console.WriteLine($"[{person.Id}]: Last Name: {name.LastName}, First Name: {name.FirstName}");
@@ -103,7 +105,7 @@ Console.WriteLine($"[{person.Id}]: Last Name: {person.LastName}, First Name: {pe
 
 ```
 
-### INSERT Query Execution Pipeline
+### INSERT Execution Pipeline
 For INSERT operations, the following pipeline is executed:
 
 ![Insert Query Expression Pipeline](img/insert-execution-pipeline.png)
@@ -112,7 +114,7 @@ When executing INSERT operations, the following additional events can be subscri
 * ```OnBeforeInsertQueryExecution``` - This event is fired *just before* the ```OnBeforeSqlStatementExecution``` event.
 * ```OnAfterInsertQueryExecution``` - This event is fired *just after* the ```OnAfterSqlStatementExecution``` event.
 
-### UPDATE Query Execution Pipeline
+### UPDATE Execution Pipeline
 For UPDATE operations, the following pipeline is executed:
 
 ![Update Query Expression Pipeline](img/update-execution-pipeline.png)
@@ -121,7 +123,7 @@ When executing UPDATE operations, the following additional events can be subscri
 * ```OnBeforeUpdateQueryExecution``` - This event is fired *just before* the ```OnBeforeSqlStatementExecution``` event.
 * ```OnAfterUpdateQueryExecution``` - This event is fired *just after* the ```OnAfterSqlStatementExecution``` event.
 
-### DELETE Query Execution Pipeline
+### DELETE Execution Pipeline
 For DELETE operations, the following pipeline is executed:
 
 ![Delete Query Expression Pipeline](img/delete-execution-pipeline.png)
