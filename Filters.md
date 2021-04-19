@@ -88,7 +88,7 @@ Logical expressions equate to a true/false result.  Logical expressions are crea
 | Operator | Description                |
 |:--------:|----------------------------|
 |   &      | AND                        |
-|   |      | OR                         |
+|   \|      | OR                         |
 |   Like   | Like(...)                  |
 |   !      | Negation                   |
 
