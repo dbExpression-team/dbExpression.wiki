@@ -1,4 +1,10 @@
-## Installation
+## Get up and running in 10 minutes:
+1. Installing dbExpression
+2. Scaffold code using dbExpression CLI tool
+3. Configure your application
+4. Execute a query!
+
+## Installing dbExpression
  1) Install the [dbExpression Microsoft SQL Server NuGet package](https://www.nuget.org/profiles/HatTrickLabs) into your project:
  
     ```C:\src\project> Install-Package HatTrick.DbEx.MsSql```
