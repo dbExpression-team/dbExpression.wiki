@@ -55,6 +55,7 @@ GROUP BY
 	,DATEPART(year, [dbo].[Purchase].[ShipDate])
 ;',N'@P1 char(1)',@P1=' '
 ```
+- - -
 
 ### Using dbExpression
 dbExpression is quick and easy to get up and running using two components available on NuGet:
