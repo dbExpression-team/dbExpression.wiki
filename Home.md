@@ -11,7 +11,7 @@ dbExpression was created to close the gap between application code and raw SQL, 
 * Tooling to easily keep **application code in sync with database schema**
 * ORM features without the ORM handcuffs
 
-dbExpression tooling and workflows provide efficiencies, uniformity and consistency between your database and your application code.   
+dbExpression tooling and workflows provide efficiencies, uniformity and consistency between your database schema and your application code.   
 
 - - -
 
