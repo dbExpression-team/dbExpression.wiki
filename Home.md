@@ -36,7 +36,7 @@ dynamic purchases_shipped_by_year = await db.SelectMany(
     )
     .ExecuteAsync();
 ```
-Which looks like this when executed using dbExpression:
+Which look like this when executed using dbExpression:
 ```sql
 exec sp_executesql N'SELECT
 	[dbo].[Person].[Id]
