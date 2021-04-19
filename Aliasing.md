@@ -220,7 +220,7 @@ FROM
 ORDER BY
 	[dbo].[Person].[LastName] ASC
 	,[dbo].[Person].[FirstName] ASC
-	,[vips].[PurchaseCount] ASC
+	,[vips].[PurchaseYear] ASC
 	,[vips].[PurchaseCount] DESC
 ;',N'@P1 char(1),@P2 int,@P3 int',@P1=' ',@P2=3,@P3=2019
 ```
