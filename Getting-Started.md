@@ -80,6 +80,8 @@ using Microsoft.Extensions.Configuration;
 using SimpleConsole.Data;
 using SimpleConsole.DataService;
 
+namespace SimpleConsole
+{
 static void Main(string[] args)
 {
     var config = new ConfigurationBuilder()
@@ -91,6 +93,7 @@ static void Main(string[] args)
             database => database.ConnectionString.Use(config.GetConnectionString("Default"))
         )
     );
+}
 }
 
 ...
