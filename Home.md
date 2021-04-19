@@ -1,10 +1,10 @@
 ## Why dbExpression?
 * Fluently build **strongly-typed** queries with a strong focus on **WYSIWYG**
-* Get **compile-time checking** of SQL queries!
-* Build queries without using magic strings or string interpolation!
+* **Compile-time checking** of SQL queries!
+* Build queries without magic strings or string interpolation!
 * **Extensible by design**
-* Tooling to easily keep **application code and schema in sync**
-* ORM-like functionality without the ORM handcuffs
+* Tooling to easily keep **application code in sync with database schema**
+* ORM features without the ORM handcuffs
 
 dbExpression was created to close the gap between application code and raw SQL, specifically to help manage the [impedance mismatch](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) between an RDBMS's native language and an object-oriented language like C#.  The design emphasis behind dbExpression isn't centered around object relational mapping (ORM) concepts, but instead focuses on allowing you to write powerful *type-checked* SQL queries comparable to queries written directly in the target RDMBS language (i.e. TSQL).  dbExpression tooling and workflows provides efficiencies, uniformity and consistency between your database and your application code.
 
