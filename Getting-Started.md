@@ -1,4 +1,4 @@
-## Get up and running with dbExpression in 10 minutes:
+## Get up and running with dbExpression in 10 minutes
 1. [Installing dbExpression](#installing-dbexpression)
 2. [Scaffold code using dbExpression CLI tool](#scaffolding)
 3. [Configure your application](#configure-your-application)
