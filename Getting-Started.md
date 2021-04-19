@@ -1,8 +1,8 @@
-## Get up and running in 10 minutes:
-1. Installing dbExpression
-2. Scaffold code using dbExpression CLI tool
-3. Configure your application
-4. Execute a query!
+## Get up and running with dbExpression in 10 minutes:
+1. [Installing dbExpression](#installing-dbexpression)
+2. [Scaffold code using dbExpression CLI tool](#scaffolding)
+3. [Configure your application](#configure-your-application)
+4. [Execute a query!](#execute-a-query)
 
 ## Installing dbExpression
  1) Install the [dbExpression Microsoft SQL Server NuGet package](https://www.nuget.org/profiles/HatTrickLabs) into your project:
