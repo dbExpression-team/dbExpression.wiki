@@ -13,7 +13,7 @@ dbExpression was created to close the gap between application code and raw SQL, 
 
 dbExpression tooling and workflows provide efficiencies, uniformity and consistency between your database and your application code.   
 
-—-
+———
 
 With dbExpression, the code that handles the basics of pushing and pulling data in and out of your target database is generated via a CLI tool - the generated code is often referred to as the dbExpression scaffolding.  The scaffolding contains all of the classes and functional plumbing necessary to insert, update, delete and query your data with expressions that live directly within your application code.  When you modify your target database in any way, regenerating the scaffolding exposes those changes to your application, keeping schema changes in sync with your application code.
 
