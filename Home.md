@@ -54,7 +54,7 @@ GROUP BY
 ;',N'@P1 char(1)',@P1=' '
 ```
 
-### How do I use dbExpression?
+### Using dbExpression?
 dbExpression is quick and easy to get up and running using two components available on NuGet:
 1) [dbExpression Microsoft SQL Server package](https://www.nuget.org/profiles/HatTrickLabs)
 2) [dbExpression dotnet CLI tool](https://www.nuget.org/profiles/HatTrickLabs)
