@@ -62,4 +62,4 @@ dbExpression is quick and easy to get up and running using two components availa
 1) [dbExpression Microsoft SQL Server package](https://www.nuget.org/profiles/HatTrickLabs)
 2) [dbExpression dotnet CLI tool](https://www.nuget.org/profiles/HatTrickLabs)
 
-Jump to [Getting Started](/HatTrickLabs/db-ex/wiki/Getting-Started) for complete installation and configuration instructions, and how to use it to author and execute beautiful queries.
+Jump to [Getting Started](Getting-Started) for installation and configuration instructions and how to author and execute beautiful queries.
