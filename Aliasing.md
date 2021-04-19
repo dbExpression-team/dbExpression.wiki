@@ -1,5 +1,10 @@
 The aliasing of columns, tables, and subqueries in QueryExpressions is required when a QueryExpression results in a SQL statement that is ambiguous to the target database engine and/or mapping operations with returned rowsets.  dbExpression supports field aliasing, table aliasing, and subquery aliasing to help with these situations.
 
+This section details how to use aliasing when composing dbExpression QueryExpressions:
+* [Column Aliasing](#column-aliasing)
+* [Table Aliasing](#table-aliasing)
+* [Subquery Aliasing](#subquery-aliasing)
+
 ### Column Aliasing
 Column aliasing in dbExpression is used to eliminate ambiguity in identical column names in a returned rowset, or to simply change the name of a column in a returned rowset.  For example, the following QueryExpression would return two columns with a name of 'Id':
 
@@ -13,10 +18,8 @@ IList<dynamic> purchases = db.SelectMany(
     .From(dbo.Purchase)
     .InnerJoin(dbo.Person).On(dbo.Purchase.PersonId == dbo.Person.Id)
     .Execute();
-    
-//execution of this would cause the following runtime exception during mapping to a dynamic object:
-//HatTrick.DbEx.Sql.DbExpressionException : An element with the same key 'Id' already exists in the ExpandoObject.
 ```
+Execution of this would cause the following runtime exception during mapping to a dynamic object:  ```HatTrick.DbEx.Sql.DbExpressionException : An element with the same key 'Id' already exists in the ExpandoObject.```
 
 This is corrected by providing a field-level alias on one (or more) of the 'Id' fields by using the ```As(string alias)``` method:
 ```c#
@@ -162,7 +165,9 @@ The "outer" ```SelectMany```
 ...
 ```
 
-uses field aliasing to alias 'Id' as 'PersonId' and the concatenation of 'FirstName' and 'LastName' as 'FullName'.  To return columns from the subquery, the use of the ```dbex.Alias``` utility method is required.  In the "first" INNER JOIN, we join an aggregation query that gets a count of purchases by person by year.
+uses field aliasing to alias *Id* as *PersonId* and the concatenation of *FirstName* and *LastName* as *FullName*.  To return columns from the subquery, the use of the ```dbex.Alias``` utility method is required.
+
+In the "first" ```INNER JOIN```, we join an aggregation query that gets a count of purchases by person by year.
 
 ```c#
 ...
@@ -172,15 +177,15 @@ uses field aliasing to alias 'Id' as 'PersonId' and the concatenation of 'FirstN
 ...
 ```
 
-The selected fields use field aliasing to alias these as ```PurchaseYear``` and ```PurchaseCount```.  The subquery is aliased using ```As(string alias)``` method to alias the subquery as 'vips'.  The join condition between the "outer" query and the subquery uses the ```dbex.Alias``` utility method to ensure a valid ON condition:
+The selected fields use field aliasing to alias these as *PurchaseYear* and *PurchaseCount*.  The subquery is aliased using ```As(string alias)``` method to alias the subquery as *vips*.  The join condition between the "outer" query and the subquery uses the ```dbex.Alias``` utility method to ensure a valid ON condition:
 
 ```c#
 ...
-    .On(dbo.Person.Id == dbex.Alias("vips", "PersonId"))
+    .As("vips").On(dbo.Person.Id == dbex.Alias("vips", "PersonId"))
 ...
 ```
 
-The subquery alias of 'vip' enables the aliasing of the subquery fields in the "outer" ```SelectMany```:
+The subquery alias of *vip* enables the aliasing of the subquery fields in the "outer" ```SelectMany```:
 
 ```c#
 ...
@@ -189,7 +194,18 @@ The subquery alias of 'vip' enables the aliasing of the subquery fields in the "
 ...
 ```
 
-The outer query is wrapped up by ordering by 'LastName' and 'FirstName' ascending, and using the ```dbex.Alias``` utility method to order by the 'PurchaseCount' field descending.
+The outer query is completed by ordering by *LastName* and *FirstName* ascending, and using the ```dbex.Alias``` utility method to order by the *PurchaseYear* field ascending and the *PurchaseCount* field descending:
+
+```c#
+...
+    .OrderBy(
+        dbo.Person.LastName,
+        dbo.Person.FirstName,
+        dbex.Alias("vips", "PurchaseYear"),
+        dbex.Alias("vips", "PurchaseCount").Desc
+    );
+...
+```
 
 <details>
 <summary>SQL statement</summary>

@@ -1,14 +1,11 @@
 dbExpression supports combining individual expression elements and literal values to create new composite expressions.  The composition of these into new composite expressions are typically used as filters (filter expressions) to limit the data affected/returned from the target database.  This section covers:
-* **Comparison Expressions** - the operators supported to create comparisons between expression elements and/or literal values.
-* **Arithmetic Expressions** - the operators supported to create new expressions using arithmetic operators and other expression elements.
-* **Logical Expressions** - the operators supported to create new composite expressions through the application of logical 'and' and 'or' to comparison and/or arithmetic expressions.
-* **Filter Expressions** - the use of one or more logical expressions to create expressions to limit the data affected/returned from the target database.
-    * Filter expressions in Where clauses
-    * Filter expressions in Join clauses
-    * Filter expressions in Having clauses
+* [Comparison Expressions](#comparison-expressions)
+* [Arithmetic Expressions](#arithmetic-expressions)
+* [Logical Expressions](#logical-expressions)
+* [Filter Expressions](#filter-expressions)
 
 ## Comparison Expressions
-Comparison expressions are created by using one of the following operators between two expressions or literal values:
+Comparison expressions are created by using one of the following operators between two expression elements and/or literal values:
 
 | Operator | Description                |
 |:--------:|----------------------------|
@@ -49,7 +46,7 @@ db.fx.Sum(dbo.Purchase.TotalPurchaseAmount) >= 2500
 ```
 
 ## Arithmetic Expressions
-Arithmetic expressions are used to specify arithmetic calculations that are performed by the database engine - not in compiled code.  Arithmetic expressions are created by using one of the following operators between two (or more) expressions or literal values:
+Arithmetic expressions are used to specify arithmetic calculations that are performed by the database engine - not in compiled code.  Arithmetic expressions are created by using one of the following operators between two (or more) expression elements and/or literal values:
 
 | Operator | Description                |
 |:--------:|----------------------------|
@@ -86,7 +83,7 @@ db.fx.IsNull(dbo.Product.Height, 0) * db.fx.IsNull(dbo.Product.Width, 0) * db.fx
 ```
 
 ## Logical Expressions
-Logical expressions equate to a true/false result.  Logical expressions are created by using one of the following operators between two (or more) comparison expressions or literal values:
+Logical expressions equate to a true/false result.  Logical expressions are created by using one of the following operators between two (or more) comparison expressions and/or literal values:
 
 | Operator | Description                |
 |:--------:|----------------------------|
@@ -127,7 +124,7 @@ Precedence is controlled with parenthesis in the expression.  The following expr
 ```
 
 ## Filter Expressions
-Filter expressions are logical expressions used to limit the data affected/returned during execution of a QueryExpression.  Filter expressions can be used with: Where clauses, On conditions of a Join clause, and Having clauses.  The following examples demonstrate QueryExpressions for each of the different clause types.
+Filter expressions are the composition of one or more logical expressions to limit the data affected/returned during execution of a QueryExpression.  Filter expressions can be used with: Where clauses, On conditions of a Join clause, and Having clauses.  The following examples demonstrate QueryExpressions for each of the different clause types.
 
 ### Filter expressions in Where clauses
 ```c#

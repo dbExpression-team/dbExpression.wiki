@@ -1,7 +1,7 @@
 *dbExpression is extensible by design*.  If you don't like the way dbExpression handles certain aspects of operation or you need to provide custom behavior, you can override runtime behavior through configuration.  The topics in this section discuss:
-* [**Runtime Configuration using Defaults**](#runtime-configuration-using-defaults)
-* [**Providing Factory Replacements**](#providing-factory-replacements)
-* [**Default and Replacement Factory Configuration Options**](#default-and-replacement-factory-configuration-options)
+* [Runtime Configuration using Defaults](#runtime-configuration-using-defaults)
+* [Providing Factory Replacements](#providing-factory-replacements)
+* [Default and Replacement Factory Configuration Options](#default-and-replacement-factory-configuration-options)
 
 ## Runtime Configuration using Defaults
 While dbExpression can operate "out of the box" using default implementations of factories/services, it *requires* runtime configuration to function. At a minimum, it needs a connection string and the runtime version of Microsoft SQL Server.
@@ -209,14 +209,19 @@ FROM
 ```
 </details>
 
-* ```IdentifierDelimiter.Begin``` and  ```IdentifierDelimiter.End``` - the character separators that delimit various elements.  A value of ```[``` for ```Begin``` and ```]``` for ```End``` (the default values for Microsoft SQL Server) would emit:
+* ```IdentifierDelimiter.Begin``` and  ```IdentifierDelimiter.End``` - the character separators that delimit various elements.
+
+<details>
+<summary>Example</summary>
+
+A value of ```[``` for ```Begin``` and ```]``` for ```End``` (the default values for Microsoft SQL Server) would emit:
 ```sql
 SELECT
     [dbo].[Person].[Id]
 FROM
     [dbo].[Person]
 ```
-while a value of \' would emit:
+while a value of "'" (single apostrophe) would emit:
 ```sql
 SELECT
     'dbo'.'Person'.'Id',
@@ -225,6 +230,7 @@ SELECT
 FROM
     'dbo'.'Person'
 ```
+</details>
 
 ### SqlStatements.Assembly.StatementBuilder
 Configure options for assembling a SQL statement from a QueryExpression.  *It is very rare, or very advanced use cases, that you would need to override the default implementations for building SQL statements*.  **By default, dbExpression uses Microsoft SQL Server version specific statement builders**.
@@ -241,7 +247,7 @@ Configure options for executing SQL statements.
 * ```Use(ISqlStatementExecutorFactory factory)```: use the provided factory
 
 ### SqlStatements.Execution.Pipeline
-Configure options for managing the workflow of assembling and executing SQL statements.  *It is very rare, or very advanced use cases, that you would need to override the default execution pipelines*.  Execution Pipelines are [discussed later](/execution-pipeline) in greater detail.
+Configure options for managing the workflow of assembling and executing SQL statements.  *It is very rare, or very advanced use cases, that you would need to override the default execution pipelines*.  The section on [Execution Pipelines](/execution-pipeline) details how QueryExpressions are assembled and executed.
 * ```UseDefaultFactory()```: use the default factory
 * ```Use<T>()```: use the type ```T```, which implements ```IExecutionPipelineFactory```
 * ```Use<T>(Action<T> configureFactory)```: use the type ```T```, which implements ```IExecutionPipelineFactory``` and configure the factory using the provided delegate
@@ -330,13 +336,9 @@ dbex.AddMsSql2019Database<NorthwindDatabase>(
         {
             database.ConnectionString.Use(Configuration.GetConnectionString("Default"));
 
-            database.Events.OnBeforeSqlStatmentExecution(context =>
-                {
-                    if (context.Expression is SelectQueryExpression)
-                    {
-                        logger.LogDebug("{Name} is selecting {Entity} records.", HttpContext.User.Name, context.EntityType);
-                    }
-                }
+            database.Events.OnBeforeSqlStatmentExecution(
+                context => logger.LogDebug("{Name} is selecting {Entity} records.", HttpContext.User.Name, context.EntityType), 
+                context.Expression is SelectQueryExpression //<- execute only when the expression is SELECT
             );
         });
     }

@@ -1,12 +1,12 @@
-When QueryExpressions are executed using one of the execute methods (```Execute``` or ```ExecuteAsync```), an execution pipeline is created that manages the assembly, execution, and conversion/mapping of data to and from the database.  This section covers how a QueryExpression is assembled and executed against the target database.
-* **Execute and ExecuteAsync** - provide parameters that effect the execution of a single QueryExpression.
-* **Execution Pipeline Events** - the common events that are published and can be subscribed to when QueryExpressions are executed.
-* **SELECT Execution Pipeline** - the workflow and pipeline events specific to QueryExpressions for a SELECT operation.
-* **INSERT Execution Pipeline** - the workflow and pipeline events specific to QueryExpressions for an INSERT operation.
-* **UPDATE Execution Pipeline** - the workflow and pipeline events specific to QueryExpressions for an UPDATE operation.
-* **DELETE Execution Pipeline** - the workflow and pipeline events specific to QueryExpressions for a DELETE operation.
+When QueryExpressions are executed using one of the execute methods (```Execute``` or ```ExecuteAsync```), an execution pipeline is created that manages the assembly, execution, and conversion/mapping of data to and from the database.  This section covers how a QueryExpression is assembled and executed against the target database:
+* [Execute and ExecuteAsync](#execute-and-executeasync)
+* [Execution Pipeline Events](#execution-pipeline-events)
+* [SELECT Execution Pipeline](#select-execution-pipeline)
+* [INSERT Execution Pipeline](#insert-execution-pipeline)
+* [UPDATE Execution Pipeline](#update-execution-pipeline)
+* [DELETE Execution Pipeline](#delete-execution-pipeline)
 
-> Certain aspects of query execution are global in nature, while others are specific to the executed QueryExpression.
+> Some aspects of query execution are global in nature, while others are specific to the executed QueryExpression.
 
 ## Execute and ExecuteAsync
 The ```Execute``` and ```ExecuteAsync``` methods have several overloads, which enable custom behavior at the QueryExpression execution level.  These overloads include:

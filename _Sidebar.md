@@ -56,6 +56,10 @@
 * [Get and Manage Connections](Connections-and-Transactions#get-and-manage-a-connection)
 * [Transactions](Connections-and-Transactions#transactions)
 
+### [Enums](enums)
+* [Scaffolding Enums](enums#scaffolding-enums)
+* [Persisting Enum Values as Strings](enums#persisting-enum-values-as-strings)
+
 ### [Advanced Scaffold Generation](Advanced-Scaffold-Generation)
 * [Working Directory](Advanced-Scaffold-Generation#working-directory)
 * [Output Directory](Advanced-Scaffold-Generation#output-directory)
@@ -65,9 +69,9 @@
 * [Override Definition](Advanced-Scaffold-Generation#override-definition)
 
 ### [Advanced Runtime Configuration](Advanced-Runtime-Configuration)
-* [Configuration Options](Advanced-Runtime-Configuration#Configuration-Options)
-* [Enum Configuration](Advanced-Runtime-Configuration#enum-configuration)
-* [Dependency Injection](Dependency-Injection)
+* [Runtime Configuration using Defaults](Advanced-Runtime-Configuration#runtime-configuration-using-defaults)
+* [Providing Factory Replacements](Advanced-Runtime-Configuration#providing-factory-replacements)
+* [Factory Configuration Options](Advanced-Runtime-Configuration#default-and-replacement-factory-configuration-options)
 
 ### [Query Execution Pipelines](Query-Execution-Pipelines)
 * [Query Execution](Query-Execution-Pipelines#execute-and-execute-async-methods)

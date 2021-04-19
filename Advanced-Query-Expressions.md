@@ -1,24 +1,27 @@
-This section covers advanced topics of QueryExpressions.  Advanced topics include:
-* [**Arithmetic**](#arithmetic)
-* [**String Concatenation**](#string-concatenation)
-* [**Database Functions**](#database-functions)
-* [**Aggregate Database Functions**](#aggregate-database-functions)
-* [**Subqueries**](#subqueries)
-* [**Views**](#views)
-* [**Null Handling**](#null-handling)
-* [**Using Enums**](#using-enums)
-* [**Multiple Schemas**](#multiple-schemas)
-* [**Multiple Databases**](#multiple-databases)
+This section covers advanced topics of dbExpression QueryExpressions.  Advanced topics include:
+* [Arithmetic](#arithmetic)
+* [String Concatenation](#string-concatenation)
+* [Database Functions](#database-functions)
+* [Aggregate Database Functions](#aggregate-database-functions)
+* [Subqueries](#subqueries)
+* [Views](#views)
+* [Null Handling](#null-handling)
+* [Using Enums](#using-enums)
+* [Multiple Schemas](#multiple-schemas)
+* [Multiple Databases](#multiple-databases)
 
 Each example demonstrates the C# QueryExpression and the SQL statement that would be sent to the database server for processing. See the [examples project](https://github.com/HatTrickLabs/db-ex/blob/release/0.7/samples/mssql/NetCoreConsoleApp/Examples/AdvancedExpressions) for the examples included below and additional examples demonstrating advanced usage.
 
 ## Arithmetic
-dbExpression supports server side arithmetic for the following arithmetic operators: 
-* addition (```+```)
-* subtraction (```-```)
-* multiplication (```*```)
-* division (```/```)
-* modulus (```%```)
+dbExpression supports server side arithmetic for the following arithmetic operators:
+
+| Operator  | Description       |
+|:---------:|-------------------|
+|   +       | addition          |
+|   -       | subtraction       |
+|   *       | multiplication    |
+|   /       | division          |
+|   %       | modulus           |
 
 ```c#
 //select the product info (inventory on hand, price of inventory and projected margin on sales)
@@ -79,6 +82,8 @@ WHERE
     ',@P4=', ',@P5=' ',@P6=10
 ```
 </details>
+
+String concatenation can also be accomplished using the ```Concat``` database function.
 
 ## Database Functions
 
@@ -218,7 +223,7 @@ FROM
 ```
 </details>
 
-Subqueries are discussed in more detail in [Subquery Aliasing](Aliasing#subquery-aliasing)
+Subqueries are discussed in more detail in [Subquery Aliasing](Aliasing#subquery-aliasing).
 
 ## Views
 QueryExpressions can also be composed with database views.  Given the following QueryExpression which selects aggregated data for a person:

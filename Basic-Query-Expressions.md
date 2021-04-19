@@ -1,15 +1,15 @@
 This section details how to fluently build strongly-typed QueryExpressions for execution against the target database using dbExpression.  Topics include:
-* [**Select**](#select)
-* [**Insert**](#insert)
-* [**Update**](#update)
-* [**Delete**](#delete)
-* [**Join Clause**](#join-clause)
-* [**Order By Clause**](#order-by-clause)
-* [**Group By Clause**](#group-by-clause)
-* [**Having Clause**](#having-clause)
-* [**In Clause**](#in-clause)
-* [**Top**](#top)
-* [**Offset and Limit (Pagination)**](#offset-and-limit-pagination)
+* [Select](#select)
+* [Insert](#insert)
+* [Update](#update)
+* [Delete](#delete)
+* [Join Clause](#join-clause)
+* [Order By Clause](#order-by-clause)
+* [Group By Clause](#group-by-clause)
+* [Having Clause](#having-clause)
+* [In Clause](#in-clause)
+* [Top](#top)
+* [Offset and Limit (Pagination)](#offset-and-limit-pagination)
 
 Each example demonstrates the QueryExpression and the assembled SQL statement.
 
