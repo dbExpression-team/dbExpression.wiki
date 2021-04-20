@@ -425,12 +425,7 @@ WHERE
 </details>
 
 ## Using Enums
-Enums are fully supported in dbExpression.  Enums are challenging in the context of SQL queries, as they are almost always defined within an application domain and have to be "translated" to their numeric or string equivalent for persistence in the target database.  So, dbExpression itself doesn't (and can't) understand something like ```MySuperDuperEnum``` that is defined in *your* code.  To use enums, you must tell dbExpression a little about them:
-* The fully qualified type name of your enum
-* Where you plan to use them
-* How you would like to convert them to and from the target database
-
-These are all aspects of scaffolding and are covered in [enum scaffolding configuration](Advanced-Scaffold-Generation#enum-declaration).
+Enums are fully supported in dbExpression with the appropriate scaffold and runtime configuration (see [Enums](enums)).
 
 Using enums in QueryExpressions is like using any other data type.  In the [sample project](https://github.com/HatTrickLabs/db-ex/tree/release/0.7/samples/mssql/NetCoreConsoleApp),  we have a few enums defined, let's look at one of these, ```AddressType```:
 ```c#

@@ -1,4 +1,4 @@
-Using the commands available with the dbExpression CLI tool, the tool will generate a thin layer of code providing the foundation or 'scaffolding' that enables expression composition and entity mapping.
+Using the commands available with the dbExpression CLI tool, the tool will generate a thin layer of code providing the foundation or 'scaffolding' that enables QueryExpression composition and entity mapping.
 Given a simple json config file, the dbExpression CLI tool connects to your target database, extracts the schema model, validates basic configuration requirements,
 applies configured model overrides and generates source code scaffolding into your target project.
 
@@ -14,7 +14,7 @@ The *outputDirectory* setting controls the output path of the generated code.  T
 The *rootNamespace* setting controls the root namespace of the generated code.  This setting is optional and defaults to *DbEx* if not provided.
 
 ## Enum Declaration
-The *enums* setting is an array of string values containing the fully qualified names of all enumerations you intend to use as clrType overrides for column to property mapping. Enumeration typed properties require special treatment and must be known at design time.
+The *enums* setting is an array of string values containing the fully qualified names of all enumerations you intend to use as clrType overrides for column to property mapping. Enumeration typed properties require special treatment and must be known when code is scaffolded.
 
 ## Applying Overrides
 The *overrides* setting is an array of override object definitions.  These overrides allow detailed control of the generated scaffolding.

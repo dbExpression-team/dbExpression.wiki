@@ -131,7 +131,7 @@ WHERE
 </details>
 
 ### Select One or Many Dynamic Projections
-The term *dynamic projection* describes a constructed QueryExpression resulting in the selection of more than one field for which no first class data package class exists.  Execution of the ```SelectOne``` or ```SelectMany``` query types results in ```dynamic``` or ```IList<dynamic>```.  The properties of the dynamic objects created from execution of the QueryExpression will match the field names of the columns selected ('Id', 'FirstName', 'LastName', etc.).
+The term *dynamic projection* describes a constructed QueryExpression resulting in the selection of more than one field for which no first class data package class exists.  Execution of the ```SelectOne``` or ```SelectMany``` query types results in ```dynamic``` or ```IList<dynamic>```.  The properties of the dynamic objects created from execution of the QueryExpression will match the field names of the columns selected (*Id*, *FirstName*, *LastName*, etc.).
 
 #### Select One Dynamic Projection
 To select a single dynamic object, provide more than one field expression (or any other valid expression element) to the ```SelectOne``` method.
@@ -192,7 +192,7 @@ WHERE
 ## Update
 dbExpression allows you to compose direct update statements against your target database.  Unlike typical ORM style frameworks, it's not standard or required to retrieve data in order to execute an UPDATE statement.  
 
-To update a field value, use the ```Set``` method of the field expression. The following QueryExpression issues an update to the ```Person``` table where ```Person.Id``` is equal to the literal value ```1``` and sets that person's credit limit to the literal value ```25,000```.
+To update a field value, use the ```Set``` method of the field expression. The following QueryExpression issues an update to the *Person* table where *Person.Id* is equal to the literal value ```1``` and sets that person's credit limit to the literal value ```25,000```.
 
 ```c#
 int affected = db.Update(dbo.Person.CreditLimit.Set(25000))
@@ -250,7 +250,7 @@ WHERE
 See [Arithmetic](Advanced-Query-Expressions#arithmetic) section for more detail on using server side arithmetic.
   
 ## Delete
-Similar to UPDATE QueryExpressions, dbExpression allows you to compose and execute DELETE QueryExpressions without first retrieving the target records.  The following expression issues a delete to the ```Purchase``` table where ```Purchase.Id``` equals ```9```.  Execution of a delete QueryExpression returns the affected row count.
+Similar to UPDATE QueryExpressions, dbExpression allows you to compose and execute DELETE QueryExpressions without first retrieving the target records.  The following expression issues a delete to the *Purchase* table where *Purchase.Id* equals ```9```.  Execution of a delete QueryExpression returns the affected row count.
 
 ```c#
 int affected = db.Delete()
