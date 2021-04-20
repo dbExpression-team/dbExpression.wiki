@@ -1,4 +1,4 @@
-![dbExpression logo](img/dbex-logo.jpg)
+![dbExpression logo](https://dbexpressionpublic.blob.core.windows.net/web/dbex-logo.png)
 
 ### [What is dbExpression?](Home)
 
