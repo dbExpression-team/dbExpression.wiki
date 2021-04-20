@@ -1,17 +1,17 @@
 ## dbExpression
 
-dbExpression is a SQL database connector that enables fluent composition and execution of type safe SQL queries directly within compiled code.
+dbExpression is a Microsoft SQL Server database connector that enables fluent composition and execution of type safe SQL queries directly within compiled code.
 
-dbExpression was created to close the gap between application code and raw SQL, specifically to help manage the [impedance mismatch](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) between an RDBMS's native language and an object-oriented language like C#.  The design emphasis behind dbExpression isn't centered around object relational mapping (ORM) concepts, but instead focuses on allowing you to write powerful type-checked SQL queries comparable to queries written directly in the target RDMBS language (i.e. TSQL).
+dbExpression was created to close the gap between application code and raw SQL, explicitly to help manage the [impedance mismatch](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) between an RDBMS's native language (i.e. TSQL) and an object-oriented language like C#, bringing functionality specific to the RDBMS to .NET.  The original design emphasis behind dbExpression wasn't centered around object relational mapping (ORM) concepts, but instead focused on allowing you to write powerful type-checked SQL queries comparable to queries written directly in the target RDBMS language.
 
 * **Extensible by design**
-* Fluently build **strongly-typed** queries with a strong focus on **WYSIWYG**
+* Fluently build queries with a clear focus on **WYSIWYG**
 * **Compile-time checking** of SQL queries
-* Build queries without magic strings or string interpolation
+* Build queries **without magic strings** or string interpolation
 * Tooling to easily keep **application code in sync with database schema**
-* ORM features without the ORM handcuffs
+* **ORM features without the ORM handcuffs**
 
-dbExpression tooling and workflows provide efficiencies, uniformity and consistency between your database schema and your application code.   
+dbExpression tooling and workflows provide efficiencies, uniformity and consistency between database schema and your application code.   
 
 - - -
 
