@@ -82,6 +82,4 @@
 * [Update](Query-Execution-Pipelines#update-query-execution-pipeline)
 * [Delete](Query-Execution-Pipelines#delete-query-execution-pipeline)
 
-#### *[About dbExpression](about)*
-
 

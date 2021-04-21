@@ -23,9 +23,9 @@ Next, create a .NET Console Application named *SimpleConsole* (we'll assume a pa
 In the project root, add a file named *appsettings.json* and add a *ConnectionStrings* section with a connection string named *Default* with the value set to the connection string of the newly created *SimpleConsoleDb* database (your *Data Source* may be different):
 ```json
 {
-	"ConnectionStrings": {
-		"Default": "Data Source=(LocalDB)\\MSSQLLocalDB;Initial Catalog=SimpleConsoleDb;Integrated Security=true"
-	}
+    "ConnectionStrings": {
+        "Default": "Data Source=(LocalDB)\\MSSQLLocalDB;Initial Catalog=SimpleConsoleDb;Integrated Security=true"
+    }
 }
 ```
 Ensure the ***Copy to Output Directory* property of *appsettings.json*** file is set to "Copy always" or "Copy if newer".
@@ -84,26 +84,26 @@ Once you have the *dbex.config.json* file, run the dbExpression CLI ```gen``` co
 
 ```PM> dbex gen```
 
-(The ```-p``` option can be used if your *dbex.config.json* file resides in a directory different from your current working directory: ```C:\src\project> dbex gen -p {path to dbex.config.json}``` )
-
-### What's Generated
-The scaffolding process generates scaffolding for the following:
-* **db** - *Database accessor* class.  The root object for fluently building SQL queries for the desired SQL operation - SELECT, INSERT, UPDATE, or DELETE.
-* **Entities** - Data package classes (plain old class objects) that represent the tables and views within your target database.
-* **Schema Expressions** - *Schema accessor* classes for each schema in your target database.
-* **Entity Expressions** - *Entity accessor* classes for the tables and views within each schema.
-* **Field Expressions** - *Field accessor* classes for the columns within each table and view.
+(The ```-p``` option can be used if your *dbex.config.json* file resides in a directory different from your current working directory: ```dbex gen -p {path to dbex.config.json}``` )
 
 ### How does dbExpression use the generated code?
-dbExpression uses the scaffolded code to enable fluent composition of SQL queries specific to your application's domain.  Some terminology establishing the "nouns and verbs" of dbExpression that we'll use throughout the docs: 
+dbExpression uses the scaffolded code to enable fluent composition of SQL queries specific to your application's domain.  Some dbExpression nomenclature we'll use throughout the docs:
 
-* **Query Type** - The type of query executed against the database (one of SELECT, INSERT, UPDATE, and DELETE).
-* **QueryExpression** - A compile-time expression constructed using a dbExpression fluent builder that represents a query for execution against the target database.
-* **Expression element** - The abstract parts that are stitched together using fluent builders to form a complete QueryExpression.  You'll see these via Intellisense when composing QueryExpressions.  They have types like ```AnyElement```, which is just about anything, and ```Int32Element```, which is anything typed as an ```int```; i.e. the integer result of a database function, integer arithmetic, or a database column typed as an *int*.  All .NET CLR primitives have a corresponding expression element type (plus strings and byte arrays).
-* **SQL statement** - A QueryExpression rendered as a string for execution against a target database.
-* **Execution Pipeline** - Manages the process of assembling a QueryExpression into a SQL statement, executing against the target database, and optionally managing/mapping any returned rowset data.
+* **Database Accessor** - The root object for building SQL queries.
+* **Query Type** - The type of query executed against the database (methods correlate to one of SELECT, INSERT, UPDATE, and DELETE).
+* **Entities** - Data package classes (plain old class objects) that represent the tables and views within your target database.
+* **Schema Accessor** - Classes for each schema in your target database.
+* **Entity Accessors** - Classes for the tables and views within each schema.
+* **Field Accessors** - Classes for the columns within each table and view.
+* **QueryExpression** - A compile-time expression that represents a query for execution against the target database.  Here's the anatomy of a QueryExpression:
 
 ![Expression Composition](img/query-expression-composition.png)
+
+A few more and we're ready to configure your application and write some queries:
+
+* **Expression element** - The abstract parts that are stitched together using fluent builders to form a complete QueryExpression.  You'll see these via Intellisense when building QueryExpressions.  They have types like ```AnyElement```, which is just about anything, and ```Int32Element``` which is anything typed as an ```int``` -  the integer result of a database function, integer arithmetic, or a database column typed as an *int*.  All .NET CLR primitives have a corresponding expression element type (plus strings and byte arrays).
+* **SQL statement** - A QueryExpression rendered as a string for execution against a target database.
+* **Execution Pipeline** - Manages the process of assembling a QueryExpression into a SQL statement, executing against the target database, and optionally managing/mapping any returned rowset data.
 
 ## Configure your application
 dbExpression requires minimal application startup configuration to operate.  Configuration of a database for use in your application starts with a Microsoft SQL Server version specific method and only requires a connection string so it can connect to the target database to execute SQL statements.
@@ -159,13 +159,13 @@ Typically for dbExpression startup configuration, you'll need these using statem
 * ```HatTrick.DbEx.Sql``` - dbExpression classes and extension methods to execute QueryExpressions.
 * ```HatTrick.DbEx.Sql.Configuration``` - contains the static ```dbExpression``` class, used to begin fluent configuration of dbExpression.
 * ```HatTrick.DbEx.MsSql.Configuration``` - enables fluent configuration of dbExpression for use with one or more Microsoft SQL Server databases.
-* ```{database name}.DataService``` - the namespace (created through scaffolding) that contains the *database accessor* to fluently build QueryExpressions for the *SimpleConsoleDb* database.
-* ```{database name}.dboData``` - the namespace (created through scaffolding) containing the entities representing the tables and views in the *dbo* schema in the database (your scaffolded code in this namespace should contain a single entity - *Person*).
-* ```{database name}.dboDataService``` - the namespace (created through scaffolding) that contains all *schema accessor* classes to fluently build QueryExpressions for entities in the *dbo* schema.
+* ```SimpleConsole.DataService``` - the namespace (created through scaffolding) that contains the *database accessor* to fluently build QueryExpressions for the *SimpleConsoleDb* database.
+* ```SimpleConsole.dboData``` - the namespace (created through scaffolding) containing the entities representing the tables and views in the *dbo* schema in the database (your scaffolded code in this namespace should contain a single entity - *Person*).
+* ```SimpleConsole.dboDataService``` - the namespace (created through scaffolding) that contains all *schema accessor* classes to fluently build QueryExpressions for entities in the *dbo* schema.
 * ```Microsoft.Extensions.Configuration``` - the namespace containing ```ConfigurationBuilder```.
 * ```Microsoft.Extensions.Configuration.Json``` the namespace containing classes to read the *appsettings.json* file.
 
-See the [Advanced Runtime Configuration](/HatTrickLabs/db-ex/wiki/Advanced-Runtime-Configuration) section for instructions and usage examples of all runtime configuration options.  Configuration has slightly different characteristics when running in an environment that uses dependency injection (see the [Dependency Injection](/HatTrickLabs/db-ex/wiki/Dependency-Injection) section for discussion on configuring dbExpression with Microsoft's Dependency Injection).
+See the [Advanced Runtime Configuration](Advanced-Runtime-Configuration) section for instructions and usage examples of all runtime configuration options.  Configuration has slightly different characteristics when running in an environment that uses dependency injection (see the [Dependency Injection](Dependency-Injection) section for discussion on configuring dbExpression with Microsoft's Dependency Injection).
 
 ## Execute a Query
 To execute a QueryExpression, simply add the ```Execute``` or ```ExecuteAsync``` method to the QueryExpression:
@@ -262,6 +262,6 @@ Person p = await db.SelectOne<Person>()
 
 ## Examples
 The examples throughout the remainder of this documentation assume the existence of scaffolding code generated with the dbExpression CLI tool.  To build a local copy of the database and follow along with the examples:
-* Create an empty database named *MsSqlDbExTest* and build schema with the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/schema.sql).
-* Load the database with data using the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/data.sql). 
-* Add some images (binary data) to the database using the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/release/0.7/test/HatTrick.DbEx.MsSql.Test.Database/images.sql).
+* Create an empty database named *MsSqlDbExTest* and build schema with the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/schema.sql).
+* Load the database with data using the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/data.sql). 
+* Add some images (binary data) to the database using the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/images.sql).

@@ -1,6 +1,5 @@
 dbExpression supports combining individual expression elements and literal values to create new composite expressions.  The composition of these into new composite expressions are typically used as filters (filter expressions) to limit the data affected/returned from the target database.  This section covers:
 * [Comparison Expressions](#comparison-expressions)
-* [Arithmetic Expressions](#arithmetic-expressions)
 * [Logical Expressions](#logical-expressions)
 * [Filter Expressions](#filter-expressions)
 
@@ -43,43 +42,6 @@ db.fx.IsNull(dbo.Person.CreditLimit, 0) < 1000
 
 //aggregate function expression result to double literal
 db.fx.Sum(dbo.Purchase.TotalPurchaseAmount) >= 2500
-```
-
-## Arithmetic Expressions
-Arithmetic expressions are used to specify arithmetic calculations that are performed by the database engine - not in compiled code.  Arithmetic expressions are created by using one of the following operators between two (or more) expression elements and/or literal values:
-
-| Operator | Description                |
-|:--------:|----------------------------|
-|   +      | Addition                   |
-|   -      | Subtraction                |
-|   *      | Multiplication             |
-|   /      | Division                   |
-|   %      | Modulus                    |
-
-```c#
-//double field expression subtracted from a double field expression
-dbo.Product.ListPrice - dbo.Product.Price
- ```
-The left argument in the expression above is a field expression, the right argument is another field expression.  Arithmetic can be performed on field expressions, the result of any other expression composition, or any CLR literal - provided the data types can be used together for arithmetic.  For example, the following is not a valid arithmetic expression:
-```c#
-//double field expression multiplied by a string field expression
-dbo.Purchase.TotalPurchaseAmount * dbo.Person.FirstName
-```
-This would cause a compilation error:  ```CS0019 Operator '*' cannot be applied to operands of type 'PurchaseEntity.TotalPurchaseAmountField' and 'PersonEntity.FirstNameField'```
-
-The examples below represent arithmetic expressions using different types of arithmetic operators:
-```c#
-//double field expression divided by literal value
-dbo.Purchase.TotalPurchaseAmount / 2
-
-//int field expression multiplied by an int field expression
-dbo.Product.Price * dbo.Product.Quantity
-
-//decimal function expression multiplied by decimal function expression
-db.fx.IsNull(dbo.Product.Height, 0) * db.fx.IsNull(dbo.Product.Width, 0)
-
-//decimal function expressions multiplied
-db.fx.IsNull(dbo.Product.Height, 0) * db.fx.IsNull(dbo.Product.Width, 0) * db.fx.IsNull(dbo.Product.Depth, 0)
 ```
 
 ## Logical Expressions
@@ -161,17 +123,17 @@ IList<Person> people = db.SelectMany<Person>()
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[Person].[Id]
-	,[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-	,[dbo].[Person].[BirthDate]
-	,[dbo].[Person].[GenderType]
-	,[dbo].[Person].[CreditLimit]
-	,[dbo].[Person].[YearOfLastCreditLimitReview]
-	,[dbo].[Person].[RegistrationDate]
-	,[dbo].[Person].[LastLoginDate]
-	,[dbo].[Person].[DateCreated]
-	,[dbo].[Person].[DateUpdated]
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
 FROM
 	[dbo].[Person]
 WHERE
@@ -192,17 +154,17 @@ IList<Person> people = db.SelectMany<Person>()
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[Person].[Id]
-	,[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-	,[dbo].[Person].[BirthDate]
-	,[dbo].[Person].[GenderType]
-	,[dbo].[Person].[CreditLimit]
-	,[dbo].[Person].[YearOfLastCreditLimitReview]
-	,[dbo].[Person].[RegistrationDate]
-	,[dbo].[Person].[LastLoginDate]
-	,[dbo].[Person].[DateCreated]
-	,[dbo].[Person].[DateUpdated]
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
 FROM
 	[dbo].[Person]
 WHERE
@@ -227,17 +189,17 @@ IList<Person> people = db.SelectMany<Person>()
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[Person].[Id]
-	,[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-	,[dbo].[Person].[BirthDate]
-	,[dbo].[Person].[GenderType]
-	,[dbo].[Person].[CreditLimit]
-	,[dbo].[Person].[YearOfLastCreditLimitReview]
-	,[dbo].[Person].[RegistrationDate]
-	,[dbo].[Person].[LastLoginDate]
-	,[dbo].[Person].[DateCreated]
-	,[dbo].[Person].[DateUpdated]
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
 FROM
 	[dbo].[Person]
 WHERE
@@ -267,17 +229,17 @@ IList<Person> people = db.SelectMany<Person>()
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[Person].[Id]
-	,[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-	,[dbo].[Person].[BirthDate]
-	,[dbo].[Person].[GenderType]
-	,[dbo].[Person].[CreditLimit]
-	,[dbo].[Person].[YearOfLastCreditLimitReview]
-	,[dbo].[Person].[RegistrationDate]
-	,[dbo].[Person].[LastLoginDate]
-	,[dbo].[Person].[DateCreated]
-	,[dbo].[Person].[DateUpdated]
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
 FROM
 	[dbo].[Person]
 WHERE
@@ -309,8 +271,8 @@ IList<dynamic> person_totals = db.SelectMany(
 
 ```sql
 SELECT
-	[dbo].[Person].[Id]
-	,SUM([dbo].[Purchase].[TotalPurchaseAmount]) AS [LifetimeValue]
+	[dbo].[Person].[Id],
+	SUM([dbo].[Purchase].[TotalPurchaseAmount]) AS [LifetimeValue]
 FROM
 	[dbo].[Person]
 	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
@@ -341,8 +303,8 @@ IList<dynamic> person_zips = db.SelectMany(
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[Person].[Id]
-	,[dbo].[Address].[Zip]
+	[dbo].[Person].[Id],
+	[dbo].[Address].[Zip]
 FROM
 	[dbo].[Person]
 	INNER JOIN [dbo].[Person_Address] ON [dbo].[Person].[Id] = [dbo].[Person_Address].[PersonId]
@@ -372,8 +334,8 @@ IList<dynamic> people = db.SelectMany(
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[Person].[LastName]
-	,COUNT([dbo].[Person].[Id]) AS [LastNameCount]
+	[dbo].[Person].[LastName],
+	COUNT([dbo].[Person].[Id]) AS [LastNameCount]
 FROM
 	[dbo].[Person]
 GROUP BY
@@ -381,5 +343,105 @@ GROUP BY
 HAVING
 	COUNT([dbo].[Person].[Id]) > @P1
 ;',N'@P1 int',@P1=1
+```
+</details>
+
+### Filter expressions using arithmetic
+Filter expressions can also be composed using arithmetic expressions in Where clauses, Join clauses, and Having clauses (see [Arithmetic](AdvancedQueryExpressions#arithmetic) to learn more about using arithmetic expressions in queries).
+
+Arithmetic expression in a Where clause:
+```c#
+IList<Product> products = db.SelectMany<Product>()
+    .From(dbo.Product)
+    .Where(
+        ((dbo.Product.Quantity * dbo.Product.ListPrice) - (dbo.Product.Quantity * dbo.Product.Price)) > 1000
+    )
+    .Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Product].[Id],
+	[dbo].[Product].[ProductCategoryType],
+	[dbo].[Product].[Name],
+	[dbo].[Product].[Description],
+	[dbo].[Product].[ListPrice],
+	[dbo].[Product].[Price],
+	[dbo].[Product].[Quantity],
+	[dbo].[Product].[Image],
+	[dbo].[Product].[Height],
+	[dbo].[Product].[Width],
+	[dbo].[Product].[Depth],
+	[dbo].[Product].[Weight],
+	[dbo].[Product].[ShippingWeight],
+	[dbo].[Product].[ValidStartTimeOfDayForPurchase],
+	[dbo].[Product].[ValidEndTimeOfDayForPurchase],
+	[dbo].[Product].[DateCreated],
+	[dbo].[Product].[DateUpdated]
+FROM
+	[dbo].[Product]
+WHERE
+	(([dbo].[Product].[Quantity] * [dbo].[Product].[ListPrice]) - ([dbo].[Product].[Quantity] * [dbo].[Product].[Price])) > @P1
+;',N'@P1 float',@P1=1000
+```
+</details>
+
+Arithmetic expression in a Join clause:
+```c#
+IList<dynamic> purchases = db.SelectMany(
+        dbo.Purchase.OrderNumber,
+        dbo.PurchaseLine.PurchasePrice,
+        dbo.PurchaseLine.Quantity
+    )
+    .From(dbo.PurchaseLine)
+    .InnerJoin(dbo.Purchase).On(dbo.PurchaseLine.PurchaseId == dbo.Purchase.Id & dbo.Purchase.TotalPurchaseAmount > 100)
+    .Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Purchase].[OrderNumber],
+	[dbo].[PurchaseLine].[PurchasePrice],
+	[dbo].[PurchaseLine].[Quantity]
+FROM
+	[dbo].[PurchaseLine]
+	INNER JOIN [dbo].[Purchase] ON [dbo].[PurchaseLine].[PurchaseId] = [dbo].[Purchase].[Id]
+	AND
+	[dbo].[Purchase].[TotalPurchaseAmount] > @P1
+;',N'@P1 money',@P1=$100.0000
+```
+</details>
+
+And an arithmetic expression in a Having clause:
+```c#
+IList<dynamic> purchases = db.SelectMany(
+        dbo.Purchase.OrderNumber,
+        db.fx.Sum(dbo.PurchaseLine.PurchasePrice)
+    )
+    .From(dbo.PurchaseLine)
+    .InnerJoin(dbo.Purchase).On(dbo.PurchaseLine.PurchaseId == dbo.Purchase.Id)
+    .GroupBy(dbo.Purchase.OrderNumber)
+    .Having(db.fx.Sum(dbo.PurchaseLine.PurchasePrice) > 100)
+    .Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Purchase].[OrderNumber],
+	SUM([dbo].[PurchaseLine].[PurchasePrice])
+FROM
+	[dbo].[PurchaseLine]
+	INNER JOIN [dbo].[Purchase] ON [dbo].[PurchaseLine].[PurchaseId] = [dbo].[Purchase].[Id]
+GROUP BY
+	[dbo].[Purchase].[OrderNumber]
+HAVING
+	SUM([dbo].[PurchaseLine].[PurchasePrice]) > @P1
+;',N'@P1 decimal(3,0)',@P1=100
 ```
 </details>

@@ -38,10 +38,10 @@ IList<dynamic> purchases = db.SelectMany(
 
 ```sql
 SELECT
-	[dbo].[Person].[Id] AS [PersonId]
-	,[dbo].[Person].[LastName]
-	,[dbo].[Purchase].[Id]
-	,[dbo].[Purchase].[TotalPurchaseAmount]
+	[dbo].[Person].[Id] AS [PersonId],
+	[dbo].[Person].[LastName],
+	[dbo].[Purchase].[Id],
+	[dbo].[Purchase].[TotalPurchaseAmount]
 FROM
 	[dbo].[Purchase]
 	INNER JOIN [dbo].[Person] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id]
@@ -88,10 +88,10 @@ IList<dynamic> persons = db.SelectMany(
 
 ```sql
 SELECT
-	[dbo].[Person].[Id]
-	,[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-	,[secure].[SSN] AS [SocialSecurityNumber]
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[secure].[SSN] AS [SocialSecurityNumber]
 FROM
 	[dbo].[Person]
 	INNER JOIN [sec].[Person] AS [secure] ON [dbo].[Person].[Id] = [secure].[Id]
@@ -140,7 +140,7 @@ db.SelectMany(
             db.fx.DatePart(DateParts.Year, dbo.Purchase.PurchaseDate)
         )
         .Having(
-            db.fx.Count(dbo.Purchase.PurchaseDate) >= purchaseCount
+            db.fx.Count(dbo.Purchase.Id) >= purchaseCount
             & db.fx.DatePart(DateParts.Year, dbo.Purchase.PurchaseDate) == year
         )
     ).As("vips").On(dbo.Person.Id == dbex.Alias("vips", "PersonId"))
@@ -229,7 +229,7 @@ FROM
 			[dbo].[Purchase].[PersonId]
 			,DATEPART(year, [dbo].[Purchase].[PurchaseDate])
 		HAVING
-			COUNT([dbo].[Purchase].[PurchaseDate]) >= @P2
+			COUNT([dbo].[Purchase].[Id]) >= @P2
 			AND
 			DATEPART(year, [dbo].[Purchase].[PurchaseDate]) = @P3
 	) AS [vips] ON [dbo].[Person].[Id] = [vips].[PersonId]

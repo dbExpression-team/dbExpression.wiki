@@ -788,19 +788,19 @@ IList<Purchase> purchases = db.SelectMany<Purchase>()
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[Purchase].[Id]
-	,[dbo].[Purchase].[PersonId]
-	,[dbo].[Purchase].[OrderNumber]
-	,[dbo].[Purchase].[TotalPurchaseQuantity]
-	,[dbo].[Purchase].[TotalPurchaseAmount]
-	,[dbo].[Purchase].[PurchaseDate]
-	,[dbo].[Purchase].[ShipDate]
-	,[dbo].[Purchase].[ExpectedDeliveryDate]
-	,[dbo].[Purchase].[TrackingIdentifier]
-	,[dbo].[Purchase].[PaymentMethodType]
-	,[dbo].[Purchase].[PaymentSourceType]
-	,[dbo].[Purchase].[DateCreated]
-	,[dbo].[Purchase].[DateUpdated]
+	[dbo].[Purchase].[Id],
+	[dbo].[Purchase].[PersonId],
+	[dbo].[Purchase].[OrderNumber],
+	[dbo].[Purchase].[TotalPurchaseQuantity],
+	[dbo].[Purchase].[TotalPurchaseAmount],
+	[dbo].[Purchase].[PurchaseDate],
+	[dbo].[Purchase].[ShipDate],
+	[dbo].[Purchase].[ExpectedDeliveryDate],
+	[dbo].[Purchase].[TrackingIdentifier],
+	[dbo].[Purchase].[PaymentMethodType],
+	[dbo].[Purchase].[PaymentSourceType],
+	[dbo].[Purchase].[DateCreated],
+	[dbo].[Purchase].[DateUpdated]
 FROM
 	[dbo].[Purchase]
 WHERE
@@ -868,8 +868,8 @@ IList<Person> persons = db.SelectMany(
 
 ```sql
 SELECT DISTINCT TOP(5)
-	[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName]
 FROM
 	[dbo].[Person]
 ORDER BY
@@ -930,17 +930,17 @@ IList<Person> notTheLastPersonToRegister = db.SelectMany<Person>()
 
 ```sql
 exec sp_executesql N'SELECT
-    [dbo].[Person].[Id]
-    ,[dbo].[Person].[FirstName]
-    ,[dbo].[Person].[LastName]
-    ,[dbo].[Person].[BirthDate]
-    ,[dbo].[Person].[GenderType]
-    ,[dbo].[Person].[CreditLimit]
-    ,[dbo].[Person].[YearOfLastCreditLimitReview]
-    ,[dbo].[Person].[RegistrationDate]
-    ,[dbo].[Person].[LastLoginDate]
-    ,[dbo].[Person].[DateCreated]
-    ,[dbo].[Person].[DateUpdated]
+    [dbo].[Person].[Id],
+    [dbo].[Person].[FirstName],
+    [dbo].[Person].[LastName],
+    [dbo].[Person].[BirthDate],
+    [dbo].[Person].[GenderType],
+    [dbo].[Person].[CreditLimit],
+    [dbo].[Person].[YearOfLastCreditLimitReview],
+    [dbo].[Person].[RegistrationDate],
+    [dbo].[Person].[LastLoginDate],
+    [dbo].[Person].[DateCreated],
+    [dbo].[Person].[DateUpdated]
 FROM
     [dbo].[Person]
 ORDER BY

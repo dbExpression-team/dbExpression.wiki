@@ -2,7 +2,9 @@ Using the commands available with the dbExpression CLI tool, the tool will gener
 Given a simple json config file, the dbExpression CLI tool connects to your target database, extracts the schema model, validates basic configuration requirements,
 applies configured model overrides and generates source code scaffolding into your target project.
 
-See sample *dbex.config.json* files in the sample projects included within the dbExpression repository [here](https://github.com/HatTrickLabs/db-ex/tree/release/0.7/samples/mssql/NetCoreConsoleApp/dbex.config.json) and [here](https://github.com/HatTrickLabs/db-ex/tree/release/0.7/samples/mssql/ServerSideBlazorApp/dbex.config.json).
+See sample *dbex.config.json* files in the sample projects included within the dbExpression repository:
+* [console application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp/dbex.config.json)
+* [server side blazor application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/ServerSideBlazorApp/dbex.config.json)
 
 ## Working Directory
 The *workingDirectory* setting allows you to override your actual working directory context for code generation.  This config setting is optional and will default to the actual working directory of the command line or shell from which the generation process is executed.  The value can be absolute (fully qualified) or relative.  If a relative path is used, the path is relative to the dbex.config.json file.  Providing ``` "workingDirectory": "./" ``` would shift the working directory to the same path as the json config file.
@@ -14,7 +16,7 @@ The *outputDirectory* setting controls the output path of the generated code.  T
 The *rootNamespace* setting controls the root namespace of the generated code.  This setting is optional and defaults to *DbEx* if not provided.
 
 ## Enum Declaration
-The *enums* setting is an array of string values containing the fully qualified names of all enumerations you intend to use as clrType overrides for column to property mapping. Enumeration typed properties require special treatment and must be known when code is scaffolded.
+The *enums* setting is an array of string values containing the fully qualified names of all enumerations you intend to use as clrType overrides for column to property mapping. Enumeration typed properties require special treatment and must be known when scaffolding code.
 
 ## Applying Overrides
 The *overrides* setting is an array of override object definitions.  These overrides allow detailed control of the generated scaffolding.
@@ -81,7 +83,7 @@ schema.table|view.column.  The '*' (asterisk) character can be used within a pat
 "path": "dbo.Person.Id" //resolves a single column named 'Id' within the 'dbo.Person' table
 "path": "dbo.*.Id"      //resolves all columns named 'Id' for all tables and views within the 'dbo' schema
 "path": "dbo.*_*"       //resolves all tables and views with names containing a '_' (underscore) character within the dbo schema
-"path": "sec.P*"        //resolves all tables and views with names starting with P within sec the schema
+"path": "sec.P*"        //resolves all tables and views with names starting with P within the sec schema
 "path": "*"             //resolves all schema objects
 "path": "."             //resolves the database object (the root object)
 "path": "*.*.CreatedAt" //resolves all column objects named 'CreatedAt' within all tables and views in all schemas

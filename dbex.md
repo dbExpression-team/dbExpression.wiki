@@ -81,17 +81,17 @@ IList<Person> persons = db.SelectMany<Person>()
 
 ```sql
 SELECT
-	[dbo].[Person].[Id]
-	,[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-	,[dbo].[Person].[BirthDate]
-	,[dbo].[Person].[GenderType]
-	,[dbo].[Person].[CreditLimit]
-	,[dbo].[Person].[YearOfLastCreditLimitReview]
-	,[dbo].[Person].[RegistrationDate]
-	,[dbo].[Person].[LastLoginDate]
-	,[dbo].[Person].[DateCreated]
-	,[dbo].[Person].[DateUpdated]
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
 FROM
 	[dbo].[Person]
 ;
@@ -153,18 +153,18 @@ IList<(Person, StateType?)> persons = db.SelectMany(
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[Person].[Id]
-	,[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-	,[dbo].[Person].[BirthDate]
-	,[dbo].[Person].[GenderType]
-	,[dbo].[Person].[CreditLimit]
-	,[dbo].[Person].[YearOfLastCreditLimitReview]
-	,[dbo].[Person].[RegistrationDate]
-	,[dbo].[Person].[LastLoginDate]
-	,[dbo].[Person].[DateCreated]
-	,[dbo].[Person].[DateUpdated]
-	,[dbo].[Address].[State]
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated],
+	[dbo].[Address].[State]
 FROM
 	[dbo].[Person]
 	LEFT JOIN [dbo].[Person_Address] ON [dbo].[Person].[Id] = [dbo].[Person_Address].[PersonId]
@@ -253,19 +253,19 @@ IList<dynamic> person_purchases = db.SelectMany(
 
 ```sql
 SELECT
-	[dbo].[Person].[Id]
-	,[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-	,[dbo].[Person].[BirthDate]
-	,[dbo].[Person].[GenderType]
-	,[dbo].[Person].[CreditLimit]
-	,[dbo].[Person].[YearOfLastCreditLimitReview]
-	,[dbo].[Person].[RegistrationDate]
-	,[dbo].[Person].[LastLoginDate]
-	,[dbo].[Person].[DateCreated]
-	,[dbo].[Person].[DateUpdated]
-	,[dbo].[Purchase].[Id] AS [PurchaseId]
-	,[dbo].[Purchase].[PurchaseDate]
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated],
+	[dbo].[Purchase].[Id] AS [PurchaseId],
+	[dbo].[Purchase].[PurchaseDate]
 FROM
 	[dbo].[Person]
 	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
@@ -289,19 +289,19 @@ IList<dynamic> person_purchases = db.SelectMany(
 
 ```sql
 SELECT
-	[dbo].[Person].[Id] AS [PersonId]
-	,[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-	,[dbo].[Person].[BirthDate]
-	,[dbo].[Person].[GenderType]
-	,[dbo].[Person].[CreditLimit]
-	,[dbo].[Person].[YearOfLastCreditLimitReview]
-	,[dbo].[Person].[RegistrationDate]
-	,[dbo].[Person].[LastLoginDate]
-	,[dbo].[Person].[DateCreated]
-	,[dbo].[Person].[DateUpdated]
-	,[dbo].[Purchase].[Id]
-	,[dbo].[Purchase].[PurchaseDate]
+	[dbo].[Person].[Id] AS [PersonId],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated],
+	[dbo].[Purchase].[Id],
+	[dbo].[Purchase].[PurchaseDate]
 FROM
 	[dbo].[Person]
 	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
@@ -325,19 +325,19 @@ IList<dynamic> person_purchases = db.SelectMany(
 
 ```sql
 SELECT
-	[dbo].[Person].[Id] AS [Person_Id]
-	,[dbo].[Person].[FirstName] AS [Person_FirstName]
-	,[dbo].[Person].[LastName] AS [Person_LastName]
-	,[dbo].[Person].[BirthDate] AS [Person_BirthDate]
-	,[dbo].[Person].[GenderType] AS [Person_GenderType]
-	,[dbo].[Person].[CreditLimit] AS [Person_CreditLimit]
-	,[dbo].[Person].[YearOfLastCreditLimitReview] AS [Person_YearOfLastCreditLimitReview]
-	,[dbo].[Person].[RegistrationDate] AS [Person_RegistrationDate]
-	,[dbo].[Person].[LastLoginDate] AS [Person_LastLoginDate]
-	,[dbo].[Person].[DateCreated] AS [Person_DateCreated]
-	,[dbo].[Person].[DateUpdated] AS [Person_DateUpdated]
-	,[dbo].[Purchase].[Id]
-	,[dbo].[Purchase].[PurchaseDate]
+	[dbo].[Person].[Id] AS [Person_Id],
+	[dbo].[Person].[FirstName] AS [Person_FirstName],
+	[dbo].[Person].[LastName] AS [Person_LastName],
+	[dbo].[Person].[BirthDate] AS [Person_BirthDate],
+	[dbo].[Person].[GenderType] AS [Person_GenderType],
+	[dbo].[Person].[CreditLimit] AS [Person_CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview] AS [Person_YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate] AS [Person_RegistrationDate],
+	[dbo].[Person].[LastLoginDate] AS [Person_LastLoginDate],
+	[dbo].[Person].[DateCreated] AS [Person_DateCreated],
+	[dbo].[Person].[DateUpdated] AS [Person_DateUpdated],
+	[dbo].[Purchase].[Id],
+	[dbo].[Purchase].[PurchaseDate]
 FROM
 	[dbo].[Person]
 	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
@@ -378,30 +378,30 @@ IList<dynamic> person_purchases = db.SelectMany(
 
 ```sql
 SELECT
-	[dbo].[Person].[Id] AS [Person_Id]
-	,[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-	,[dbo].[Person].[BirthDate]
-	,[dbo].[Person].[GenderType]
-	,[dbo].[Person].[CreditLimit]
-	,[dbo].[Person].[YearOfLastCreditLimitReview]
-	,[dbo].[Person].[RegistrationDate]
-	,[dbo].[Person].[LastLoginDate]
-	,[dbo].[Person].[DateCreated] AS [Person_DateCreated]
-	,[dbo].[Person].[DateUpdated] AS [Person_DateUpdated]
-	,[dbo].[Purchase].[Id] AS [PurchaseId]
-	,[dbo].[Purchase].[PersonId] AS [Purchase_PersonId]
-	,[dbo].[Purchase].[OrderNumber]
-	,[dbo].[Purchase].[TotalPurchaseQuantity]
-	,[dbo].[Purchase].[TotalPurchaseAmount]
-	,[dbo].[Purchase].[PurchaseDate]
-	,[dbo].[Purchase].[ShipDate]
-	,[dbo].[Purchase].[ExpectedDeliveryDate]
-	,[dbo].[Purchase].[TrackingIdentifier]
-	,[dbo].[Purchase].[PaymentMethodType]
-	,[dbo].[Purchase].[PaymentSourceType]
-	,[dbo].[Purchase].[DateCreated] AS [Purchase_DateCreated]
-	,[dbo].[Purchase].[DateUpdated] AS [Purchase_DateUpdated]
+	[dbo].[Person].[Id] AS [Person_Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated] AS [Person_DateCreated],
+	[dbo].[Person].[DateUpdated] AS [Person_DateUpdated],
+	[dbo].[Purchase].[Id] AS [PurchaseId],
+	[dbo].[Purchase].[PersonId] AS [Purchase_PersonId],
+	[dbo].[Purchase].[OrderNumber],
+	[dbo].[Purchase].[TotalPurchaseQuantity],
+	[dbo].[Purchase].[TotalPurchaseAmount],
+	[dbo].[Purchase].[PurchaseDate],
+	[dbo].[Purchase].[ShipDate],
+	[dbo].[Purchase].[ExpectedDeliveryDate],
+	[dbo].[Purchase].[TrackingIdentifier],
+	[dbo].[Purchase].[PaymentMethodType],
+	[dbo].[Purchase].[PaymentSourceType],
+	[dbo].[Purchase].[DateCreated] AS [Purchase_DateCreated],
+	[dbo].[Purchase].[DateUpdated] AS [Purchase_DateUpdated]
 FROM
 	[dbo].[Person]
 	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]

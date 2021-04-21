@@ -10,19 +10,46 @@ This section covers advanced topics of dbExpression QueryExpressions.  Advanced 
 * [Multiple Schemas](#multiple-schemas)
 * [Multiple Databases](#multiple-databases)
 
-Each example demonstrates the C# QueryExpression and the SQL statement that would be sent to the database server for processing. See the [examples project](https://github.com/HatTrickLabs/db-ex/blob/release/0.7/samples/mssql/NetCoreConsoleApp/Examples/AdvancedExpressions) for the examples included below and additional examples demonstrating advanced usage.
+Each example demonstrates the C# QueryExpression and the SQL statement that would be sent to the database server for processing. See the [examples project](https://github.com/HatTrickLabs/db-ex/blob/master/samples/mssql/NetCoreConsoleApp/Examples/AdvancedExpressions) for the examples included below and additional examples demonstrating advanced usage.
 
 ## Arithmetic
-dbExpression supports server side arithmetic for the following arithmetic operators:
+Arithmetic expressions are used to specify arithmetic calculations that are performed by the database engine - not in compiled code.  Arithmetic expressions are created by using one of the following operators between two (or more) expression elements and/or literal values:
 
-| Operator  | Description       |
-|:---------:|-------------------|
-|   +       | addition          |
-|   -       | subtraction       |
-|   *       | multiplication    |
-|   /       | division          |
-|   %       | modulus           |
+| Operator | Description                |
+|:--------:|----------------------------|
+|   +      | Addition                   |
+|   -      | Subtraction                |
+|   *      | Multiplication             |
+|   /      | Division                   |
+|   %      | Modulus                    |
 
+```c#
+//double field expression subtracted from a double field expression
+dbo.Product.ListPrice - dbo.Product.Price
+ ```
+The left argument in the expression above is a field expression, the right argument is another field expression.  Arithmetic can be performed on field expressions, the result of any other expression composition, or any CLR literal - provided the data types can be used together for arithmetic.  For example, the following is not a valid arithmetic expression:
+```c#
+//double field expression multiplied by a string field expression
+dbo.Purchase.TotalPurchaseAmount * dbo.Person.FirstName
+```
+This would cause a compilation error:  ```CS0019 Operator '*' cannot be applied to operands of type 'PurchaseEntity.TotalPurchaseAmountField' and 'PersonEntity.FirstNameField'```
+
+The following demonstrate arithmetic expressions using different types of arithmetic operators:
+```c#
+//double field expression divided by literal value
+dbo.Purchase.TotalPurchaseAmount / 2
+
+//int field expression multiplied by an int field expression
+dbo.Product.Price * dbo.Product.Quantity
+
+//decimal function expression multiplied by decimal function expression
+db.fx.IsNull(dbo.Product.Height, 0) * db.fx.IsNull(dbo.Product.Width, 0)
+
+//decimal function expressions multiplied
+db.fx.IsNull(dbo.Product.Height, 0) * db.fx.IsNull(dbo.Product.Width, 0) * db.fx.IsNull(dbo.Product.Depth, 0)
+```
+
+An example QueryExpression using arithmetic expressions to select data calculated by the database engine:
 ```c#
 //select the product info (inventory on hand, price of inventory and projected margin on sales)
 var inventoryStats = db.SelectMany(
@@ -51,7 +78,7 @@ FROM
 ```
 </details>
 
-Expressions using arithmetic for filtering data in Where (and other) clauses is discussed in greater detail in [Filters](Filters).
+Arithmetic expressions are also useful to filter data retrieved from the database, see [Filters](Filters) for using arithmetic expressions in Where (and other) clauses.
 
 ## String Concatenation
 ```c#
@@ -285,9 +312,9 @@ PersonTotalPurchasesView person_total = db.SelectOne<PersonTotalPurchasesView>()
 
 ```sql
 exec sp_executesql N'SELECT TOP(1)
-	[dbo].[PersonTotalPurchasesView].[Id]
-	,[dbo].[PersonTotalPurchasesView].[TotalAmount]
-	,[dbo].[PersonTotalPurchasesView].[TotalCount]
+	[dbo].[PersonTotalPurchasesView].[Id],
+	[dbo].[PersonTotalPurchasesView].[TotalAmount],
+	[dbo].[PersonTotalPurchasesView].[TotalCount]
 FROM
 	[dbo].[PersonTotalPurchasesView]
 WHERE
@@ -311,9 +338,9 @@ IList<PersonTotalPurchasesView> people_totals = db.SelectMany<PersonTotalPurchas
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[PersonTotalPurchasesView].[Id]
-	,[dbo].[PersonTotalPurchasesView].[TotalAmount]
-	,[dbo].[PersonTotalPurchasesView].[TotalCount]
+	[dbo].[PersonTotalPurchasesView].[Id],
+	[dbo].[PersonTotalPurchasesView].[TotalAmount],
+	[dbo].[PersonTotalPurchasesView].[TotalCount]
 FROM
 	[dbo].[PersonTotalPurchasesView]
 WHERE
@@ -388,7 +415,7 @@ db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == null).
 //generates the following compile error:
 //CS0034 Operator '==' is ambiguous on operands of type 'PersonEntity.LastLoginDateField' and '<null>'
 ```
-> It is *preferable* to use ```DBNull.Value``` instead of "```null```" (or a cast operation to "```null```".  In some cases, there is no choice but to use ```DBNull.Value```, the compiler will indicate when.
+> It is *preferable* to use ```DBNull.Value``` instead of "```null```" (or a cast operation to "```null```").  In some cases, there is no choice but to use ```DBNull.Value```, the compiler will indicate when.
 
 dbExpression requires clarity on types, therefore the use of ```null``` should be replaced with ```DBNull.Value``` when it is expected to produce a SQL statement with a server side ```NULL```.  While you can cast a ```null``` as a specific type, it is *preferable* to use ```DBNull.Value```.  The following expressions are both valid and produce identical SQL statements:
 
@@ -405,17 +432,17 @@ db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == DBNull
 
 ```sql
 SELECT TOP(1)
-	[dbo].[Person].[Id]
-	,[dbo].[Person].[FirstName]
-	,[dbo].[Person].[LastName]
-	,[dbo].[Person].[BirthDate]
-	,[dbo].[Person].[GenderType]
-	,[dbo].[Person].[CreditLimit]
-	,[dbo].[Person].[YearOfLastCreditLimitReview]
-	,[dbo].[Person].[RegistrationDate]
-	,[dbo].[Person].[LastLoginDate]
-	,[dbo].[Person].[DateCreated]
-	,[dbo].[Person].[DateUpdated]
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
 FROM
 	[dbo].[Person]
 WHERE
@@ -427,7 +454,7 @@ WHERE
 ## Using Enums
 Enums are fully supported in dbExpression with the appropriate scaffold and runtime configuration (see [Enums](enums)).
 
-Using enums in QueryExpressions is like using any other data type.  In the [sample project](https://github.com/HatTrickLabs/db-ex/tree/release/0.7/samples/mssql/NetCoreConsoleApp),  we have a few enums defined, let's look at one of these, ```AddressType```:
+Using enums in QueryExpressions is like using any other data type.  In the [sample project](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp),  we have a few enums defined, let's look at one of these, ```AddressType```:
 ```c#
 public enum AddressType : int
 {
@@ -454,15 +481,15 @@ IList<Address> billing_addresses = db.SelectMany<Address>()
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[Address].[Id]
-	,[dbo].[Address].[AddressType]
-	,[dbo].[Address].[Line1]
-	,[dbo].[Address].[Line2]
-	,[dbo].[Address].[City]
-	,[dbo].[Address].[State]
-	,[dbo].[Address].[Zip]
-	,[dbo].[Address].[DateCreated]
-	,[dbo].[Address].[DateUpdated]
+	[dbo].[Address].[Id],
+	[dbo].[Address].[AddressType],
+	[dbo].[Address].[Line1],
+	[dbo].[Address].[Line2],
+	[dbo].[Address].[City],
+	[dbo].[Address].[State],
+	[dbo].[Address].[Zip],
+	[dbo].[Address].[DateCreated],
+	[dbo].[Address].[DateUpdated]
 FROM
 	[dbo].[Address]
 WHERE
@@ -483,15 +510,15 @@ IList<Address> billing_and_mailing_addresses = db.SelectMany<Address>()
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[Address].[Id]
-	,[dbo].[Address].[AddressType]
-	,[dbo].[Address].[Line1]
-	,[dbo].[Address].[Line2]
-	,[dbo].[Address].[City]
-	,[dbo].[Address].[State]
-	,[dbo].[Address].[Zip]
-	,[dbo].[Address].[DateCreated]
-	,[dbo].[Address].[DateUpdated]
+	[dbo].[Address].[Id],
+	[dbo].[Address].[AddressType],
+	[dbo].[Address].[Line1],
+	[dbo].[Address].[Line2],
+	[dbo].[Address].[City],
+	[dbo].[Address].[State],
+	[dbo].[Address].[Zip],
+	[dbo].[Address].[DateCreated],
+	[dbo].[Address].[DateUpdated]
 FROM
 	[dbo].[Address]
 WHERE
@@ -574,7 +601,7 @@ WHERE
 ```
 </details>
 
-Let's look at another enum from the [sample project](https://github.com/HatTrickLabs/db-ex/tree/release/0.7/samples/mssql/NetCoreConsoleApp), ```PaymentMethodType```:
+Let's look at another enum from the [sample project](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp), ```PaymentMethodType```:
 ```c#
 public enum PaymentMethodType : int
 {
@@ -600,19 +627,19 @@ SQL statement
 
 ```sql
 exec sp_executesql N'SELECT
-	[dbo].[Purchase].[Id]
-	,[dbo].[Purchase].[PersonId]
-	,[dbo].[Purchase].[OrderNumber]
-	,[dbo].[Purchase].[TotalPurchaseQuantity]
-	,[dbo].[Purchase].[TotalPurchaseAmount]
-	,[dbo].[Purchase].[PurchaseDate]
-	,[dbo].[Purchase].[ShipDate]
-	,[dbo].[Purchase].[ExpectedDeliveryDate]
-	,[dbo].[Purchase].[TrackingIdentifier]
-	,[dbo].[Purchase].[PaymentMethodType]
-	,[dbo].[Purchase].[PaymentSourceType]
-	,[dbo].[Purchase].[DateCreated]
-	,[dbo].[Purchase].[DateUpdated]
+	[dbo].[Purchase].[Id],
+	[dbo].[Purchase].[PersonId],
+	[dbo].[Purchase].[OrderNumber],
+	[dbo].[Purchase].[TotalPurchaseQuantity],
+	[dbo].[Purchase].[TotalPurchaseAmount],
+	[dbo].[Purchase].[PurchaseDate],
+	[dbo].[Purchase].[ShipDate],
+	[dbo].[Purchase].[ExpectedDeliveryDate],
+	[dbo].[Purchase].[TrackingIdentifier],
+	[dbo].[Purchase].[PaymentMethodType],
+	[dbo].[Purchase].[PaymentSourceType],
+	[dbo].[Purchase].[DateCreated],
+	[dbo].[Purchase].[DateUpdated]
 FROM
 	[dbo].[Purchase]
 WHERE
@@ -642,11 +669,11 @@ IList<dynamic> purchases = db.SelectMany(
 
 ```sql
 SELECT
-	[sec].[Person].[Id]
-	,[sec].[Person].[SSN] AS [SocialSecurityNumber]
-	,[dbo].[Purchase].[PurchaseDate]
-	,[dbo].[Purchase].[OrderNumber]
-	,[dbo].[Purchase].[TotalPurchaseAmount]
+	[sec].[Person].[Id],
+	[sec].[Person].[SSN] AS [SocialSecurityNumber],
+	[dbo].[Purchase].[PurchaseDate],
+	[dbo].[Purchase].[OrderNumber],
+	[dbo].[Purchase].[TotalPurchaseAmount]
 FROM
 	[sec].[Person]
 	INNER JOIN [dbo].[Purchase] ON [sec].[Person].[Id] = [dbo].[Purchase].[PersonId]
@@ -655,9 +682,9 @@ FROM
 </details>
 
 ## Multiple Databases
-Using multiple databases with dbExpression in a single code file is completely feasible - there is nothing inherent to dbExpresssion that precludes the use of multiple databases.  However, namespace collisions are likely.  This is because (*by default*) scaffolding produces a database accessor named ```db``` to use to fluently build QueryExpressions (unless overridden in scaffolding).  If you have scaffolded more than one database, both databases will expose a ```db``` entry point for fluently building QueryExpressions.  The .NET compiler will have ambiguity in the ```db``` originating from two different namespaces.  There are two solutions:
+Using multiple databases with dbExpression in a single code file is completely feasible - there is nothing inherent to dbExpresssion that precludes the use of multiple databases.  However, namespace collisions are likely.  This is because (*by default*) scaffolding produces a database accessor named ```db``` to use for fluently building QueryExpressions (unless overridden in scaffolding).  If you have scaffolded more than one database, both databases will expose a ```db``` entry point for fluently building QueryExpressions.  The .NET compiler will have ambiguity in the ```db``` originating from two different namespaces.  There are two solutions:
 * *using alias directive(s)* at the top of any file that uses two or more databases
-* Apply overrides to scaffolding to generate a different database accessor names, database names, and/or schema names for one (or more) of the databases.  *This approach is global in nature*, it is highly recommended this decision is made prior to authoring a lot of QueryExpressions using ```db```.  If you are using dbExpression to migrate data from one database to another where the schema (and/or database names) are identical, this is the viable solution.
+* Apply overrides to scaffolding to generate different database accessor names, database names, and/or schema names for one (or more) of the databases.  *This approach is global in nature*, it is highly recommended this decision is made prior to authoring a lot of QueryExpressions using ```db```.  If you are using dbExpression to migrate data from one database to another where the schema (and/or database names) are identical, this is the viable solution.
 
 ### Using Alias Directive
 For example, given two databases that have been scaffolded with ```rootNamespace``` values 'ACME.Customer' and 'ACME.Sales' ([see scaffold generation](Advanced-Scaffold-Generation#root-namespace)).  When scaffolded using the dbExpression CLI tool, both of these will contain a ```db``` class (```ACME.Customer.DataService.db``` and ```ACME.Sales.DataService.db```).  To use both of these in a single file and remove ambiguity to the compiler, add a *using alias directive* to the top of the file for each database accessor:
