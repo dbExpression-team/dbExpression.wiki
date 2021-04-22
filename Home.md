@@ -4,7 +4,8 @@ dbExpression is a Microsoft SQL Server database connector that enables fluent co
 dbExpression was created to close the gap between application code and raw SQL, explicitly to help manage the [impedance mismatch](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) between an RDBMS's native language (i.e. TSQL) and an object-oriented language like C#, bringing functionality specific to the RDBMS to .NET.  The original design emphasis behind dbExpression wasn't centered around object relational mapping (ORM) concepts, but instead focused on allowing you to write powerful type-checked SQL queries comparable to queries written directly in the target RDBMS language.
 
 * **Extensible by design**
-* Fluently build queries with a clear focus on **WYSIWYG**
+* **Fluent** query builder using natural SQL syntax
+* **WYSIWYG** - What you write looks like SQL, what we execute looks like SQL
 * **Compile-time checking** of SQL queries
 * Build queries **without magic strings** or string interpolation
 * Tooling to easily keep **application code in sync with database schema**

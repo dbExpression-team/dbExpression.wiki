@@ -1,7 +1,46 @@
-Using the commands available with the dbExpression CLI tool, the tool will generate a thin layer of code providing the foundation or 'scaffolding' that enables QueryExpression composition and entity mapping.  Given a simple json config file, the dbExpression CLI tool connects to your target database, extracts the schema model, validates basic configuration requirements,
-applies configured model overrides and generates source code scaffolding into your target project.
+dbExpression scaffolding is a code generation process with the dbExpression dotnet CLI tool.  The scaffolding process generates a thin layer of code that provides the foundation or 'scaffolding' required to compose and execute QueryExpressions.  Provided a simple json config file, the ```dbex gen``` command of the CLI tool does the following:
+* Connects to your target database
+* Extracts the full schema model
+* Validates basic configuration requirements
+* Applies configured model overrides 
+* Generates the source code scaffolding into your target project
 
-See sample *dbex.config.json* files in the sample projects included within the dbExpression repository:
+Following is an example *dbex.config.json* file (there may be more here than you will ever need)
+```js
+{
+    "source": {
+        "type": "MsSqlDb",
+        "connectionString": {
+            "value": "server=localhost;initial catalog=SampleDatabase;integrated security=true"
+        }
+    },
+    "workingDirectory": "./",
+    "outputDirectory": "./Generated",
+    "rootNamespace": "Sample",
+    "enums": [
+        "Sample.Data.AddressType"
+    ],
+    "overrides": [{
+            "apply": {
+                "ignore": true,
+                "to": {
+                    "path": "dbo.sysdiagrams"
+                }
+            }
+        }, {
+            "apply": {
+                "clrType": "Sample.Data.AddressType",
+                "to": {
+                    "path": "dbo.Address.AddressType"
+                }
+            }
+        }
+    ]
+}
+```
+
+
+See other sample *dbex.config.json* files in the sample projects included within the dbExpression repository:
 * [console application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp/dbex.config.json)
 * [server side blazor application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/ServerSideBlazorApp/dbex.config.json)
 
@@ -21,6 +60,7 @@ The *enums* setting is an array of string values containing the fully qualified 
 The *overrides* setting is an array of override object definitions.  These overrides allow detailed control of the generated scaffolding.
 
 ## Override Definition
+The following pseudo-json shows all the possible overrides available in the apply object.
 
 ```json
 {

@@ -1,6 +1,6 @@
 ## Up and running with dbExpression in 10 minutes
 1. [Create a Database and Console Application](#create-a-database-and-console-application)
-2. [Install dbExpression](#installing-dbexpression)
+2. [Install dbExpression](#install-dbexpression)
 3. [Scaffold code using dbExpression CLI tool](#scaffolding)
 4. [Configure your application](#configure-your-application)
 5. [Execute a query](#execute-a-query)
@@ -89,26 +89,26 @@ Once you have the *dbex.config.json* file, run the dbExpression CLI ```gen``` co
 ### How does dbExpression use the generated code?
 dbExpression uses the scaffolded code to enable fluent composition of SQL queries specific to your application's domain.  Some dbExpression nomenclature we'll use throughout the docs:
 
-* **Database Accessor** - The root object for building SQL queries.
+* **Database Accessor** - The root accessor class for building SQL queries.
 * **Query Type** - The type of query executed against the database (methods correlate to one of SELECT, INSERT, UPDATE, and DELETE).
 * **Entities** - Data package classes (plain old class objects) that represent the tables and views within your target database.
-* **Schema Accessor** - Classes for each schema in your target database.
-* **Entity Accessors** - Classes for the tables and views within each schema.
-* **Field Accessors** - Classes for the columns within each table and view.
+* **Schema Accessors** - Classes that represent each schema in your target database.
+* **Entity Accessors** - Classes that represent the tables and views within each of your schemas.
+* **Field Accessors** - Classes that represent the columns within each of your tables and views.
 * **QueryExpression** - A compile-time expression that represents a query for execution against the target database.  Here's the anatomy of a QueryExpression:
 
 ![Expression Composition](img/query-expression-composition.png)
 
-A few more and we're ready to configure your application and write some queries:
+A few more and we're ready to configure your application then write some queries:
 
 * **Expression element** - The abstract parts that are stitched together using fluent builders to form a complete QueryExpression.  You'll see these via Intellisense when building QueryExpressions.  They have types like ```AnyElement```, which is just about anything, and ```Int32Element``` which is anything typed as an ```int``` -  the integer result of a database function, integer arithmetic, or a database column typed as an *int*.  All .NET CLR primitives have a corresponding expression element type (plus strings and byte arrays).
 * **SQL statement** - A QueryExpression rendered as a string for execution against a target database.
 * **Execution Pipeline** - Manages the process of assembling a QueryExpression into a SQL statement, executing against the target database, and optionally managing/mapping any returned rowset data.
 
 ## Configure your application
-dbExpression requires minimal application startup configuration to operate.  Configuration of a database for use in your application starts with a Microsoft SQL Server version specific method and only requires a connection string so it can connect to the target database to execute SQL statements.
+dbExpression requires minimal application startup configuration to operate.  Configuration of a database for use in your application starts with a Microsoft SQL Server version specific method and only requires a connection string so it can connect to your target database to execute SQL statements.
 
-Replace the code in the ```Program.cs``` file in the *SimpleConsole* application to the following:
+Replace the code in your ```Program.cs``` file in the *SimpleConsole* application to the following:
 ```c#
 using HatTrick.DbEx.Sql;
 using HatTrick.DbEx.MsSql.Configuration;
@@ -239,7 +239,7 @@ Now run the application, and you should see the following from ```Console.WriteL
 Charlie Brown was born on 6/15/1959.
 ```
 
-You have successfully written and executed a couple of queries using dbExpression!  Refer back to this section at any time and adapt the steps to your environment to start using dbExpression to write queries in your applications.
+You have successfully written and executed a couple of queries using dbExpression!  Refer back to this section at any time and adapt these steps to your environment to start using dbExpression to write queries in your applications.
 
 ## Sync vs Async Execution
 All dbExpression execution methods are exposed in synchronous and asynchronous variations.  To avoid duplication, all examples will be presented with the synchronous API option.  Switching any example from sync to async is as simple as changing the ending ```Execute``` to ```ExecuteAsync```:

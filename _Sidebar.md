@@ -11,9 +11,9 @@
 
 ### [Basic Queries](Basic-Query-Expressions)
 * [Select](Basic-Query-Expressions#select)
-* [Insert](Basic-Query-Expressions#insert)
 * [Update](Basic-Query-Expressions#update)
 * [Delete](Basic-Query-Expressions#delete)
+* [Insert](Basic-Query-Expressions#insert)
 * [Join Clause](Basic-Query-Expressions#join-clause)
 * [Order By Clause](Basic-Query-Expressions#order-by-clause)
 * [Group By Clause](Basic-Query-Expressions#group-by-clause)

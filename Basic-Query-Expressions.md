@@ -1,8 +1,8 @@
 This section details how to fluently build strongly-typed QueryExpressions for execution against the target database using dbExpression.  Topics include:
 * [Select](#select)
-* [Insert](#insert)
 * [Update](#update)
 * [Delete](#delete)
+* [Insert](#insert)
 * [Join Clause](#join-clause)
 * [Order By Clause](#order-by-clause)
 * [Group By Clause](#group-by-clause)
@@ -15,14 +15,12 @@ Each example demonstrates the QueryExpression and the assembled SQL statement.
 
 ## Select
 ### Select One or Many Entities
-Entities in dbExpression refer to the data package classes (POCOs) that are generated via the scaffolding process.  Data package classes are generated for all tables and views in the target database (by default).  The ```SelectOne``` query type returns a single entity (type defined by the provided generic parameter ```<T>```).  The ```SelectMany``` expression expects multiple results and returns an ```IList<T>```.  
+Entities in dbExpression refer to the data package classes (POCOs) that are generated via the scaffolding process.  Data package classes are generated for all tables and views in the target database (by default).  The ```SelectOne``` query type returns a single entity (type defined by the provided generic parameter ```<T>```).  The ```SelectMany``` query type expects multiple results and returns an ```IList<T>```.  
 
-An explicit *TOP(1)* clause is appended to all SQL statements assembled using the ```SelectOne``` query type to ensure no additional data is buffered for the data reader beyond the single result that was intended.
-
-> dbExpression does not check or validate that execution of a SelectOne QueryExpression returns more than one result.
+> To ensure no additional data is buffered for the data reader beyond the single result that was intended, an explicit *TOP(1)* clause is appended to all SQL statements assembled using the ```SelectOne``` query type.
 
 #### Select One Entity
-To select a single entity, use the ```SelectOne``` query type (```db.SelectOne<T>```) when fluently building a QueryExpression, where ```T``` is the entity type.
+To select a single entity, use the ```SelectOne``` query type (```db.SelectOne<T>```) when building a QueryExpression, where ```T``` is the entity type.
 ```c#
 Person person = db.SelectOne<Person>()
     .From(dbo.Person)
@@ -54,7 +52,7 @@ WHERE
 </details>
 
 #### Select Many Entities
-To select a list of entities, use the ```SelectMany``` query type (```db.SelectMany<T>```) when fluently building a QueryExpression, where ```T``` is the entity type.
+To select a list of entities, use the ```SelectMany``` query type (```db.SelectMany<T>```) when building a QueryExpression, where ```T``` is the entity type.
 ```c#
 IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
@@ -190,7 +188,7 @@ WHERE
 </details>
 
 ## Update
-dbExpression allows you to compose direct update statements against your target database.  Unlike typical ORM style frameworks, it's not standard or required to retrieve data in order to execute an UPDATE statement.  
+dbExpression allows you to compose and execute direct updates against your target database.  Unlike typical ORM style frameworks, it's not standard or required to retrieve data in order to execute an update.  
 
 To update a field value, use the ```Set``` method of the field expression. The following QueryExpression issues an update to the *Person* table where *Person.Id* is equal to the literal value ```1``` and sets that person's credit limit to the literal value ```25,000```.
 
@@ -217,7 +215,7 @@ SELECT @@ROWCOUNT;',N'@P1 int,@P2 int',@P1=25000,@P2=1
 ```
 </details>
 
-> Execution of an UPDATE QueryExpression returns the affected row count.  
+> Execution of an update QueryExpression returns the affected row count.  
 
 It's also possible to perform arithmetic on the target database within the ```Set``` method; for example, if you needed to increase the list price of products in a specific category by n%, the adjustment is accomplished (without data retrieval) using server side arithmetic.
 
@@ -250,7 +248,7 @@ WHERE
 See [Advanced Queries (Arithmetic)](Advanced-Query-Expressions#arithmetic) section for more detail on using server side arithmetic.
   
 ## Delete
-Similar to UPDATE QueryExpressions, dbExpression allows you to compose and execute DELETE QueryExpressions without first retrieving the target records.  The following expression issues a delete to the *Purchase* table where *Purchase.Id* equals ```9```.  Execution of a delete QueryExpression returns the affected row count.
+dbExpression allows you to compose and execute deletes against your target database without first retrieving affected records.  The following expression issues a delete to the *Purchase* table where *Purchase.Id* equals ```9```.
 
 ```c#
 int affected = db.Delete()
@@ -273,10 +271,10 @@ SELECT @@ROWCOUNT;',N'@P1 int',@P1=9
 ```
 </details>
 
-> Execution of an UPDATE QueryExpression returns the affected row count
+> Execution of a delete QueryExpression returns the affected row count.
 
 ## Insert
-An INSERT QueryExpression relies on the data packages generated via the scaffolding process.  In the example below, we set properties of the ```Person``` entity instance and pass it to the ```Insert``` method.  dbExpression handles the mapping and parameterization of the data and sends it to the target database as a *Merge* statement.  The *Merge* statement returns (as output) all the resulting columns, which are mapped back onto the person entity instance.  This process allows for the return of data for fields with an identity specification, computed column value, created with a server side default constraint, or data affected by a trigger.
+An insert QueryExpression relies on the data packages generated via the scaffolding process.  In the example below, we set properties of the ```Person``` entity instance and pass it to the ```Insert``` method.  dbExpression handles the mapping and parameterization of the data then sends it to the target database as a *Merge* statement.  The *Merge* statement returns (as output) all the resulting columns, which are mapped back onto the person entity instance.  This process allows for the return of data created on your target database: columns with an identity specification, computed column values and columns with server side default constraints.
 
 ```c#
 var charlie = new Person()
@@ -358,7 +356,7 @@ OUTPUT
 </details>
 
 #### Insert a Record Batch
-To insert a batch of records, use the ```InsertMany``` query type while building a QueryExpression.  ```InsertMany``` utilizes the same insert strategy as ```Insert``` described above.  Upon return from execution of the ```InsertMany```, all the supplied objects will have identity, computed and default properties populated.
+To insert a batch of records, use the ```InsertMany``` query type while building a QueryExpression.  ```InsertMany``` utilizes the same insert strategy as ```Insert``` described above.  Upon return from execution of the ```InsertMany```, all the supplied objects will have identity values, computed values and defaulted values.
 
 ```c#
 var sally = new Person()
