@@ -467,7 +467,7 @@ public enum AddressType : int
 }
 ```
 
-So, some examples of how to use enums in QueryExpressions, starting with a few SELECT operations using the ```AddressType``` enum:
+Some examples of how to use enums in QueryExpressions, starting with a few SELECT operations using the ```AddressType``` enum:
 
 ```c#
 IList<Address> billing_addresses = db.SelectMany<Address>()
