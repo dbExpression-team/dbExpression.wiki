@@ -9,7 +9,7 @@ When QueryExpressions are executed using one of the execute methods (```Execute`
 > Some aspects of query execution are global in nature, while others are specific to the executed QueryExpression.
 
 ## Execute and ExecuteAsync
-The ```Execute``` and ```ExecuteAsync``` methods have several overloads, which enable custom behavior at the QueryExpression execution level.  These overloads include:
+The ```Execute``` and ```ExecuteAsync``` methods have several overloads with varying method parameters, which enable custom behavior at the QueryExpression execution level.  Parameters include:
 
 * ```commandTimeout``` - an integer value that represents the number of seconds a query operation can take before the query operation will timeout if it is not yet complete.
 * ```connection``` - a SQL connection to use for query execution.  Using this parameter with a valid connection is the foundation of transaction support ([see Connections and Transactions](Connections-and-Transactions)).
