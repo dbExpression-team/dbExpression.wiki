@@ -45,7 +45,7 @@ public class AuthenticatedUpdateQueryExpression : UpdateQueryExpression
 }
 ```
 and the factory to create instances:
-```
+```c#
 public class AuthenticatedQueryExpressionFactory : QueryExpressionFactory
 {
     public override T CreateQueryExpression<T>()
