@@ -212,7 +212,7 @@ var vips = db.SelectMany(
 	db.SelectMany(
 		dbo.Purchase.PersonId,
 		db.fx.Sum(dbo.Purchase.TotalPurchaseAmount).As("TotalPurchase")
-		)
+	)
 	.Top(100)
 	.From(dbo.Purchase)
 	.GroupBy(dbo.Purchase.PersonId)
