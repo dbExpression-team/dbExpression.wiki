@@ -131,7 +131,7 @@ WHERE
 </details>
 
 ### Select One or Many Dynamic Projections
-The term *dynamic projection* describes a constructed QueryExpression resulting in the selection of more than one field for which no first class data package class exists.  Execution of the ```SelectOne``` or ```SelectMany``` query types results in ```dynamic``` or ```IList<dynamic>```.  The properties of the dynamic objects created from execution of the QueryExpression will match the field names of the columns selected (*Id*, *FirstName*, *LastName*, etc.).
+*dynamic projection* describes a constructed QueryExpression resulting in the selection of more than one field for which no first class data package class exists.  Execution of the ```SelectOne``` or ```SelectMany``` query types results in ```dynamic``` or ```IList<dynamic>```.  The properties of the dynamic objects created from execution of the QueryExpression will match the field names of the columns selected (*Id*, *FirstName*, *LastName*, etc.).
 
 #### Select One Dynamic Projection
 To select a single dynamic object, provide more than one field expression (or any other valid expression element) to the ```SelectOne``` method.
@@ -247,7 +247,7 @@ WHERE
 ```
 </details>
 
-See [Arithmetic](Advanced-Query-Expressions#arithmetic) section for more detail on using server side arithmetic.
+See [Advanced Queries (Arithmetic)](Advanced-Query-Expressions#arithmetic) section for more detail on using server side arithmetic.
   
 ## Delete
 Similar to UPDATE QueryExpressions, dbExpression allows you to compose and execute DELETE QueryExpressions without first retrieving the target records.  The following expression issues a delete to the *Purchase* table where *Purchase.Id* equals ```9```.  Execution of a delete QueryExpression returns the affected row count.

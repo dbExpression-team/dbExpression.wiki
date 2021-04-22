@@ -39,7 +39,7 @@ We've included using statements for the required namespaces:
 * ```Microsoft.Extensions.Configuration``` - namespace containing services to read configuration files, and the ```ConfigurationBuilder``` class
 * ```SimpleConsole.DataService``` - the namespace containing the (scaffolded) database ```SimpleConsoleDb```.
 
-The configuration uses the static ```dbExpression``` class to configure a database for use with Microsoft SQL Server version 2019 (```AddMsSql2019Database```).  The ```SimpleConsoleDb``` database (the type name that is the name of your database or the value provided as an override for the database name) as provided in scaffolded code is configured via the provided delegate (```database```).  The delegate instructs dbExpression to use the connection string named 'Default' from the ```appsettings.json``` file:
+The configuration uses the static ```dbExpression``` class to configure a database for use with Microsoft SQL Server version 2019 (```AddMsSql2019Database```).  The ```SimpleConsoleDb``` database (the type name that is the name of your database or the value provided as an override for the database name) as provided in scaffolded code is configured via the provided delegate (```Action``` delegate named ```database```).  The delegate instructs dbExpression to use the connection string named "Default" from the ```appsettings.json``` file:
 ```json
 {
     "ConnectionStrings": {
@@ -301,7 +301,7 @@ Configure options for mapping field level values from a rowset returned from the
 * ```Use(IMapperFactory factory)```: use the provided factory
 
 ### Events
-Subscribe to events that occur during the assembly and execution of SQL statements.  Events, and their relation to execution pipelines are [discussed later](Query-Execution-Pipeline) in greater detail.  All events include asynchronous versions as well, those have been omitted for brevity.
+Subscribe to events that occur during the assembly and execution of SQL statements.  Events, and their relation to execution pipelines are discussed further in [Query Execution Pipelines](Query-Execution-Pipeline) in greater detail.  All events include asynchronous versions as well, those have been omitted for brevity.
 * ```OnBeforeSqlStatementAssembly(Action<BeforeAssemblyPipelineExecutionContext> action)``` - execute the provided delegate *before* a SQL statement is assembled for any SQL operation (SELECT, UPDATE, INSERT, DELETE).
 * ```OnBeforeSqlStatementAssembly(Action<BeforeAssemblyPipelineExecutionContext> action, Predicate<BeforeAssemblyPipelineExecutionContext> predicate)``` - execute the provided delegate *before* a SQL statement is assembled for any SQL operation (SELECT, UPDATE, INSERT, DELETE) when the predicate condition evaluates to true.
 * ```OnAfterSqlStatementAssembly(Action<AfterAssemblyPipelineExecutionContext> action)``` - execute the provided delegate *after* a SQL statement is assembled for any SQL operation (SELECT, UPDATE, INSERT, DELETE).
@@ -327,18 +327,31 @@ Subscribe to events that occur during the assembly and execution of SQL statemen
 * ```OnAfterSqlStatementExecution(Action<AfterExecutionPipelineExecutionContext> action)``` - execute the provided delegate *after* a SQL statement is executed for any SQL operation (SELECT, UPDATE, INSERT, DELETE).
 * ```OnAfterSqlStatementExecution(Action<AfterExecutionPipelineExecutionContext> action, Predicate<AfterExecutionPipelineExecutionContext> predicate)``` - execute the provided delegate *after* a SQL statement is executed for any SQL operation (SELECT, UPDATE, INSERT, DELETE) when the predicate condition evaluates to true.
 
-To receive a specific event during execution of a QueryExpression, you must subscribe to the event by providing a delegate to execute.  Each delegate receives a context object specific to the fired event.  This context allows you to change properties of the QueryExpression, or perform any other activities.  Subscribe to events where dbExpression is initially configured; i.e. ```Program.cs``` or ```Startup.cs```.
+> You can subscribe to multiple event types, and even the same event multiple times.
 
-The following example logs a message when anyone performs a select query:
+When subscribing to events, you can provide a sync version, async version of your delegate, or both.  dbExpression will manage making a sync version of an async delegate, or an async version of a sync delegate for you.  When a QueryExpression is executed using ```Execute``` or ```ExecuteAsync```, all subscribed events will receive the event.  So, you can subscribe to an event by providing an async delegate and QueryExpressions (matching event type and any supplied predicate) executed using the ```Execute``` method will receive the published event.  When subscribing to events, use whichever type (sync or async) makes sense in the context of the delegate.
+
+> When subscribing to events, use whichever type (sync or async) makes sense in the context of the delegate.
+
+To subscribe to a specific event during execution of a QueryExpression, you must provide a delegate to execute.  Each delegate receives a context object specific to the published event.  This context allows you to change properties of the QueryExpression, or perform any other activities.  Subscribe to events where dbExpression is initially configured; i.e. ```Program.cs``` or ```Startup.cs```.
+
+The following example subscribes to the ```OnBeforeSqlStatmentExecution``` event (twice):
 ```c#
 dbex.AddMsSql2019Database<NorthwindDatabase>(
         (serviceProvider, database) =>
         {
             database.ConnectionString.Use(Configuration.GetConnectionString("Default"));
 
-            database.Events.OnBeforeSqlStatmentExecution(
+            //log a message when a SELECT operation is executed
+            database.Events.OnBeforeSqlStatementExecution(
                 context => logger.LogDebug("{Name} is selecting {Entity} records.", HttpContext.User.Name, context.EntityType), 
-                context.Expression is SelectQueryExpression //<- execute only when the expression is SELECT
+                context => context.Expression is SelectQueryExpression //<- execute only when the expression is SELECT
+            );
+            
+            //log a message when a SELECT operation is executed when dbo.Person is in the FROM clause
+            database.Events.OnBeforeSqlStatementExecution(
+                context => logger.LogDebug("dbExpression is selecting {nameof(Person)} records."),
+                context => context.Expression is SelectQueryExpression select && select.BaseEntity is PersonEntity //<- execute only when the expression is SELECT and the FROM is dbo.Person
             );
         });
     }

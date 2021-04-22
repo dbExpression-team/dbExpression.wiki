@@ -14,7 +14,7 @@ This section covers utility methods available in ```dbex```:
 ## dbex.Coerce
 </a>
 
-It's possible to logically construct a query that returns a CLR type that is different than the one inferred by dbExpression.  For example, given a 'Person' table in the database with a 'BirthDate' column that has a SQL DbType of ```DATETIMEOFFSET``` and allows null, the following QueryExpression would return a value of type ```DateTime?```:
+It's possible to logically construct a query that returns a CLR type that is different than the one inferred by dbExpression.  For example, given a 'Person' table in the database with a 'BirthDate' column that has a SQL DbType of *DATETIMEOFFSET* and allows null, the following QueryExpression would return a value of type ```DateTime?```:
 ```c#
 DateTime? birthDate = db.SelectOne(dbo.Person.BirthDate)
     .From(dbo.Person)
@@ -38,7 +38,7 @@ DateTime? nullableBirthDate = db.SelectOne(dbo.Person.BirthDate)
     
 DateTime birthDate = nullableBirthDate.Value;
 ```
-But this may be less than ideal.  To account for this, dbExpression exposes a ```Coerce``` operation, which flips the data type from nullable to non-nullable (and vice versa).  Using the ```Coerce``` operation, the QueryExpression returns the preferred ```DateTime``` instead of a ```DateTime?```:
+But this is less than ideal.  To account for this, dbExpression exposes a ```Coerce``` operation, which flips the data type from nullable to non-nullable (and vice versa).  Using the ```Coerce``` operation, the QueryExpression returns the preferred ```DateTime``` instead of a ```DateTime?```:
 ```c#
 DateTime birthDate = db.SelectOne(dbex.Coerce(dbo.Person.BirthDate))
     .From(dbo.Person)
@@ -51,7 +51,7 @@ DateTime birthDate = db.SelectOne(dbex.Coerce(dbo.Person.BirthDate))
 ## dbex.Alias
 </a>
 
-dbExpression supports aliasing for columns, tables, and subqueries.  the ```dbex.Alias``` method is commonly used in conjunction with subqueries.  The use of ```dbex.Alias``` is discussed in full detail in the [Aliasing](Aliasing) section.
+dbExpression supports aliasing for columns, tables, and subqueries.  the ```dbex.Alias``` method is commonly used in conjunction with subqueries.  The use of ```dbex.Alias``` is discussed in more detail in the [Aliasing](Aliasing) section.
 
 <a name="get-default-mapping-for">
 
@@ -125,7 +125,7 @@ IList<Person> persons = db.SelectMany(
         }
     );
 ```
-Both of these strategies continue to work as modifications to the schema are made and the code is kept in-sync with those changes through scaffolding via the dbExpression CLI tool.  For example, if a new field is added too or removed from the 'Person' table, these will continue to work as expected.  While the second example works, readability is poor and it's not as easy to discern what it’s doing compared to the first example.
+Both of these strategies continue to work as modifications to the schema are made and the code is kept in-sync with those changes through scaffolding via the dbExpression CLI tool.  For example, if a new field is added too or removed from the *Person* table, these will continue to work as expected.  While the second example works, readability is poor and it's not as easy to discern what it’s doing compared to the first example.
 
 *So why are we covering this?*
 
@@ -175,7 +175,7 @@ FROM
 ```
 </details>
 
-If the QueryExpression had been written where all fields of 'Person' were enumerated:
+If the QueryExpression had been written where all fields of *Person* were enumerated:
 ```c#
 IList<(Person, StateType?)> persons = db.SelectMany(
         dbo.Person.Id,
@@ -215,11 +215,11 @@ IList<(Person, StateType?)> persons = db.SelectMany(
         }
     );
 ```
-Now, a schema change is made to introduce a non-nullable column of ```SqlDbType``` ```Currency``` named 'DiscountToApplyToGrossPurchaseAmount', any executed QueryExpressions would not retrieve or map the value.  All 'Person' instances retrieved using this QueryExpression would contain the default value for 'DiscountToApplyToGrossPurchaseAmount', which could result in incorrect calculations for purchases.
+Now, a schema change is made to introduce a non-nullable column of type *Money* named *DiscountToApplyToGrossPurchaseAmount*, any executed QueryExpressions would not retrieve or map the value.  All ```Person``` instances retrieved using this QueryExpression would contain the default value for the property ```DiscountToApplyToGrossPurchaseAmount```, which could result in incorrect calculations for purchases.
 
-Using ```dbex.SelectAllFor``` returns all columns/fields for 'Person'; effectively a ```SELECT *```.  Any column additions or deletes from 'Person' will be reflected in entity based QueryExpressions and when using ```dbex.SelectAllFor```. So, using this approach ensures schema changes do not introduce breaking changes to the business rules and/or processes.
+Using ```dbex.SelectAllFor``` returns all columns for the *Person* table; effectively a ```SELECT *```.  Any column additions or deletes from *Person* will be reflected in entity based QueryExpressions and when using ```dbex.SelectAllFor```. So, using this approach ensures schema changes do not introduce breaking changes to the business rules and/or processes.
 
-> Using ```dbex.SelectAllFor``` when retrieving all columns from a table ensures schema changes do not introduce breaking changes to the business rules and/or processes.
+> Using ```dbex.SelectAllFor``` when retrieving all columns for a table helps to ensure schema changes do not introduce breaking changes to the business rules and/or processes.
 
 ```dbex.SelectAllFor``` includes an overload that provides aliasing functionality.  This is useful when selecting from more than one table, and the resulting rowset has more than one column with the same name and mapping to ```dynamic``` objects.  For example:
 
@@ -237,7 +237,7 @@ IList<dynamic> person_purchases = db.SelectMany(
 //HatTrick.DbEx.Sql.DbExpressionException : An element with the same key 'Id' already exists in the ExpandoObject.
 ```
 
-This can be corrected by using a [column alias](Aliasing#column-aliasing) on ```dbo.Purchase.Id```:
+This can be corrected by using an alias (see [Aliasing](Aliasing#column-aliasing)) on the field accessor ```dbo.Purchase.Id```:
 ```c#
 IList<dynamic> person_purchases = db.SelectMany(
         dbex.SelectAllFor(dbo.Person),
@@ -272,7 +272,7 @@ FROM
 ;
 ```
 </details>
-But, another option is to change the name of the 'Id' column on 'Person' by using a delegate to provide a column alias:
+But, another option is to alias the name of the *Id* column on *Person* by using a delegate to provide a column alias:
 
 ```c#
 IList<dynamic> person_purchases = db.SelectMany(
@@ -309,7 +309,7 @@ FROM
 ```
 </details>
 
-Or prepend a value to create an alias to all columns for 'Person': 
+Or prepend a value to create an alias to all columns for *Person*: 
 ```c#
 IList<dynamic> person_purchases = db.SelectMany(
         dbex.SelectAllFor(dbo.Person, "Person_"),
@@ -345,7 +345,7 @@ FROM
 ```
 </details>
 
-*This would result in dynamic objects where all property names start with 'Person_', which may not be desirable*.
+*This would result in dynamic objects where all property names start with "Person_", which may not be desirable*.
 
 The ```dbex.SelectAllFor``` is also useful when selecting ```dynamic``` objects when using multiple ```dbex.SelectAllFor``` methods that cause property name collisions:
 

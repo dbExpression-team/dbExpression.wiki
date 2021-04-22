@@ -23,6 +23,8 @@ When a QueryExpression is executed by an execution pipeline, the execution pipel
 * ```OnBeforeSqlStatementExecution``` - This event is fired *just before* a SQL command is executed against the target database.
 * ```OnAfterSqlStatementExecution``` - This event is fired *just after* a SQL command is executed against the target database.  At this stage, any output parameters are available.
 
+Subscribing to events is discussed in more detail in the [Advanced Runtime Configuration](Advanced-Runtime-Configuration#events) section.
+
 ### SELECT Execution Pipeline
 For SELECT operations (including QueryExpressions with a Query Type of ```SelectOne``` or ```SelectMany```), the following pipeline is executed:
 

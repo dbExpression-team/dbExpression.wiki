@@ -10,7 +10,7 @@ This section covers advanced topics of dbExpression QueryExpressions.  Advanced 
 * [Multiple Schemas](#multiple-schemas)
 * [Multiple Databases](#multiple-databases)
 
-Each example demonstrates the C# QueryExpression and the SQL statement that would be sent to the database server for processing. See the [examples project](https://github.com/HatTrickLabs/db-ex/blob/master/samples/mssql/NetCoreConsoleApp/Examples/AdvancedExpressions) for the examples included below and additional examples demonstrating advanced usage.
+Each example demonstrates the C# QueryExpression and the SQL statement assembled and sent to the database server for processing. See the sample [console application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp/dbex.config.json) for these and additional examples demonstrating advanced queries.
 
 ## Arithmetic
 Arithmetic expressions are used to specify arithmetic calculations that are performed by the database engine - not in compiled code.  Arithmetic expressions are created by using one of the following operators between two (or more) expression elements and/or literal values:
@@ -78,7 +78,7 @@ FROM
 ```
 </details>
 
-Arithmetic expressions are also useful to filter data retrieved from the database, see [Filters](Filters) for using arithmetic expressions in Where (and other) clauses.
+Arithmetic expressions are also useful for filtering data retrieved from the database, see [Filters](Filters) for using arithmetic expressions in Where (and other) clauses.
 
 ## String Concatenation
 ```c#
@@ -283,7 +283,7 @@ GROUP BY
 ```
 </details>
 
-We can materialize this into a database view named 'PersonTotalPurchasesView':
+We can materialize this into a database view named *PersonTotalPurchasesView*:
 ```sql
 CREATE VIEW [dbo].[PersonTotalPurchasesView]
 AS
@@ -302,6 +302,7 @@ GO
 
 Regenerating code using the dbExpression CLI tool (```dbex gen```), the code will now contain a database entity (POCO) named ```PersonTotalPurchasesView```, which can be used in any query operation that supports views.  For example, to retrieve view data for a single person:
 ```c#
+//return a PersonTotalPurchasesView, where the person's id is 1.
 PersonTotalPurchasesView person_total = db.SelectOne<PersonTotalPurchasesView>()
     .From(dbo.PersonTotalPurchasesView)
     .Where(dbo.PersonTotalPurchasesView.Id == 1)
@@ -327,6 +328,7 @@ This returns an instance of ```PersonTotalPurchasesView``` with properties ```Pe
 
 To retrieve view data for many:
 ```c#
+//return a list of PersonTotalPurchasesView, where the list contains any person who has a sum of purchases exceeding $2,500.
 IList<PersonTotalPurchasesView> people_totals = db.SelectMany<PersonTotalPurchasesView>()
     .From(dbo.PersonTotalPurchasesView)
     .Where(dbo.PersonTotalPurchasesView.TotalAmount > 2500)
@@ -348,8 +350,6 @@ WHERE
 ;',N'@P1 money',@P1=$2500.0000
 ```
 </details>
-
-The result is a list of ```PersonTotalPurchasesView```, where the list contains any person who has a sum of purchases exceeding $2,500.
 
 Using a view to update records:
 ```c#
@@ -408,16 +408,17 @@ WHERE
 </details>
 
 ## Null Handling
-With dbExpression, use the ```System.DBNull``` type instead of ```null``` in most cases.  This is because to the CLR, ```null``` can be just about anything, from any object to any nullable primitive.  For example, the following QueryExpression will not compile as the right side of the equality can be just about anything, and dbExpression constrains what is accepted to ensure valid SQL statements.
+With dbExpression use the ```System.DBNull``` type instead of ```null```.  dbExpression requires clarity on types, therefore the use of ```null``` should be replaced with ```DBNull.Value``` when it is expected to produce a SQL statement with a server side ```NULL```.  This is because to the CLR, ```null``` can be just about anything, from any object to any nullable primitive.  For example, the following QueryExpression will not compile as the right side of the equality can be just about anything, and dbExpression constrains what is accepted to ensure valid SQL statements.
 
 ```c#
 db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == null).Execute();
-//generates the following compile error:
-//CS0034 Operator '==' is ambiguous on operands of type 'PersonEntity.LastLoginDateField' and '<null>'
 ```
+
+This would cause a compilation error:  ```CS0034 Operator '==' is ambiguous on operands of type 'PersonEntity.LastLoginDateField' and '<null>'```
+
 > It is *preferable* to use ```DBNull.Value``` instead of "```null```" (or a cast operation to "```null```").  In some cases, there is no choice but to use ```DBNull.Value```, the compiler will indicate when.
 
-dbExpression requires clarity on types, therefore the use of ```null``` should be replaced with ```DBNull.Value``` when it is expected to produce a SQL statement with a server side ```NULL```.  While you can cast a ```null``` as a specific type, it is *preferable* to use ```DBNull.Value```.  The following expressions are both valid and produce identical SQL statements:
+ While you can cast a ```null``` as a specific type, it is *preferable* to use ```DBNull.Value```.  The following expressions are both valid and produce identical SQL statements:
 
 ```c#
 //it is known that the equality comparison is to a type of DateTime? as we are casting a CLR null to DateTime?
@@ -454,7 +455,7 @@ WHERE
 ## Using Enums
 Enums are fully supported in dbExpression with the appropriate scaffold and runtime configuration (see [Enums](enums)).
 
-Using enums in QueryExpressions is like using any other data type.  In the [sample project](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp),  we have a few enums defined, let's look at one of these, ```AddressType```:
+Using enums in QueryExpressions is like using any other data type.  In the sample [console application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp/dbex.config.json),  we have a few enums defined, let's look at one of these, ```AddressType```:
 ```c#
 public enum AddressType : int
 {
@@ -601,7 +602,7 @@ WHERE
 ```
 </details>
 
-Let's look at another enum from the [sample project](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp), ```PaymentMethodType```:
+Let's look at another enum from the sample [console application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp/dbex.config.json), ```PaymentMethodType```:
 ```c#
 public enum PaymentMethodType : int
 {
@@ -614,7 +615,7 @@ public enum PaymentMethodType : int
 }
 ```
   
-This enum has been configured (in scaffolding configuration) similar to configuring the ```AddressType``` enum.  We have also indicated that we desire to persist the enum using it's string value as detailed in [runtime configuration of enums](Advanced-Runtime-Configuration#enum-configuration).  So, the 'PaymentMethodType' column in the 'Purchase' table has a database type of ```VARCHAR(20)```.  Using this in QueryExpressions is *exactly* the same as those that are persisted using their numeric value.  For example:
+This enum has been configured (in scaffolding configuration) similar to configuring the ```AddressType``` enum.  We have also indicated that we desire to persist the enum using it's string value as detailed in [Advanced Runtime Configuration](Advanced-Runtime-Configuration#enum-configuration).  The *PaymentMethodType* column in the *Purchase* table has a database type of *VARCHAR(20)*.  Using this in QueryExpressions is *exactly* the same as those persisted using their numeric value.  For example:
 
 ```c#
 IList<Purchase> credit_card_purchases = db.SelectMany<Purchase>()
@@ -651,7 +652,7 @@ Note that in the SQL statement the parameter value (```@P1```) used in the where
 
 ## Multiple Schemas
 
-dbExpression supports QueryExpressions using more than one schema.  For example, the following QueryExpression uses fields from the 'dbo' and 'sec' schema:
+dbExpression supports QueryExpressions using more than one schema.  For example, the following QueryExpression uses fields from the *dbo* and *sec* schema:
 ```c#
 IList<dynamic> purchases = db.SelectMany(
         sec.Person.Id,
@@ -687,7 +688,7 @@ Using multiple databases with dbExpression in a single code file is completely f
 * Apply overrides to scaffolding to generate different database accessor names, database names, and/or schema names for one (or more) of the databases.  *This approach is global in nature*, it is highly recommended this decision is made prior to authoring a lot of QueryExpressions using ```db```.  If you are using dbExpression to migrate data from one database to another where the schema (and/or database names) are identical, this is the viable solution.
 
 ### Using Alias Directive
-For example, given two databases that have been scaffolded with ```rootNamespace``` values 'ACME.Customer' and 'ACME.Sales' ([see scaffold generation](Advanced-Scaffold-Generation#root-namespace)).  When scaffolded using the dbExpression CLI tool, both of these will contain a ```db``` class (```ACME.Customer.DataService.db``` and ```ACME.Sales.DataService.db```).  To use both of these in a single file and remove ambiguity to the compiler, add a *using alias directive* to the top of the file for each database accessor:
+For example, given two databases that have been scaffolded with ```rootNamespace``` values 'ACME.Customer' and 'ACME.Sales' (see [Advanced Scaffold Generation](Advanced-Scaffold-Generation#root-namespace)).  When scaffolded using the dbExpression CLI tool, both of these will contain a ```db``` class (```ACME.Customer.DataService.db``` and ```ACME.Sales.DataService.db```).  To use both of these in a single file and remove ambiguity to the compiler, add a *using alias directive* to the top of the file for each database accessor:
 
 ```c#
 ...
@@ -723,7 +724,7 @@ namespace ACME.CRM
 ```
 
 ### Using Scaffolding Overrides
-Continuing the 'ACME' example from above, to disambiguate the ```db``` accessor from two different databases in a single code file, an alternative is to change the code through scaffolding.  In the configuration file used for scaffolding the 'Customer' database (i.e. ```dbex.config.json```), ensure the following configuration:
+Continuing the "ACME" example from above, to disambiguate the ```db``` accessor from two different databases in a single code file, an alternative is to change the code through scaffolding.  In the configuration file used for scaffolding the *Customer* database (i.e. ```dbex.config.json```), ensure the following configuration:
 ```json
 {
     ...
@@ -734,7 +735,7 @@ Continuing the 'ACME' example from above, to disambiguate the ```db``` accessor 
 ```
 Scaffold the code using the dbExpression CLI tool (```dbex gen```).
 
-In the configuration file used for scaffolding the 'Sales' database (i.e. ```dbex.config.json```), ensure the following configuration:
+In the configuration file used for scaffolding the *Sales* database (i.e. ```dbex.config.json```), ensure the following configuration:
 ```json
 {
     ...
@@ -776,4 +777,4 @@ namespace ACME.CRM
 }
 ```
 
-The only difference is the removal of the *using alias directive(s)* at the top, as now these usings are provided in the generated scaffold code.
+The only difference is the removal of the *using alias directive(s)* at the top, as now the need for these are mitigated by the different database accessor names in the scaffold code.

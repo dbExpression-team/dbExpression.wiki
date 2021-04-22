@@ -6,7 +6,7 @@ This section details how to use aliasing when composing dbExpression QueryExpres
 * [Subquery Aliasing](#subquery-aliasing)
 
 ### Column Aliasing
-Column aliasing in dbExpression is used to eliminate ambiguity in identical column names in a returned rowset, or to simply change the name of a column in a returned rowset.  For example, the following QueryExpression would return two columns with a name of 'Id':
+Column aliasing in dbExpression is used to eliminate ambiguity in identical column names in a returned rowset, or to simply change the name of a column in a returned rowset.  For example, the following QueryExpression would return two columns with a name of ```Id```:
 
 ```c#
 IList<dynamic> purchases = db.SelectMany(
@@ -21,7 +21,7 @@ IList<dynamic> purchases = db.SelectMany(
 ```
 Execution of this would cause the following runtime exception during mapping to a dynamic object:  ```HatTrick.DbEx.Sql.DbExpressionException : An element with the same key 'Id' already exists in the ExpandoObject.```
 
-This is corrected by providing a field-level alias on one (or more) of the 'Id' fields by using the ```As(string alias)``` method:
+This is corrected by providing a field-level alias on one (or more) of the ```Id``` fields by using the ```As(alias)``` method:
 ```c#
 IList<dynamic> purchases = db.SelectMany(
         dbo.Person.Id.As("PersonId"),
@@ -52,7 +52,7 @@ FROM
 This QueryExpression will execute without exception, and the returned ```dynamic``` objects will each of properties named ```PersonId``` and ```Id``` (and ```LastName``` and ```TotalPurchaseAmount```).
 
 ### Table Aliasing
-Table aliasing in dbExpression eliminates ambiguity in identical table names in a SQL statement.  For example, the following QueryExpression would fail during execution as the database engine cannot process the SQL statement with two tables with the same name of 'Person':
+Table aliasing in dbExpression eliminates ambiguity in identical table names in a SQL statement.  For example, the following QueryExpression would fail during execution as the database engine cannot process the SQL statement with two tables with the same name of *Person*:
 
 ```c#
 IList<dynamic> persons = db.SelectMany(
@@ -64,10 +64,9 @@ IList<dynamic> persons = db.SelectMany(
     .From(dbo.Person)
     .InnerJoin(sec.Person).On(dbo.Person.Id == sec.Person.Id)
     .Execute();
-    
-//execution of this would cause the following runtime exception during execution:
-//System.Data.SqlClient.SqlException : The objects "sec.Person" and "dbo.Person" in the FROM clause have the same exposed names. Use correlation names to distinguish them.
 ```
+
+Execution of this would cause the following runtime exception during execution of the SQL statement:  ```System.Data.SqlClient.SqlException : The objects "sec.Person" and "dbo.Person" in the FROM clause have the same exposed names. Use correlation names to distinguish them.```
 
 By aliasing one of the tables, the query will execute without exception:
 
@@ -152,7 +151,7 @@ db.SelectMany(
     );
 
 ```
-This query is retrieving a list of persons (customers) who have made 3 or more purchases in the year 2021 - these are considered "vip" customers in this example.
+This query is retrieving a list of persons (customers) who have made 3 or more purchases in the year 2021 - these are considered "VIP" customers in this example.
 
 The "outer" ```SelectMany```
 
@@ -177,7 +176,7 @@ In the "first" ```INNER JOIN```, we join an aggregation query that gets a count 
 ...
 ```
 
-The selected fields use field aliasing to alias these as *PurchaseYear* and *PurchaseCount*.  The subquery is aliased using ```As(string alias)``` method to alias the subquery as *vips*.  The join condition between the "outer" query and the subquery uses the ```dbex.Alias``` utility method to ensure a valid ON condition:
+The selected fields use field aliasing to alias columns in the SQL statement as *PurchaseYear* and *PurchaseCount*.  The subquery is aliased using ```As(alias)``` method to alias the subquery as *vips*.  The join condition between the "outer" query and the subquery uses the ```dbex.Alias``` utility method to ensure a valid ON condition:
 
 ```c#
 ...
@@ -185,7 +184,7 @@ The selected fields use field aliasing to alias these as *PurchaseYear* and *Pur
 ...
 ```
 
-The subquery alias of *vip* enables the aliasing of the subquery fields in the "outer" ```SelectMany```:
+The subquery alias of *vips* enables the aliasing of the subquery fields in the "outer" ```SelectMany```:
 
 ```c#
 ...
@@ -194,7 +193,7 @@ The subquery alias of *vip* enables the aliasing of the subquery fields in the "
 ...
 ```
 
-The outer query is completed by ordering by *LastName* and *FirstName* ascending, and using the ```dbex.Alias``` utility method to order by the *PurchaseYear* field ascending and the *PurchaseCount* field descending:
+The outer query is completed by ordering by *LastName* and *FirstName* ascending, and using the ```dbex.Alias``` utility method to order by the *PurchaseYear* column ascending and the *PurchaseCount* columns descending:
 
 ```c#
 ...
