@@ -737,8 +737,14 @@ var maxPurchases = db.SelectMany(
     .From(dbo.Person)
     .InnerJoin(dbo.Purchase).On(dbo.Purchase.PersonId == dbo.Person.Id)
     .OrderBy(dbo.Person.LastName.Asc)
-    .GroupBy(dbo.Person.Id, dbo.Person.FirstName, dbo.Person.LastName)
-    .Having(db.fx.Max(dbo.Purchase.TotalPurchaseAmount) >= 18.00)
+    .GroupBy(
+	dbo.Person.Id, 
+	dbo.Person.FirstName, 
+	dbo.Person.LastName
+    )
+    .Having(
+	db.fx.Max(dbo.Purchase.TotalPurchaseAmount) >= 18.00
+    )
     .Execute();
 ```
 <details>
