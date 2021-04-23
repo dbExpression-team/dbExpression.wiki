@@ -10,7 +10,7 @@ This section covers advanced topics of dbExpression QueryExpressions.  Advanced 
 * [Multiple Schemas](#multiple-schemas)
 * [Multiple Databases](#multiple-databases)
 
-Each example demonstrates the C# QueryExpression and the SQL statement assembled and sent to the database server for processing. See the sample [console application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp/dbex.config.json) for these and additional examples demonstrating advanced queries.
+Each example demonstrates the C# QueryExpression and the SQL statement assembled and sent to the database server for processing. See the sample [console application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp) for these and additional examples demonstrating advanced queries.
 
 ## Arithmetic
 Arithmetic expressions are used to specify arithmetic calculations that are performed by the database engine - not in compiled code.  Arithmetic expressions are created by using one of the following operators between two (or more) expression elements and/or literal values:
@@ -455,7 +455,7 @@ WHERE
 ## Using Enums
 Enums are fully supported in dbExpression with the appropriate scaffold and runtime configuration (see [Enums](enums)).
 
-Using enums in QueryExpressions is like using any other data type.  In the sample [console application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp/dbex.config.json),  we have a few enums defined, let's look at one of these, ```AddressType```:
+Using enums in QueryExpressions is like using any other data type.  In the sample [console application](https://github.com/HatTrickLabs/db-ex/blob/master/samples/mssql/NetCoreConsoleApp/Data/_TypeCode.cs),  we have a few enums defined, let's look at one of these, ```AddressType```:
 ```c#
 public enum AddressType : int
 {
@@ -602,7 +602,7 @@ WHERE
 ```
 </details>
 
-Let's look at another enum from the sample [console application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp/dbex.config.json), ```PaymentMethodType```:
+Let's look at another enum from the sample [console application](https://github.com/HatTrickLabs/db-ex/blob/master/samples/mssql/NetCoreConsoleApp/Data/_TypeCode.cs), ```PaymentMethodType```:
 ```c#
 public enum PaymentMethodType : int
 {

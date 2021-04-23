@@ -256,7 +256,7 @@ Configure options for executing SQL statements.
 * ```Use(ISqlStatementExecutorFactory factory)```: use the provided factory
 
 ### SqlStatements.Execution.Pipeline
-Configure options for managing the workflow of assembling and executing SQL statements.  *It is very rare, or very advanced use cases, that you would need to override the default execution pipelines*.  The section on [Execution Pipelines](/execution-pipeline) details how QueryExpressions are assembled and executed.
+Configure options for managing the workflow of assembling and executing SQL statements.  *It is very rare, or very advanced use cases, that you would need to override the default execution pipelines*.  The section on [Query Execution Pipelines](/query-execution-pipelines) details how QueryExpressions are assembled and executed.
 * ```UseDefaultFactory()```: use the default factory
 * ```Use<T>()```: use the type ```T```, which implements ```IExecutionPipelineFactory```
 * ```Use<T>(Action<T> configureFactory)```: use the type ```T```, which implements ```IExecutionPipelineFactory``` and configure the factory using the provided delegate
@@ -310,7 +310,7 @@ Configure options for mapping field level values from a rowset returned from the
 * ```Use(IMapperFactory factory)```: use the provided factory
 
 ### Events
-Subscribe to events that occur during the assembly and execution of SQL statements.  Events, and their relation to execution pipelines are discussed further in [Query Execution Pipelines](Query-Execution-Pipeline) in greater detail.  All events include asynchronous versions as well, those have been omitted for brevity.
+Subscribe to events that occur during the assembly and execution of SQL statements.  Events, and their relation to execution pipelines are discussed further in [Query Execution Pipelines](Query-Execution-Pipelines) in greater detail.  All events include asynchronous versions as well, those have been omitted for brevity.
 * ```OnBeforeSqlStatementAssembly(Action<BeforeAssemblyPipelineExecutionContext> action)``` - execute the provided delegate *before* a SQL statement is assembled for any SQL operation (SELECT, UPDATE, INSERT, DELETE).
 * ```OnBeforeSqlStatementAssembly(Action<BeforeAssemblyPipelineExecutionContext> action, Predicate<BeforeAssemblyPipelineExecutionContext> predicate)``` - execute the provided delegate *before* a SQL statement is assembled for any SQL operation (SELECT, UPDATE, INSERT, DELETE) when the predicate condition evaluates to true.
 * ```OnAfterSqlStatementAssembly(Action<AfterAssemblyPipelineExecutionContext> action)``` - execute the provided delegate *after* a SQL statement is assembled for any SQL operation (SELECT, UPDATE, INSERT, DELETE).
