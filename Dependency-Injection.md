@@ -1,6 +1,6 @@
 dbExpression supports runtime configuration using dependency injection via the NuGet package [HatTrick.DbEx.MsSql.Extensions.DependencyInjection](https://www.nuget.org/profiles/HatTrickLabs).  When dbExpression is configured via extension methods on ```IServiceCollection```, all default services and factories used by dbExpression are added to and retrieved from the service collection.  The configuration delegate for configuring a runtime database will additionally include the service provider, which can be used to get services necessary to configure dbExpression.
 
-See ```Startup.cs``` in the [server side blazor sample](https://github.com/HatTrickLabs/db-ex/blob/master/samples/mssql/ServerSideBlazorApp/Startup.cs) for example configuration using dependency injection.
+See ```Startup.cs``` in the [server side blazor sample](https://github.com/HatTrickLabs/dbExpression/blob/master/samples/mssql/ServerSideBlazorApp/Startup.cs) for example configuration using dependency injection.
 
 The following is the basic boilerplate code from an ASP.NET Core web application (note the subtle difference of the use of ```services.AddDbExpression``` in contrast to ```dbExpression.Configure``` discussed in [Advanced Runtime Configuration](Advanced-Runtime-Configuration)):
 

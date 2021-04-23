@@ -262,6 +262,6 @@ Person p = await db.SelectOne<Person>()
 
 ## Examples
 The examples throughout the remainder of this documentation assume the existence of scaffolding code generated with the dbExpression CLI tool.  To build a local copy of the database and follow along with the examples:
-* Create an empty database named *MsSqlDbExTest* and build schema with the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/schema.sql).
-* Load the database with data using the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/data.sql). 
-* Add some images (binary data) to the database using the [script file in the GitHub repo](/HatTrickLabs/db-ex/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/images.sql).
+* Create an empty database named *MsSqlDbExTest* and build schema with the [script file in the GitHub repo](/HatTrickLabs/dbExpression/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/schema.sql).
+* Load the database with data using the [script file in the GitHub repo](/HatTrickLabs/dbExpression/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/data.sql). 
+* Add some images (binary data) to the database using the [script file in the GitHub repo](/HatTrickLabs/dbExpression/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/images.sql).

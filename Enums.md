@@ -5,7 +5,7 @@ Enums are fully supported in dbExpression. Enums are challenging in the context 
 * How you would like to convert them to and from the target database
 
 ## Scaffolding Enums
-To scaffold Enums, the *dbex.config.json* configuration file must list the fully qualified type names of each Enum.  Given the Enums in the sample [console application](https://github.com/HatTrickLabs/db-ex/blob/master/samples/mssql/NetCoreConsoleApp/Data/_TypeCode.cs), we'll list those in the ```enums``` array of the configuration file (see [Advanced Scaffold Generation (Enums)](Advanced-Scaffold-Generation#enum-declaration) for more information):
+To scaffold Enums, the *dbex.config.json* configuration file must list the fully qualified type names of each Enum.  Given the Enums in the sample [console application](https://github.com/HatTrickLabs/dbExpression/blob/master/samples/mssql/NetCoreConsoleApp/Data/_TypeCode.cs), we'll list those in the ```enums``` array of the configuration file (see [Advanced Scaffold Generation (Enums)](Advanced-Scaffold-Generation#enum-declaration) for more information):
 ```json
 {
 ...

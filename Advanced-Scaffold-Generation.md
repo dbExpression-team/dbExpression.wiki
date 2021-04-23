@@ -41,8 +41,8 @@ Following is an example *dbex.config.json* file (there may be more here than you
 
 
 See other sample *dbex.config.json* files in the sample projects included within the dbExpression repository:
-* [console application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/NetCoreConsoleApp/dbex.config.json)
-* [server side blazor application](https://github.com/HatTrickLabs/db-ex/tree/master/samples/mssql/ServerSideBlazorApp/dbex.config.json)
+* [console application](https://github.com/HatTrickLabs/dbExpression/tree/master/samples/mssql/NetCoreConsoleApp/dbex.config.json)
+* [server side blazor application](https://github.com/HatTrickLabs/dbExpression/tree/master/samples/mssql/ServerSideBlazorApp/dbex.config.json)
 
 ## Working Directory
 The *workingDirectory* setting allows you to override your actual working directory context for code generation.  This configuration setting is optional and will default to the actual working directory of the command line or shell from which the generation process is executed.  The value can be absolute (fully qualified) or relative.  If a relative path is used, the path is relative to the dbex.config.json file.  Providing ``` "workingDirectory": "./" ``` would shift the working directory to the same path as the json configuration file.
@@ -60,7 +60,7 @@ The *enums* setting is an array of string values containing the fully qualified 
 The *overrides* setting is an array of override object definitions.  These overrides allow detailed control of the generated scaffolding.
 
 ## Override Definition
-The following pseudo-json shows all the possible overrides available in the apply object.
+The following pseudo-json shows all the possible overrides available in the ```apply``` object.
 
 ```json
 {
