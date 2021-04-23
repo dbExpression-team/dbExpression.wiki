@@ -58,16 +58,17 @@ dbExpression uses factories to retrieve the services it needs, where a factory i
 > Customization of default factories is typically far less effort than providing your own implementation.
 
 The following is a list of the factories used by dbExpression:
-* **Appender Factory** (```IAppenderFactory```) - creates instances of ```IAppender```, which are used to write elements of a QueryExpression to a stream.  The default implementation of ```IAppenderFactory``` returns a ```StringBuilder``` backed implementation of a stream writer.
+* **SQL Statement Builder Factory** (```ISqlStatementBuilderFactory```) - creates instances of ```ISqlStatementBuilder```, which creates a SQL statement from a QueryExpression.
+* **SQL Statement Assembler Factory** (```ISqlStatementAssemblerFactory```) - creates instances of ```ISqlStatementAssembler```, which are used by an ```ISqlStatementBuilder``` to assemble a query type (SELECT, INSERT, UPDATE, DELETE) a QueryExpression into a SQL statement.
+* **Element Appender Factory** (```IExpressionElementAppenderFactory```) - creates instances of ```IExpressionElementAppender```, which are used by an ```ISqlStatementAssembler``` to append elements of a QueryExpression to an ```IAppender```.
+* **Appender Factory** (```IAppenderFactory```) - creates instances of ```IAppender```, which are used to write elements of a QueryExpression to a stream.  The default implementation of ```IAppenderFactory``` returns a ```StringBuilder``` backed implementation.
 * **Parameter Builder Factory** (```ISqlParameterBuilderFactory```) - creates instances of an ```ISqlParameterBuilder```, which are responsible for creating SQL parameters.
-* **SQL Statement Builder Factory** (```ISqlStatementBuilderFactory```) - creates instances of ```ISqlStatementBuilder```, which assemble a QueryExpression into a SQL statement.
 * **SQL Statement Executor Factory** (```ISqlStatementExecutorFactory```) - creates instances of ```ISqlStatementExecutor```, which execute SQL statements against a target database.
 * **Mapper Factory** (```IMapperFactory```) - creates instances of an ```IEntityMapper<T>``` or an ```IExpandoObjectMapper```, which map rowset data returned from execution of a SQL statement onto an instance of an entity of type ```T``` or to a ```dynamic``` object.
 * **Entity Factory** (```IEntityFactory```) - creates instances of an ```IDbEntity```, which are the entities (POCOs) that rowset data is mapped to by an ```IEntityMapper<T>```.
 * **Query Expression Factory** (```IQueryExpressionFactory```) - creates instances of an ```QueryExpression```, which is the "container" behind the fluent builder for QueryExpressions.
 * **Value Converter Factory** (```IValueConverterFactory```) - creates instances of an ```IValueConverter```, which convert types as they are emitted to and read from the target database during SQL statement execution.
 * **Execution Pipeline Factory** (```IExecutionPipelineFactory```) - creates instances of an ```IExecutionPipeline```, the "workflow" controllers that manage the order of operations once ```Execute()``` is called on a QueryExpression (assembling a SQL statement, executing the SQL statement, and mapping/converting rowset/scalar data).
-* **Element Appender Factory** (```IExpressionElementAppenderFactory```) - creates instances of ```IExpressionElementAppender```, which append elements of a QueryExpression to an implementation of ```IAppender```.
 * **SQL Connection Factory** (```ISqlConnectionFactory```) - creates instances of ```System.Data.IDbConnection```, which are used to create connections to the target database for SQL statement execution.
 * **Connection String Factory** (```IConnectionStringFactory```) - provides connection strings as needed to connect to the target database.
 
@@ -135,16 +136,30 @@ Configure options to use the provided connection string or factory for providing
 * ```Use<T>()```: use the type ```T```, which implements ```IConnectionStringFactory```
 * ```Use(IConnectionStringFactory factory)```: use the provided factory
 
-### SqlStatements.Assembly.ElementAppenders
-Configure options for appending QueryExpression elements to an appender.  Elements are the lowest building block of a QueryExpression.  For example with the QueryExpression  ```db.Select(dbo.Person.Id).From(dbo.Person)```; 'dbo' is a schema element, 'Person' is an entity element, and 'Id' is a field element.  Each of these elements will have an appender responsible for correctly emitting their state to the SQL statement appender.
+### SqlStatements.Assembly.StatementBuilder
+Configure options for creating builders that turn a QueryExpression into a SQL statement for execution. *It is very rare, or very advanced use cases, that you would need to override the default implementations for building SQL statements*.
 * ```UseDefaultFactory()```: use the default factory
-* ```Use(Func<Type,IExpressionElementAppender> factory)```: use the provided delegate to provide an ```IExpressionElementAppender``` for the provided type
+* ```Use(Func<RuntimeSqlDatabaseConfiguration,QueryExpression,ISqlStatementBuilder> factory)```: use the provided delegate to provide an ```ISqlStatementBuilder```
+* ```Use<T>()```: use the type ```T```, which implements ```ISqlStatementBuilderFactory```
+* ```Use(ISqlStatementBuilderFactory factory)```: use the provided factory
+
+### SqlStatements.Assembly.StatementAssembler
+Configure options for creating an assembler that is responsible for assembling a SQL statement.  Statement assemblers differ from element appenders in that a statement appender is responsible for the entire statement; i.e. the entire SELECT, INSERT, UPDATE, and/or DELETE statements.  **By default, dbExpression uses Microsoft SQL Server version specific statement assemblers**.
+* ```UseDefaultFactory()```: use the default factory
+* ```Use(Func<RuntimeSqlDatabaseConfiguration,QueryExpression,ISqlStatementBuilder> factory)```: use the provided delegate to provide an ```ISqlStatementBuilder```
+* ```Use<T>()```: use the type ```T```, which implements ```ISqlStatementBuilderFactory```
+* ```Use(ISqlStatementBuilderFactory factory)```: use the provided factory
+
+### SqlStatements.Assembly.ElementAppenders
+Configure options for creating appenders for appending QueryExpression elements to an appender.  Elements are the lowest building block of a QueryExpression.  For example with the QueryExpression  ```db.Select(dbo.Person.Id).From(dbo.Person)```; 'dbo' is a schema element, 'Person' is an entity element, and 'Id' is a field element.  Each of these elements will have an appender responsible for correctly emitting their state to the SQL statement appender.
+* ```UseDefaultFactory()```: use the default factory
+* ```Use(Func<Type,IExpressionElementAppender> factory)```: use the provided delegate to provide an ```IExpressionElementAppender``` for the provided expression element type
 * ```Use<T>()```: use the type ```T```, which implements ```IExpressionElementAppenderFactory```
 * ```Use<T>(Action<T> configureFactory)```: use the type ```T```, which implements ```IExpressionElementAppenderFactory``` and configure the factory using the provided delegate
 * ```Use(IExpressionElementAppenderFactory factory)```: use the provided factory
 
 ### SqlStatements.Assembly.StatementAppender
-Configure options for appending SQL statements.  Statement appenders differ from element appenders in that a statement appender is responsible for the entire statement; i.e. the entire SELECT, INSERT, UPDATE, and/or DELETE statements.  Statement appenders typically use numerous element appenders to create a complete SQL statement.
+Configure options for creating appenders for appending elements of a QueryExpression to a stream.
 * ```UseDefaultFactory()```: use the default factory
 * ```Use(Func<IAppender> factory)```: use the provided delegate to provide an ```IAppender```
 * ```Use<T>()```: use the type ```T```, which implements ```IAppenderFactory```
@@ -231,12 +246,6 @@ FROM
     'dbo'.'Person'
 ```
 </details>
-
-### SqlStatements.Assembly.StatementBuilder
-Configure options for assembling a SQL statement from a QueryExpression.  *It is very rare, or very advanced use cases, that you would need to override the default implementations for building SQL statements*.  **By default, dbExpression uses Microsoft SQL Server version specific statement builders**.
-* ```Use(Func<ISqlStatementBuilderFactory> factory)```: use the provided delegate to provide an ```ISqlStatementBuilder```
-* ```Use<T>()```: use the type ```T```, which implements ```ISqlStatementBuilderFactory```
-* ```Use(Func<ISqlDatabaseMetadataProvider,IExpressionElementAppenderFactory, SqlStatementAssemblerConfiguration, QueryExpression, IAppender, ISqlParameterBuilder, ISqlStatementBuilder> factory)```: use the provided factory
 
 ### SqlStatements.Execution.Executor
 Configure options for executing SQL statements.
