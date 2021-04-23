@@ -256,7 +256,7 @@ Configure options for executing SQL statements.
 * ```Use(ISqlStatementExecutorFactory factory)```: use the provided factory
 
 ### SqlStatements.Execution.Pipeline
-Configure options for managing the workflow of assembling and executing SQL statements.  *It is very rare, or very advanced use cases, that you would need to override the default execution pipelines*.  The section on [Query Execution Pipelines](/query-execution-pipelines) details how QueryExpressions are assembled and executed.
+Configure options for managing the workflow of assembling and executing SQL statements.  *It is very rare, or very advanced use cases, that you would need to override the default execution pipelines*.  The section on [Query Execution Pipelines](Query-Execution-Pipelines) details how QueryExpressions are assembled and executed.
 * ```UseDefaultFactory()```: use the default factory
 * ```Use<T>()```: use the type ```T```, which implements ```IExecutionPipelineFactory```
 * ```Use<T>(Action<T> configureFactory)```: use the type ```T```, which implements ```IExecutionPipelineFactory``` and configure the factory using the provided delegate
