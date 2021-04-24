@@ -31,15 +31,11 @@ In the project root, add a file named *appsettings.json* and add a *ConnectionSt
 Ensure the ***Copy to Output Directory* property of *appsettings.json*** file is set to "Copy always" or "Copy if newer".
 
 ## Install Microsoft packages
- 1. From the *Package Manager Console*, install the [Microsoft.Extensions.Configuration](https://www.nuget.org/packages/Microsoft.Extensions.Configuration) package into your project:
- 
-    ```PM> Install-Package Microsoft.Extensions.Configuration```
-    
- 2. Install the [Microsoft.Extensions.Configuration.Json](https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Json) package into your project:
+1. Install the [Microsoft.Extensions.Configuration.Json](https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Json) package into your project:
  
     ```PM> Install-Package Microsoft.Extensions.Configuration.Json```
     
-3. Install the [Microsoft.Data.SqlClient](https://www.nuget.org/packages/System.Data.SqlClient) package (note the required version parameter)
+2. Install the [Microsoft.Data.SqlClient](https://www.nuget.org/packages/System.Data.SqlClient) package (note the required version parameter)
  
     ```PM> Install-Package System.Data.SqlClient -Version 4.8.2```
 
