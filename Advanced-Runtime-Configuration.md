@@ -292,7 +292,7 @@ Configure options for converting primitive values (and strings and byte arrays) 
 * ```Use(IValueConverterFactory factory)```: use the provided factory
 
 ### Entities.Creation
-Configure options for creating instances of entities (POCOs) prior to mapping rowset data returned from exeuction of a SQL statement.
+Configure options for creating instances of entities (POCOs) prior to mapping rowset data returned from execution of a SQL statement.
 * ```UseDefaultFactory()```: use the default factory
 * ```UseDefaultFactory(Action<T> configureFactory)```: use the default factory and configure the factory using the provided delegate
 * ```Use(Func<Type,IDbEntity> factory)```: use the provided delegate to provide an ```IDbEntity``` for the provided type

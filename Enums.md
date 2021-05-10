@@ -1,4 +1,4 @@
-Enums are fully supported in dbExpression. Enums are challenging in the context of executed SQL statements, as enums are almost always defined within an application domain and have to be "translated" to their numeric or string equivalent for persistence in the target database.  dbExpression itself doesn't (and can't) understand something like ```MySuperDuperEnum``` that is defined in your application domain. To use Enums, you must tell dbExpression a little about them:
+Enums are fully supported in dbExpression. Enums are challenging in the context of executed SQL statements, as Enums are almost always defined within an application domain and have to be "translated" to their numeric or string equivalent for persistence in the target database.  dbExpression itself doesn't (and can't) understand something like ```MySuperDuperEnum``` that is defined in your application domain. To use Enums, you must tell dbExpression a little about them:
 
 * The fully qualified type name of your Enum
 * Where you plan to use them
@@ -62,7 +62,47 @@ dbExpression.Configure(
 );
 ```
 
-This runtime configuration specifies that **all** uses of the ```AddressType``` and ```PaymentMethodType``` CLR types are persisted using the string value of the Enum.
+This runtime configuration specifies that **all** uses of the ```AddressType``` and ```PaymentMethodType``` CLR types are persisted using the string value of the Enum.  Configuration using ```PersistAsString()``` will manage both the non-nullable and nullable versions of the provided Enum.
 
-**At this time, dbExpression does not support persisting an Enum type as a string in one table and it's numeric value in another table.  Configuration to persist an Enum type as a string is global.**
+Using this also assumes your target database column has a data type (varchar, etc) that can accept and persist the string version of the Enum.
+
+> **Configuration to persist an Enum type as a string is global.  dbExpression does not support persisting an Enum type as a string in one table and it's numeric value in a different table.**
+
+## Providing a Delegate for Persisting Enum Values
+You have full control of the conversion of Enums as they are written to and read from the target database.  Given the example above for an ```AddressType``` Enum, the following configuration (purely for example) will ensure every ```Address``` type with an ```AddressType``` value of ```Mailing``` is persisted with a leading underscore and correctly converted when read from the target database:
+
+```c#
+dbExpression.Configure(
+    dbex => {
+
+        dbex.AddMsSql2019Database<SimpleConsoleDb>(
+            database => {
+                ...
+                database.Conversions.UseDefaultFactory(defaultFactory =>
+                    defaultFactory
+                        .OverrideForEnumType<AddressType>().Use(
+                        to => {
+                            if (to == AddressType.Mailing)
+                                return $"_{AddressType.Mailing}";
+                            return to;
+                        },
+                        from => {
+                            var addressType = from as string;
+                            if (string.IsNullOrWhiteSpace(addressType))
+                                return null;
+                            if (addressType == $"_{AddressType.Mailing}")
+                                return AddressType.Mailing;
+                            return (AddressType?)Enum.Parse(typeof(AddressType), addressType, true);
+                        }
+                    )
+                );
+                ...
+            }
+        );
+    }
+);
+```
+
+When configuring Enums (and other primitive types) using delegates, delegates must manage ```null```, regardless of the nullability of the target property on an entity.  It is possible to logically create a ```null``` value for a field even though the property is defined as non-nullable.  For example, let's say the ```AddressType``` property on the ```Address``` entity does not allow nulls.  While a null ```AddressType``` could not be mapped to an ```Address``` entity, it's possible (and perfectly viable) to have a ```null``` value for ```AddressType``` when retrieving dynamic objects.
+
                 
