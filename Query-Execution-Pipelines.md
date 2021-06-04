@@ -5,6 +5,7 @@ When QueryExpressions are executed using one of the execute methods (```Execute`
 * [INSERT Execution Pipeline](#insert-execution-pipeline)
 * [UPDATE Execution Pipeline](#update-execution-pipeline)
 * [DELETE Execution Pipeline](#delete-execution-pipeline)
+* [Stored Procedure Execution Pipeline](#stored-procedure-execution-pipeline)
 
 > Some aspects of query execution are global in nature, while others are specific to the executed QueryExpression.
 
@@ -133,3 +134,12 @@ For DELETE operations, the following pipeline is executed:
 When executing DELETE operations, the following additional events can be subscribed to:
 * ```OnBeforeDeleteQueryExecution``` - This event is fired *just before* the ```OnBeforeSqlStatementExecution``` event.
 * ```OnAfterDeleteQueryExecution``` - This event is fired *just after* the ```OnAfterSqlStatementExecution``` event.
+
+### Stored Procedure Execution Pipeline
+For execution of stored procedures, the following pipeline is executed:
+
+![Stored Procedure Expression Pipeline](img/stored-procedure-execution-pipeline.png)
+
+When executing stored procedures, the following additional events can be subscribed to:
+* ```OnBeforeStoredProcedureExecution``` - This event is fired *just before* the ```OnBeforeSqlStatementExecution``` event.
+* ```OnAfterStoredProcedureExecution``` - This event is fired *just after* the ```OnAfterSqlStatementExecution``` event.

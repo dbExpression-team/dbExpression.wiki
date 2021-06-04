@@ -45,6 +45,14 @@
 * [Logical Expressions](Filters#logical-expressions)
 * [Filter Expressions](Filters#filter-expressions)
 
+### [Stored Procedures](StoredProcedures)
+* [Stored Procedure QueryExpressions](StoredProcedures#stored-procedure-queryexpression)
+* [Input Parameters](StoredProcedures#input-parameters)
+* [Output Parameters](StoredProcedures#output-parameters)
+* [Execution and Returning Data](StoredProcedures#execution_and-returning-data)
+* [Execution and Reading Data without Returning Data](StoredProcedures#execution-and-reading-data-without-returning-data)
+* [Execution without Returning Data](StoredProcedures#execution-without-returning-data)
+
 ### [Utilities](dbex)
 * [dbex.Coerce](dbex#coerce)
 * [dbex.Alias](dbex#alias)
@@ -81,6 +89,7 @@
 * [Insert](Query-Execution-Pipelines#insert-query-execution-pipeline)
 * [Update](Query-Execution-Pipelines#update-query-execution-pipeline)
 * [Delete](Query-Execution-Pipelines#delete-query-execution-pipeline)
+* [Stored Procedures](Query-Execution-Pipelines#stored-procedure-execution-pipeline)
 
 ### [Dependency Injection](Dependency-Injection)
 

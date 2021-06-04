@@ -310,7 +310,7 @@ Configure options for mapping field level values from a rowset returned from the
 * ```Use(IMapperFactory factory)```: use the provided factory
 
 ### Events
-Subscribe to events that occur during the assembly and execution of SQL statements.  Events, and their relation to execution pipelines are discussed further in [Query Execution Pipelines](Query-Execution-Pipelines) in greater detail.  All events include asynchronous versions as well, those have been omitted for brevity.
+Subscribe to events that occur during the assembly and execution of SQL statements.  Events, and their relation to execution pipelines are discussed further in [Query Execution Pipelines](Query-Execution-Pipelines).  All events include asynchronous versions as well, those have been omitted for brevity.
 * ```OnBeforeSqlStatementAssembly(Action<BeforeAssemblyPipelineExecutionContext> action)``` - execute the provided delegate *before* a SQL statement is assembled for any SQL operation (SELECT, UPDATE, INSERT, DELETE).
 * ```OnBeforeSqlStatementAssembly(Action<BeforeAssemblyPipelineExecutionContext> action, Predicate<BeforeAssemblyPipelineExecutionContext> predicate)``` - execute the provided delegate *before* a SQL statement is assembled for any SQL operation (SELECT, UPDATE, INSERT, DELETE) when the predicate condition evaluates to true.
 * ```OnAfterSqlStatementAssembly(Action<AfterAssemblyPipelineExecutionContext> action)``` - execute the provided delegate *after* a SQL statement is assembled for any SQL operation (SELECT, UPDATE, INSERT, DELETE).
