@@ -1,4 +1,4 @@
-The dbExpression CLI tool generates a static model representing your database - which includes stored procedures.  This section covers how to construct QueryExpressions to execute stored procedures, how to work with stored procedure parameters, and how to return (or not) data from execution of a stored procedure.
+The dbExpression CLI tool generates a static model representing your database - including stored procedures.  This section covers how to construct QueryExpressions to execute stored procedures, how to work with stored procedure parameters, and how to return (or not) data from execution of a stored procedure.
 
 * [Stored Procedure QueryExpression](#stored-procedure-queryexpression)
 * [Input Parameters](#input-parameters)
@@ -92,9 +92,11 @@ db.sp.dbo.GetPersonsWithCreditLimitGreaterThan(10000, outParams => maxCreditLimi
 
 ```
 ## Returning Data
-Returning data from execution of a stored procedure is specified by the fluent method used while building the stored procedure QueryExpression.  The following methods are available:
+To indicate that a stored procedure returns data, the type of each item, and whether the stored procedure returns one or more items, use one of these methods while building the stored procedure QueryExpression:
 * ```GetValue<T>()``` - execution of the stored procedure returns a scalar value with type ```T```.
 * ```GetValues<T>()``` - execution of the stored procedure returns a list of scalar values with type ```T```.
+* ```GetValue<T>(Func<ISqlFieldReader,T>)``` - execution of the stored procedure returns an object of type ```T```.
+* ```GetValues<T>(Func<ISqlFieldReader,T>)``` - execution of the stored procedure returns a list of objects with type ```T```.
 * ```GetValue()``` - execution of the stored procedure returns a single ```dynamic``` object, where the properties of the dynamic object are determined by the returned rowset.
 * ```GetValues()``` - execution of the stored procedure returns a list of ```dynamic``` objects, where the properties of each dynamic object are determined by the returned rowset(s).
 
@@ -142,6 +144,75 @@ AS
 ```c#
 //get all person ids where the person has a credit limit less than 20000
 IList<int> personIds = db.sp.dbo.GetPersonsWithCreditLimitLessThan(20000).GetValues<int>().Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec [dbo].[GetPersonsWithCreditLimitLessThan] @CreditLimit=20000;
+```
+</details>
+
+### Returning an object
+To return an object from execution of a stored procedure, use the generic ```GetValue<T>``` method with a mapping delegate (```Func<ISqlFieldReader,T>```).  The mapping delegate defines the type (```T```) returned from the method, and the function used to read fields from a row and map to a ```T```.  For example, using a stored procedure defined as follows:
+```sql
+CREATE PROCEDURE [dbo].[GetPersonById]
+    @Id INT
+AS
+    SELECT
+        [dbo].[Person].[Id],
+        [dbo].[Person].[FirstName],
+        [dbo].[Person].[LastName]
+    FROM
+        [dbo].[Person]
+    WHERE
+        [dbo].[Person].[Id] = @Id
+```
+This stored procedure can be executed with a mapping delegate to read the values from the row and map to an instance of a class of type ```Person```:
+
+```c#
+Person person = db.sp.dbo.GetPersonById(1).GetValue(
+    row => new Person 
+    { 
+        Id = row.ReadField().GetValue<int>(),
+        FirstName = row.ReadField().GetValue<string>(),
+        LastName = row.ReadField().GetValue<string>()
+    }).Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec [dbo].[GetPersonById] @Id=1;
+```
+</details>
+
+### Returning a list of objects
+To return a list of objects from execution of a stored procedure, use the generic ```GetValues<T>``` method with a mapping delegate (```Func<ISqlFieldReader,T>```).  The mapping delegate defines the type (```T```) returned from the method, and the function used to read fields from a row and map to a ```T```.  For example, using a stored procedure defined as follows:
+```sql
+CREATE PROCEDURE [dbo].[GetPersonsWithCreditLimitLessThan]
+    @CreditLimit INT
+AS
+    SELECT
+        [dbo].[Person].[Id],
+        [dbo].[Person].[FirstName],
+        [dbo].[Person].[LastName]
+    FROM
+        [dbo].[Person]
+    WHERE
+        [dbo].[Person].[CreditLimit] < @CreditLimit
+```
+
+```c#
+IList<Person> persons = db.sp.dbo.GetPersonById(1).GetValues(
+    row => new Person 
+    { 
+        Id = row.ReadField().GetValue<int>(),
+        FirstName = row.ReadField().GetValue<string>(),
+        LastName = row.ReadField().GetValue<string>()
+    }).Execute();
 ```
 
 <details>
@@ -212,8 +283,8 @@ exec [dbo].[GetPersonsWithCreditLimitLessThan] @CreditLimit=20000;
 </details>
 
 ## Execution and Reading Data without Returning Data
-Similar to the methods used to specify returning data from execution of a stored procedure, a method is available that enables reading of data returned from execution, but not returning data from the method.  This is useful when you may be working with large data sets where it is preferable to handle the data as it is read from the target database instead of spooling it all into memory and waiting for completion of the method call. To use this approach, use the following method:
-* ```MapValues(Action<ISqlFieldReader> row)``` - execution of the stored procedure does not return any data, but each row read from the target database will be passed to the delegate method parameter.
+Similar to the methods used to return data from execution of a stored procedure, a method is available that enables reading of returned data from execution of a stored procedure, but doesn't return data from the method (return type is ```void```).  This method is useful when you may be working with large data sets where it is preferable to handle the data as it is read from the target database instead of loading it all into memory and waiting for completion of the method call. To use this approach, use the following method:
+* ```MapValues(Action<ISqlFieldReader>)``` - execution of the stored procedure does not return data, but each row read from the target database will be passed to the delegate.
 
 For example, using a stored procedure defined as follows:
 ```sql
