@@ -117,6 +117,9 @@ String concatenation can also be accomplished using the ```Concat``` database fu
 dbExpression currently supports the following database functions in QueryExpresions:
 * Concat
 * Coalesce
+* Trim
+* RTrim
+* LTrim
 * IsNull
 * Floor
 * Ceiling
