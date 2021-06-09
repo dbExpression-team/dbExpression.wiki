@@ -120,6 +120,7 @@ dbExpression currently supports the following database functions in QueryExpresi
 * Trim
 * RTrim
 * LTrim
+* Len
 * IsNull
 * Floor
 * Ceiling
