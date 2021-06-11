@@ -120,7 +120,8 @@ dbExpression currently supports the following database functions in QueryExpresi
 * Trim
 * RTrim
 * LTrim
-* Len
+* [Len](#len-database-function)
+* [PatIndex](#patindex-database-function)
 * Left
 * Right
 * IsNull
@@ -168,6 +169,76 @@ FROM
 WHERE
     [dbo].[Person].[Id] = @P1; 
 SELECT @@ROWCOUNT;',N'@P1 int',@P1=4
+```
+</details>
+
+### Len Database Function
+Microsoft Sql Server returns ```bigint``` if expression is of the ```varchar(max)```, ```nvarchar(max)``` or ```varbinary(max)``` data types; otherwise, ```int```.  dbExpression maps these to CLR types ```long``` and ```int``` respectively.  The dbExpression implementation for ```Len``` works with the CLR type ```string``` (values and expressions) - so there is no way to effect a different return type based on the length of the provided ```string``` (value or expression).  As such, ```Len``` in dbExpression always returns ```long``` (or ```long?``` for expressions that reference a nullable column/value).
+
+```c#
+//select all persons with full name longer than 10 characters
+IList<Person> persons = db.SelectMany<Person>()
+    .From(dbo.Person)
+    .Where(db.fx.Len(dbo.Person.FirstName + " " + dbo.Person.LastName) > 10)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id]
+	,[dbo].[Person].[FirstName]
+	,[dbo].[Person].[LastName]
+	,[dbo].[Person].[BirthDate]
+	,[dbo].[Person].[GenderType]
+	,[dbo].[Person].[CreditLimit]
+	,[dbo].[Person].[YearOfLastCreditLimitReview]
+	,[dbo].[Person].[RegistrationDate]
+	,[dbo].[Person].[LastLoginDate]
+	,[dbo].[Person].[DateCreated]
+	,[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+WHERE
+	LEN((([dbo].[Person].[FirstName] + @P1) + [dbo].[Person].[LastName])) > @P2
+;',N'@P1 char(1),@P2 bigint',@P1=' ',@P2=10
+```
+</details>
+
+### PatIndex Database Function
+Microsoft Sql Server returns ```bigint``` if expression is of the ```varchar(max)``` or ```nvarchar(max)``` data types; otherwise, ```int```.  dbExpression maps these to CLR types ```long``` and ```int``` respectively.  The dbExpression implementation for ```PatIndex``` works with the CLR type ```string``` (values and expressions) for the ```element``` method parameter - so there is no way to effect a different return type based on the length of the provided ```string``` (value or expression) for the ```element``` method parameter.  As such, ```Len``` in dbExpression always returns ```long``` (or ```long?``` for expressions that reference a nullable column/value).
+
+```c#
+//select all persons whose name starts with the letter 'K'
+IList<Person> persons = db.SelectMany<Person>()
+    .From(dbo.Person)
+    .Where(db.fx.PatIndex("K%", dbo.Person.FirstName) == 1)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+WHERE
+	PATINDEX(@P1, [dbo].[Person].[FirstName]) = @P2
+;',N'@P1 char(2),@P2 bigint',@P1='K%',@P2=1'
 ```
 </details>
 
