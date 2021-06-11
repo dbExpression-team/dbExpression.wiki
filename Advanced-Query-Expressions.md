@@ -122,6 +122,7 @@ dbExpression currently supports the following database functions in QueryExpresi
 * LTrim
 * [Len](#len-database-function)
 * [PatIndex](#patindex-database-function)
+* [CharIndex](#charindex-database-function)
 * Left
 * Right
 * IsNull
@@ -208,7 +209,7 @@ WHERE
 </details>
 
 ### PatIndex Database Function
-Microsoft Sql Server returns ```bigint``` if expression is of the ```varchar(max)``` or ```nvarchar(max)``` data types; otherwise, ```int```.  dbExpression maps these to CLR types ```long``` and ```int``` respectively.  The dbExpression implementation for ```PatIndex``` works with the CLR type ```string``` (values and expressions) for the ```element``` method parameter - so there is no way to effect a different return type based on the length of the provided ```string``` (value or expression) for the ```element``` method parameter.  As such, ```Len``` in dbExpression always returns ```long``` (or ```long?``` for expressions that reference a nullable column/value).
+Microsoft Sql Server returns ```bigint``` if expression is of the ```varchar(max)``` or ```nvarchar(max)``` data types; otherwise, ```int```.  dbExpression maps these to CLR types ```long``` and ```int``` respectively.  The dbExpression implementation for ```PatIndex``` works with the CLR type ```string``` (values and expressions) for the ```element``` method parameter - so there is no way to effect a different return type based on the length of the provided ```string``` (value or expression) for the ```element``` method parameter.  As such, ```PatIndex``` in dbExpression always returns ```long``` (or ```long?``` for expressions that reference a nullable column/value).
 
 ```c#
 //select all persons whose name starts with the letter 'K'
@@ -239,6 +240,41 @@ FROM
 WHERE
 	PATINDEX(@P1, [dbo].[Person].[FirstName]) = @P2
 ;',N'@P1 char(2),@P2 bigint',@P1='K%',@P2=1'
+```
+</details>
+
+### CharIndex Database Function
+Microsoft Sql Server returns ```bigint``` if expression is of the ```varchar(max)```, ```varbinary(max)```, or ```nvarchar(max)``` data types; otherwise, ```int```.  dbExpression maps these to CLR types ```long``` and ```int``` respectively.  The dbExpression implementation for ```CharIndex``` works with the CLR type ```string``` (values and expressions) for the ```element``` method parameter - so there is no way to effect a different return type based on the length of the provided ```string``` (value or expression) for the ```element``` method parameter.  As such, ```CharIndex``` in dbExpression always returns ```long``` or ```long?```.
+
+```c#
+//select all persons whose name starts with the letter 'K'
+IList<Person> persons = db.SelectMany<Person>()
+    .From(dbo.Person)
+    .Where(db.fx.CharIndex("K", dbo.Person.FirstName) == 1)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+WHERE
+	CHARINDEX(@P1, [dbo].[Person].[FirstName]) = @P2
+;',N'@P1 char(2),@P2 bigint',@P1='K',@P2=1'
 ```
 </details>
 
