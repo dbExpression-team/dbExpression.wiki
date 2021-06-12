@@ -126,6 +126,7 @@ dbExpression currently supports the following database functions in QueryExpresi
 * Left
 * Right
 * IsNull
+* Abs
 * Floor
 * Ceiling
 * Cast
