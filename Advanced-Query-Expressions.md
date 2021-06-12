@@ -126,6 +126,7 @@ dbExpression currently supports the following database functions in QueryExpress
 * Left
 * Right
 * Substring
+* Replace
 * IsNull
 * Abs
 * Floor
