@@ -114,7 +114,7 @@ String concatenation can also be accomplished using the ```Concat``` database fu
 
 ## Database Functions
 
-dbExpression currently supports the following database functions in QueryExpresions:
+dbExpression currently supports the following database functions in QueryExpressions:
 * Concat
 * Coalesce
 * [Trim](#trim-database-function)
