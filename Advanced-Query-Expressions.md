@@ -117,7 +117,7 @@ String concatenation can also be accomplished using the ```Concat``` database fu
 dbExpression currently supports the following database functions in QueryExpresions:
 * Concat
 * Coalesce
-* Trim
+* [Trim](#trim-database-function)
 * RTrim
 * LTrim
 * [Len](#len-database-function)
@@ -125,6 +125,7 @@ dbExpression currently supports the following database functions in QueryExpresi
 * [CharIndex](#charindex-database-function)
 * Left
 * Right
+* Substring
 * IsNull
 * Abs
 * Floor
@@ -171,6 +172,51 @@ FROM
 WHERE
     [dbo].[Person].[Id] = @P1; 
 SELECT @@ROWCOUNT;',N'@P1 int',@P1=4
+```
+</details>
+
+### Trim Database Function
+Microsoft Sql Server natively supports the ```Trim``` function from versions 2017 forward.  Prior to version 2017, Microsoft Sql Server only supported the ```LTrim``` and ```RTrim``` functions.  Using a combination of these two is effectively the same as ```Trim```.  When dbExpression is configured for a runtime version prior to 2017, **dbExpression will translate any use of the ```Trim``` function to a combination of ```LTrim``` and ```RTrim```**.
+
+Version 2017 forward:
+```c#
+//select some combination of 
+IList<Address> addresses = db.SelectMany(
+        db.fx.Trim(dbo.Address.Line1 + " " + db.fx.IsNull(dbo.Address.Line2, "") + " " + dbo.Address.City)
+    ).From(dbo.Address)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	TRIM((((([dbo].[Address].[Line1] + @P1) + ISNULL([dbo].[Address].[Line2], @P2)) + @P3) + [dbo].[Address].[City]))
+FROM
+	[dbo].[Address]
+;',N'@P1 char(1),@P2 varchar(1),@P3 char(1)',@P1=' ',@P2='',@P3=' '
+```
+</details>
+
+Prior to version 2017:
+```c#
+//select some combination of 
+IList<Address> addresses = db.SelectMany(
+        db.fx.Trim(dbo.Address.Line1 + " " + db.fx.IsNull(dbo.Address.Line2, "") + " " + dbo.Address.City)
+    ).From(dbo.Address)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	LTRIM(RTRIM((((([dbo].[Address].[Line1] + @P1) + ISNULL([dbo].[Address].[Line2], @P2)) + @P3) + [dbo].[Address].[City])))
+FROM
+	[dbo].[Address]
+;',N'@P1 char(1),@P2 varchar(1),@P3 char(1)',@P1=' ',@P2='',@P3=' '
 ```
 </details>
 

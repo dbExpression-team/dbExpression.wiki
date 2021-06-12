@@ -116,6 +116,10 @@ IList<dynamic> persons = db.SelectMany(
 ### Subquery Aliasing
 When using subqueries, providing an alias for the subquery is required.  dbExpression supports the aliasing of subqueries to enable simple and complex QueryExpressions. Let's look at the following (fairly) complex QueryExpression:
 
+> When using the ```dbex.Alias``` utility method in the outer query of a subquery, the return type of the aliased expression is ```object```, regardless of the actual field/function type.  
+>
+> In the example below, ```dbex.Alias("vips", "PurchaseCount")``` has a type of ```object```, not ```int```.
+
 ```c#
 int year = 2021;
 int purchaseCount = 3;  //any person making 3 or more purchases in a calendar year are considered VIP customers
