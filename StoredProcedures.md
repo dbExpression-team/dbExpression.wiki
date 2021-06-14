@@ -3,7 +3,7 @@ The dbExpression CLI tool generates a static model representing your database - 
 * [Stored Procedure QueryExpression](#stored-procedure-queryexpression)
 * [Input Parameters](#input-parameters)
 * [Output Parameters](#output-parameters)
-* [Execution and Returning Data](#execution_and-returning-data)
+* [Execution and Returning Data](#execution-and-returning-data)
 * [Execution and Reading Data via a Delegate](#execution-and-reading-data-via-a-delegate)
 * [Execution without Returning Data](#execution-without-returning-data)
 
@@ -91,7 +91,7 @@ db.sp.dbo.GetPersonsWithCreditLimitGreaterThan(10000, outParams => maxCreditLimi
 db.sp.dbo.GetPersonsWithCreditLimitGreaterThan(10000, outParams => maxCreditLimit = outParams.FindByName(nameof(maxCreditLimit))) ...
 
 ```
-## Returning Data
+## Execution and Returning Data
 To indicate that a stored procedure returns data, the type of each item, and whether the stored procedure returns one or more items, use one of these methods while building the stored procedure QueryExpression:
 * ```GetValue<T>()``` - execution of the stored procedure returns a scalar value with type ```T```.
 * ```GetValues<T>()``` - execution of the stored procedure returns a list of scalar values with type ```T```.
