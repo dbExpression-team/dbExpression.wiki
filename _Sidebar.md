@@ -50,7 +50,7 @@
 * [Input Parameters](StoredProcedures#input-parameters)
 * [Output Parameters](StoredProcedures#output-parameters)
 * [Execution and Returning Data](StoredProcedures#execution_and-returning-data)
-* [Execution and Reading Data without Returning Data](StoredProcedures#execution-and-reading-data-without-returning-data)
+* [Execution and Reading Data via a Delegate](StoredProcedures#execution-and-reading-data-via-a-delegate)
 * [Execution without Returning Data](StoredProcedures#execution-without-returning-data)
 
 ### [Utilities](dbex)
