@@ -4,7 +4,7 @@ The dbExpression CLI tool generates a static model representing your database - 
 * [Input Parameters](#input-parameters)
 * [Output Parameters](#output-parameters)
 * [Execution and Returning Data](#execution_and-returning-data)
-* [Execution and Reading Data with a ```void``` Method Return](#execution-and-reading-data-with-a-void-method-return)
+* [Execution and Reading Data via a Delegate](#execution-and-reading-data-via-a-delegate)
 * [Execution without Returning Data](#execution-without-returning-data)
 
 Building a QueryExpression to execute a stored procedure is slightly different than building a QueryExpression for query operations like SELECT, UPDATE, INSERT, and DELETE.  To build a QueryExpression for a stored procedure, use ```sp```, a member of the ```db``` database accessor class.
@@ -282,7 +282,7 @@ exec [dbo].[GetPersonsWithCreditLimitLessThan] @CreditLimit=20000;
 ```
 </details>
 
-## Execution and Reading Data with a ```void``` Method Return
+## Execution and Reading Data via a Delegate
 Similar to the methods used to return data from a stored procedure, a method is available that expects data to be returned from the target database, but doesn't return data from execution of the method (method return type is ```void```).  This method is useful when it is preferable to handle each row as it is read from the target database instead of waiting for the full data set as a return from the method.  Example use cases may be when you are working with very large data sets, streaming data directly to a file, publishing to an event sink or posting to a data pipeline.  This method has a delegate parameter that is executed as each row is read from the target database (```ISqlFieldReader``` is just an abstraction over a ```DataReader```).  The method has the following signature:
 * ```MapValues(Action<ISqlFieldReader>)``` - the stored procedure returns data, but each row read from the target database is passed to the delegate.
 
