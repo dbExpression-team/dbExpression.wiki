@@ -73,7 +73,7 @@ The following pseudo-json shows all the possible overrides available in the ```a
        "interfaces": [ "{interfaceName}" ],
        "to": {
            "path": "{schemaPath}",
-           "objectType": "{Schema|Table|View|Column|TableColumn|ViewColumn}"
+           "objectType": "{Schema|Table|View|Column|TableColumn|ViewColumn|Procedure|Parameter}"
        }
    } 
 }
@@ -82,7 +82,7 @@ The following pseudo-json shows all the possible overrides available in the ```a
 ### apply.ignore
  * Data type: bool
  * Default value: false
- * Applicable to: Schema, Table, View, Column, TableColumn, ViewColumn
+ * Applicable to: Schema, Table, View, Column, TableColumn, ViewColumn, Procedure, Parameter
  * Description: Setting *ignore* to true tells the code generation tool to completely ignore creating any scaffold code for the target.
 
 ### apply.name
@@ -119,17 +119,19 @@ The following pseudo-json shows all the possible overrides available in the ```a
 The *path* value is used to resolve the set of objects to which the override is applied.  The format of the value follows the top down flow of the objects within a database:
 schema.table|view.column.  The '*' (asterisk) character can be used within a path as a wildcard.  Providing a path of '.' (single period) will resolve the database object.
 ```json
-"path": "dbo.Person.Id" //resolves a single column named 'Id' within the 'dbo.Person' table
-"path": "dbo.*.Id"      //resolves all columns named 'Id' for all tables and views within the 'dbo' schema
-"path": "dbo.*_*"       //resolves all tables and views with names containing a '_' (underscore) character within the dbo schema
-"path": "sec.P*"        //resolves all tables and views with names starting with P within the sec schema
-"path": "*"             //resolves all schema objects
-"path": "."             //resolves the database object (the root object)
-"path": "*.*.CreatedAt" //resolves all column objects named 'CreatedAt' within all tables and views in all schemas
+"path": "dbo.Person.Id"       //resolves a single column named 'Id' within the 'dbo.Person' table
+"path": "dbo.*.Id"            //resolves all columns named 'Id' for all tables and views within the 'dbo' schema
+"path": "dbo.*_*"             //resolves all tables and views with names containing a '_' (underscore) character within the dbo schema
+"path": "sec.P*"              //resolves all tables and views with names starting with P within the sec schema
+"path": "*"                   //resolves all schema objects
+"path": "."                   //resolves the database object (the root object)
+"path": "*.*.CreatedAt"       //resolves all column objects named 'CreatedAt' within all tables and views in all schemas
+"path": "dbo.UpdatePerson"    //resolves a single procedure named 'UpdatePerson' within the 'dbo' schema.
+"path": "dbo.UpdatePerson.Id" //resolves a single parameter named 'Id' within the 'dbo.UpdatePerson' procedure
 ```
 
 ### to.objectType
-The *objectType* value can be provided along with the *path* value to narrow the focus of the resolved items to a specific type of database object.  Allowed values are Schema, Table, View, Column, TableColumn, ViewColumn (case insensitive).
+The *objectType* value can be provided along with the *path* value to narrow the focus of the resolved items to a specific type of database object.  Allowed values are Schema, Table, View, Column, TableColumn, ViewColumn, Procedure, Parameter (case insensitive).
 ```json
 "path": "dbo.*.CreatedAt",
 "objectType": "TableColumn" //this path/objectType set resolves all columns named 'CreatedAt' within all tables within the 'dbo' schema (this would NOT include any columns named 'CreatedAt' belonging to any view).
