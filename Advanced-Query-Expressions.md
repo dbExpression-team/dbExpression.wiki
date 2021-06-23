@@ -142,6 +142,7 @@ dbExpression currently supports the following database functions in QueryExpress
 * SysDateTimeOffset
 * SysUtcDateTime
 * NewId
+* Round
 
 These functions can be used in building QueryExpressions by using ```fx```, a member of the ```db``` database accessor class. So, accessing the ```GetDate``` function is simply ```db.fx.GetDate()```.
 
