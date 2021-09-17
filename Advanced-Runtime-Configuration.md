@@ -250,7 +250,7 @@ FROM
 ### SqlStatements.Execution.Executor
 Configure options for executing SQL statements.
 * ```UseDefaultFactory()```: use the default factory
-* ```Use(Func<QueryExpression,ISqlStatementExecutor> factory)```: use the provided delegate to provide an ```ISqlStatementExecutor``` for the provided QueryExpression
+* ```Use(Func<ISqlStatementExecutor> factory)```: use the provided delegate to provide an ```ISqlStatementExecutor```
 * ```Use<T>()```: use the type ```T```, which implements ```ISqlStatementExecutorFactory```
 * ```Use<T>(Action<T> configureFactory)```: use the type ```T```, which implements ```ISqlStatementExecutorFactory``` and configure the factory using the provided delegate
 * ```Use(ISqlStatementExecutorFactory factory)```: use the provided factory

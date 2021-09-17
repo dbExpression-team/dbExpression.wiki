@@ -112,13 +112,62 @@ IList<dynamic> persons = db.SelectMany(
     .InnerJoin(secPerson).On(dbo.Person.Id == secPerson.Id)
     .Execute();
 ```
+Another alternative is to use the ```dbex.Alias``` method to create an alias for the *sec.Person* table, and select the *SSN* field using the created alias:
+```c#
+IList<dynamic> persons = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Person.FirstName,
+        dbo.Person.LastName,
+        dbex.Alias<string>("secPerson", "SSN")
+    )
+    .From(dbo.Person)
+    .InnerJoin(sec.Person.As("secPerson")).On(dbo.Person.Id == dbex.Alias("secPerson", "Id"))
+    .Execute();
+```
+If the **right-side** of the join condition creates the alias, a tuple can be used instead of the ```dbex.Alias``` method:
+```c#
+IList<dynamic> persons = db.SelectMany(
+        dbo.Person.Id,
+        dbo.Person.FirstName,
+        dbo.Person.LastName,
+        dbex.Alias<string>("secPerson", "SSN")
+    )
+    .From(dbo.Person)
+    .InnerJoin(sec.Person.As("secPerson")).On(dbo.Person.Id == ("secPerson", "Id")) //<- using a tuple to create the alias
+    .Execute();
+```
+> When using the ```dbex.Alias``` utility method to select a field in a result set, the return type must be specified via the generic constraint.  The type specified determines the value converter that will be used when reading the field value from a data reader. *The type provided in the generic constraint should typically be the expected return type.*
+
+In the following example, the scaffold generation specified the column values for *dbo.Purchase.PaymentMethodType* should be converted to the Enum type ```PaymentMethodType```.  By using the generic type ```string``` when selecting the field, the dynamic object type for the field ```PaymentMethodType``` is a ```string``` type, not a ```PaymentMethodType``` type.
+```c#
+var first_person = db.SelectOne(
+    dbo.Person.Id,
+    (dbo.Person.FirstName + " " + dbo.Person.LastName).As("FullName"),
+    dbex.Alias<string>("payment_type_counts", "PaymentMethodType") // <- use the registered value converter for type 'string'
+)
+.From(dbo.Person)
+.InnerJoin(db.SelectMany(
+        dbo.Purchase.PersonId,
+        dbo.Purchase.PaymentMethodType
+    ).From(dbo.Purchase)
+    .GroupBy(
+        dbo.Purchase.PersonId,
+        dbo.Purchase.PaymentMethodType
+    )
+    .Having(
+        db.fx.Count(dbo.Purchase.PaymentMethodType) > 1
+    )
+).As("payment_type_counts").On(dbo.Person.Id == ("payment_type_counts", "PersonId"))
+.Execute();
+
+//first_person.PaymentMethodType = "ACH"
+//first_person.PaymentMethodType != PaymentMethodType.ACH
+```
 
 ### Subquery Aliasing
-When using subqueries, providing an alias for the subquery is required.  dbExpression supports the aliasing of subqueries to enable simple and complex QueryExpressions. Let's look at the following (fairly) complex QueryExpression:
+When using subqueries, providing an alias for the subquery is required.  dbExpression supports the aliasing of subqueries to enable both simple and complex QueryExpressions. Let's look at the following (fairly) complex QueryExpression:
 
-> When using the ```dbex.Alias``` utility method in the outer query of a subquery, the return type of the aliased expression is ```object```, regardless of the actual field/function type.  
->
-> In the example below, ```dbex.Alias("vips", "PurchaseCount")``` has a type of ```object```, not ```int```.
+In the example below, ```dbex.Alias<int>("vips", "PurchaseCount")``` will attempt to convert the field to a type of ```int```.
 
 ```c#
 int year = 2021;
@@ -127,8 +176,8 @@ int purchaseCount = 3;  //any person making 3 or more purchases in a calendar ye
 db.SelectMany(
         dbo.Person.Id.As("PersonId"),
         (dbo.Person.FirstName + " " + dbo.Person.LastName).As("FullName"),
-        dbex.Alias("vips", "PurchaseCount"),
-        dbex.Alias("vips", "PurchaseYear")
+        dbex.Alias<int>("vips", "PurchaseCount"),
+        dbex.Alias<int>("vips", "PurchaseYear")
     )
     .From(dbo.Person)
     .InnerJoin(
@@ -146,7 +195,7 @@ db.SelectMany(
             db.fx.Count(dbo.Purchase.Id) >= purchaseCount
             & db.fx.DatePart(DateParts.Year, dbo.Purchase.PurchaseDate) == year
         )
-    ).As("vips").On(dbo.Person.Id == dbex.Alias("vips", "PersonId"))
+    ).As("vips").On(dbo.Person.Id == ("vips", "PersonId"))
     .OrderBy(
         dbo.Person.LastName,
         dbo.Person.FirstName,
@@ -163,8 +212,8 @@ The "outer" ```SelectMany```
 ...
     dbo.Person.Id.As("PersonId"),
     (dbo.Person.FirstName + " " + dbo.Person.LastName).As("FullName"),
-    dbex.Alias("vips", "PurchaseCount"),
-    dbex.Alias("vips", "PurchaseYear")
+    dbex.Alias<int>("vips", "PurchaseCount"),
+    dbex.Alias<int>("vips", "PurchaseYear")
 ...
 ```
 
@@ -184,7 +233,7 @@ The selected fields use field aliasing to alias columns in the SQL statement as 
 
 ```c#
 ...
-    .As("vips").On(dbo.Person.Id == dbex.Alias("vips", "PersonId"))
+    .As("vips").On(dbo.Person.Id == ("vips", "PersonId")) // <- using a tuple to create the alias
 ...
 ```
 
@@ -192,8 +241,8 @@ The subquery alias of *vips* enables the aliasing of the subquery fields in the 
 
 ```c#
 ...
-    dbex.Alias("vips", "PurchaseCount"),
-    dbex.Alias("vips", "PurchaseYear")
+    dbex.Alias<int>("vips", "PurchaseCount"),
+    dbex.Alias<int>("vips", "PurchaseYear")
 ...
 ```
 

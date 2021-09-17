@@ -215,9 +215,9 @@ IList<(Person, StateType?)> persons = db.SelectMany(
         }
     );
 ```
-Now, a schema change is made to introduce a non-nullable column of type *Money* named *DiscountToApplyToGrossPurchaseAmount*, any executed QueryExpressions would not retrieve or map the value.  All ```Person``` instances retrieved using this QueryExpression would contain the default value for the property ```DiscountToApplyToGrossPurchaseAmount```, which could result in incorrect calculations for purchases.
+Now, a schema change is made to introduce a non-nullable column of type *Money* named *DiscountToApplyToGrossPurchaseAmount*. Any executed QueryExpressions would not retrieve or map the value.  All ```Person``` instances retrieved using this QueryExpression would contain the default value for the property ```DiscountToApplyToGrossPurchaseAmount```, which could result in incorrect calculations for purchases.
 
-Using ```dbex.SelectAllFor``` returns all columns for the *Person* table; effectively a ```SELECT *```.  Any column additions or deletes from *Person* will be reflected in entity based QueryExpressions and when using ```dbex.SelectAllFor```. So, using this approach ensures schema changes do not introduce breaking changes to the business rules and/or processes.
+Using ```dbex.SelectAllFor``` returns all columns for the *Person* table (effectively a ```SELECT *```).  Any column additions or deletes from *Person* will be reflected in entity based QueryExpressions and when using ```dbex.SelectAllFor```. So, using this approach ensures schema changes do not introduce breaking changes to the business rules and/or processes.
 
 > Using ```dbex.SelectAllFor``` when retrieving all columns for a table helps to ensure schema changes do not introduce breaking changes to the business rules and/or processes.
 
@@ -272,6 +272,7 @@ FROM
 ;
 ```
 </details>
+
 But, another option is to alias the name of the *Id* column on *Person* by using a delegate to provide a column alias:
 
 ```c#
