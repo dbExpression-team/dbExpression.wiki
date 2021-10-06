@@ -31,13 +31,10 @@ In the project root, add a file named *appsettings.json* and add a *ConnectionSt
 Ensure the ***Copy to Output Directory* property of *appsettings.json*** file is set to "Copy always" or "Copy if newer".
 
 ## Install Microsoft packages
-1. Install the [Microsoft.Extensions.Configuration.Json](https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Json) package into your project:
+1. Install [Microsoft.Extensions.Configuration.Json](https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Json) package so the app can read from the *appsettings.json* file:
  
     ```PM> Install-Package Microsoft.Extensions.Configuration.Json```
-    
-2. Install the [Microsoft.Data.SqlClient](https://www.nuget.org/packages/System.Data.SqlClient) package (note the required version parameter - use any recent version)
- 
-    ```PM> Install-Package System.Data.SqlClient -Version 4.8.3```
+
 
 ## Install dbExpression
  1. Install the [dbExpression CLI tool](https://www.nuget.org/profiles/HatTrickLabs) into the *global* space:
@@ -158,8 +155,6 @@ Typically for dbExpression startup configuration, you'll need these using statem
 * ```SimpleConsole.DataService``` - the namespace (created through scaffolding) that contains the *database accessor* to fluently build QueryExpressions for the *SimpleConsoleDb* database.
 * ```SimpleConsole.dboData``` - the namespace (created through scaffolding) containing the entities representing the tables and views in the *dbo* schema in the database (your scaffolded code in this namespace should contain a single entity - *Person*).
 * ```SimpleConsole.dboDataService``` - the namespace (created through scaffolding) that contains all *schema accessor* classes to fluently build QueryExpressions for entities in the *dbo* schema.
-* ```Microsoft.Extensions.Configuration``` - the namespace containing ```ConfigurationBuilder```.
-* ```Microsoft.Extensions.Configuration.Json``` the namespace containing classes to read the *appsettings.json* file.
 
 See the [Advanced Runtime Configuration](Advanced-Runtime-Configuration) section for instructions and usage examples of all runtime configuration options.  Configuration has slightly different characteristics when running in an environment that uses dependency injection (see the [Dependency Injection](Dependency-Injection) section for discussion on configuring dbExpression with Microsoft's Dependency Injection).
 
