@@ -35,9 +35,9 @@ Ensure the ***Copy to Output Directory* property of *appsettings.json*** file is
  
     ```PM> Install-Package Microsoft.Extensions.Configuration.Json```
     
-2. Install the [Microsoft.Data.SqlClient](https://www.nuget.org/packages/System.Data.SqlClient) package (note the required version parameter)
+2. Install the [Microsoft.Data.SqlClient](https://www.nuget.org/packages/System.Data.SqlClient) package (note the required version parameter - use any recent version)
  
-    ```PM> Install-Package System.Data.SqlClient -Version 4.8.2```
+    ```PM> Install-Package System.Data.SqlClient -Version 4.8.3```
 
 ## Install dbExpression
  1. Install the [dbExpression CLI tool](https://www.nuget.org/profiles/HatTrickLabs) into the *global* space:
