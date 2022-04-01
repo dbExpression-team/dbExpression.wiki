@@ -39,7 +39,7 @@ In addition to ```commandTimeout``` and ```connection``` values that can be prov
 
 * ```Func<ISqlFieldReader,TEntity>``` - when supplied, the delegate is responsible for mapping rowset values to and returning an entity.
 ```c#
-var person = db.SelectOne(
+Person? person = db.SelectOne(
         dbo.Person.Id,
         dbo.Person.FirstName
     )
@@ -47,8 +47,8 @@ var person = db.SelectOne(
     .Where(dbo.Person.Id == 3)
     .Execute(row => new Person 
         { 
-            Id = row.ReadField().GetValue<long>(), 
-            FirstName = row.ReadField().GetValue<string>()
+            Id = row.ReadField()!.GetValue<long>(), 
+            FirstName = row.ReadField()!.GetValue<string>()
         });
                     
 Console.WriteLine($"[{person.Id}]: Last Name: {person.LastName}, First Name: {person.FirstName}");
@@ -58,15 +58,15 @@ Console.WriteLine($"[{person.Id}]: Last Name: {person.LastName}, First Name: {pe
 
 * ```Action<ISqlFieldReader>``` - when supplied, the delegate is responsible for mapping rowset values and the execution will not return a value(s).
 ```c#
-var person = new Person { Id = 3, LastName = "Smith" };
+Person person = new Person { Id = 3, LastName = "Smith" };
 db.SelectOne<Person>()
     .From(dbo.Person)
     .Where(dbo.Person.Id == person.Id)
     .Execute(row =>
         { 
             //the row has all columns from [dbo].[Person], but only mapping [Id] and [FirstName]
-            person.Id = row.ReadField().GetValue<long>(), 
-            person.FirstName = row.ReadField().GetValue<string>()
+            person.Id = row.ReadField()!.GetValue<long>(), 
+            person.FirstName = row.ReadField()!.GetValue<string>()
         });
                     
 Console.WriteLine($"[{person.Id}]: Last Name: {person.LastName}, First Name: {person.FirstName}");
@@ -76,18 +76,18 @@ Console.WriteLine($"[{person.Id}]: Last Name: {person.LastName}, First Name: {pe
 
 * ```Func<ISqlFieldReader,T>``` - when supplied, the delegate will manage mapping a scalar value to a value that will be returned from execution.
 ```c#
-var person = new Person { Id = 3, LastName = "Smith" };
-var name = db.SelectOne(
+Person person = new Person { Id = 3, LastName = "Smith" };
+dynamic? name = db.SelectOne(
         dbo.Person.FirstName,
         dbo.Person.LastName
     )
     .From(dbo.Person)
     .Where(dbo.Person.Id == person.Id)
-    .Execute(row => 
+    .Execute(row =>
     {
-        var firstName = row.ReadField().GetValue<string>();
+        var firstName = row.ReadField()!.GetValue<string>();
         firstName = firstName == "Joe" ? "Joseph" : firstName;
-        return new { FirstName = firstName, LastName = row.ReadField().GetValue<string>() };
+        return new { FirstName = firstName, LastName = row.ReadField()!.GetValue<string>() };
     });
                 
 Console.WriteLine($"[{person.Id}]: Last Name: {name.LastName}, First Name: {name.FirstName}");
@@ -97,7 +97,7 @@ Console.WriteLine($"[{person.Id}]: Last Name: {name.LastName}, First Name: {name
 
 * ```Action<object>``` - when supplied, the delegate will manage mapping the returned scalar value and execution will not return a value(s).
 ```c#
-var person = new Person { Id = 3, LastName = "Smith" };
+Person person = new Person { Id = 3, LastName = "Smith" };
 db.SelectOne(dbo.Person.FirstName)
     .From(dbo.Person)
     .Where(dbo.Person.Id == person.Id)

@@ -9,7 +9,7 @@ The dbExpression CLI tool generates a static model representing your database - 
 
 Building a QueryExpression to execute a stored procedure is slightly different than building a QueryExpression for query operations like SELECT, UPDATE, INSERT, and DELETE.  To build a QueryExpression for a stored procedure, use ```sp```, a member of the ```db``` database accessor class.
 
-> Use ```db.sp``` to access stored procedures.
+> Use the ```sp``` property of the database accessor to execute stored procedures
 
 ## Stored Procedure QueryExpression
 * **Database Accessor** - The root accessor class for building SQL queries.

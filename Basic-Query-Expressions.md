@@ -22,7 +22,7 @@ Entities in dbExpression refer to the data package classes (POCOs) that are gene
 #### Select One Entity
 To select a single entity, use the ```SelectOne``` query type (```db.SelectOne<T>```) when building a QueryExpression, where ```T``` is the entity type.
 ```c#
-Person person = db.SelectOne<Person>()
+Person? person = db.SelectOne<Person>()
     .From(dbo.Person)
     .Where(dbo.Person.Id == 1)
     .Execute();
@@ -88,7 +88,7 @@ Returning a single column value from a table or view is achieved by providing a 
 
 #### Select One Scalar Value
 ```c#
-string firstName = db.SelectOne(dbo.Person.FirstName)
+string? firstName = db.SelectOne(dbo.Person.FirstName)
     .From(dbo.Person)
     .Where(dbo.Person.Id == 1)
     .Execute();
@@ -129,12 +129,14 @@ WHERE
 </details>
 
 ### Select One or Many Dynamic Projections
-*dynamic projection* describes a constructed QueryExpression resulting in the selection of more than one field for which no first class data package class exists.  Execution of the ```SelectOne``` or ```SelectMany``` query types results in ```dynamic``` or ```IList<dynamic>```.  The properties of the dynamic objects created from execution of the QueryExpression will match the field names of the columns selected (*Id*, *FirstName*, *LastName*, etc.).
+*dynamic projection* describes a constructed QueryExpression resulting in the selection of more than one field for which no first class data package class exists.  Execution of the ```SelectOne``` or ```SelectMany``` query types results in ```dynamic``` or ```IList<dynamic>```.  Execution of the QueryExpression will create properties on each dynamic object that match the field names of the columns selected (*Id*, *FirstName*, *LastName*, etc.).
+
+> Field names from resulting rowsets are used to create the properties on dynamic objects, so ensure field names (or aliased field names) are specified to create C# language supported property names. 
 
 #### Select One Dynamic Projection
 To select a single dynamic object, provide more than one field expression (or any other valid expression element) to the ```SelectOne``` method.
 ```c#
-dynamic record = db.SelectOne(
+dynamic? record = db.SelectOne(
     	dbo.Person.Id, 
     	dbo.Person.FirstName, 
     	dbo.Person.LastName
@@ -188,7 +190,7 @@ WHERE
 </details>
 
 ## Update
-dbExpression allows you to compose and execute direct updates against your target database.  Unlike typical ORM style frameworks, it's not standard or required to retrieve data in order to execute an update.  
+dbExpression allows you to compose and execute direct updates against the target database.  Unlike some ORM frameworks, it's not standard or required to retrieve data in order to execute an update.  
 
 To update a field value, use the ```Set``` method of the field expression. The following QueryExpression issues an update to the *Person* table where *Person.Id* is equal to the literal value ```1``` and sets that person's credit limit to the literal value ```25,000```.
 
@@ -274,7 +276,7 @@ SELECT @@ROWCOUNT;',N'@P1 int',@P1=9
 > Execution of a delete QueryExpression returns the affected row count.
 
 ## Insert
-An insert QueryExpression relies on the data packages generated via the scaffolding process.  In the example below, we set properties of the ```Person``` entity instance and pass it to the ```Insert``` method.  dbExpression handles the mapping and parameterization of the data then sends it to the target database as a *Merge* statement.  The *Merge* statement returns (as output) all the resulting columns, which are mapped back onto the person entity instance.  This process allows for the return of data created on your target database: columns with an identity specification, computed column values and columns with server side default constraints.
+An insert QueryExpression relies on the data packages generated via the scaffolding process.  In the example below, we set properties of the ```Person``` entity instance and pass it to the ```Insert``` method.  dbExpression handles the mapping and parameterization of the data and sends it to the target database as a *Merge* statement.  The *Merge* statement returns (as output) all the resulting columns, which are mapped back onto the person entity instance.  This process allows for the return of data created by your target database platform: columns with an identity specification, computed column values and columns with server side default constraints.
 
 ```c#
 var charlie = new Person()
@@ -395,7 +397,7 @@ var lucy = new Person()
     LastLoginDate = null,
 };
 
-db.InsertMany(sally, linus, lucy).Into(dbo.Person).Execute();
+db.InsertMany(sally, linus, lucy).Into(dbo.Person).Execute(); }).Into(dbo.Person).Execute();
 
 //all properties based on identity column specifications, default constraints or computed columns 
 //will be populated on execution.
@@ -509,13 +511,14 @@ WHERE
 ### Right Join
 ```c#
 //get person credit limit info for people in zip 94043
-var info = db.SelectMany(
+IList<dynamic> info = db.SelectMany(
         dbo.Person.Id,
         dbo.Person.FirstName,
         dbo.Person.LastName,
         dbo.Person.CreditLimit,
         dbo.Person.YearOfLastCreditLimitReview
-    ).From(dbo.Address)
+    )
+    .From(dbo.Address)
     .RightJoin(dbo.PersonAddress).On(dbo.PersonAddress.AddressId == dbo.Address.Id)
     .RightJoin(dbo.Person).On(dbo.Person.Id == dbo.PersonAddress.PersonId)
     .Where(dbo.Address.Zip == zip & dbo.Address.AddressType == AddressType.Billing)
@@ -578,7 +581,7 @@ WHERE
 ### Full Join
 ```c#
 //select data set for people's purchases
-var purchases = db.SelectMany(
+IList<dynamic> purchases = db.SelectMany(
         dbo.Person.Id,
         dbo.Person.FirstName,
         dbo.Person.LastName,
@@ -608,7 +611,7 @@ FROM
 
 ### Cross Join
 ```c#
-//select all 2 product combinations price totals
+//select all product combinations price totals
 IList<double> prices = db.SelectMany(
         (dbo.Product.As("p1").Price + dbo.Product.As("p2").Price)
     )
@@ -698,7 +701,35 @@ ORDER BY
 </details>
 
 ## Group By Clause
-Results can be grouped by using the ```GroupBy``` method while composing a QueryExpression. dbExpression supports grouping by any number of expression elements.  Group by is typically used with aggregation functions, but works also as a means to select distinct items.
+Results can be grouped by using the ```GroupBy``` method while composing a QueryExpression. dbExpression supports grouping by any number of expression elements.
+
+```c#
+//select the count of records grouped by last name
+IList<dynamic> averages = db.SelectMany(
+        dbo.Person.LastName,
+        db.fx.Count(dbo.Person.LastName).As("LastNameCount")
+    )
+    .From(dbo.Person)
+    .GroupBy(dbo.Person.LastName)
+    .Execute();
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+	[dbo].[Person].[LastName],
+	COUNT([dbo].[Person].[LastName]) AS [LastNameCount]
+FROM
+	[dbo].[Person]
+GROUP BY
+	[dbo].[Person].[LastName];
+```
+</details>
+
+Group by is typically used with aggregation functions, but also works as a means to select distinct items.
+
 ```c#
 //select unique last names ordered ascending
 IList<string> uniqueLastNames = db.SelectMany(dbo.Person.LastName)
@@ -726,7 +757,7 @@ ORDER BY
 ## Having Clause
 Aggregated results can be filtered by using the ```Having``` method while composing a QueryExpression.
 ```c#
-var maxPurchases = db.SelectMany(
+IList<dynamic> maxPurchases = db.SelectMany(
         dbo.Person.Id,
         dbo.Person.FirstName, 
         dbo.Person.LastName,
@@ -811,7 +842,10 @@ WHERE
 	[dbo].[Purchase].[PaymentMethodType] IN (@P1,@P2,@P3)
 ;',N'@P1 varchar(20),@P2 varchar(20),@P3 varchar(20)',@P1='CreditCard',@P2='ACH',@P3='PayPal'
 ```
+
+Note the above sql statement uses the string values of the enum values.  This is due to the settings provided in startup configuration that indicated the type ```PaymentMethodType``` should be persisted as it's string value (see [Enums](Enums) for more detail).
 </details>
+
 
 ## Top
 Use the ```Top``` method while composing a QueryExpression to limit the number of results affected/returned from execution.
@@ -877,8 +911,8 @@ SELECT DISTINCT TOP(5)
 FROM
 	[dbo].[Person]
 ORDER BY
-	[dbo].[Person].[LastName] ASC
-	,[dbo].[Person].[FirstName] ASC
+	[dbo].[Person].[LastName] ASC,
+	[dbo].[Person].[FirstName] ASC
 ;
 ```
 </details>

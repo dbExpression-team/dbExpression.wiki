@@ -14,22 +14,18 @@ using HatTrick.DbEx.MsSql.Configuration;
 using HatTrick.DbEx.Sql.Configuration;
 using Microsoft.Extensions.Configuration;
 using SimpleConsole.DataService;
+using SimpleConsole.dboDataService;
+using SimpleConsole.dboData;
 
-class Program
-{
-    static void Main(string[] args)
-    {
-        var config = new ConfigurationBuilder()
-            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
-            .Build();
+var config = new ConfigurationBuilder()
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+    .Build();
 
-        dbExpression.Configure(
-            dbex => dbex.AddMsSql2019Database<SimpleConsoleDb>(
-                database => database.ConnectionString.Use(config.GetConnectionString("Default"))
-            )
-        );
-    }
-}
+dbExpression.Configure(
+    dbex => dbex.AddMsSql2019Database<SimpleConsoleDb>(
+        database => database.ConnectionString.Use(config.GetConnectionString("Default"))
+    )
+);
 ```
 (This example requires references to the Microsoft configuration NuGet packages [Microsoft.Extensions.Configuration](https://www.nuget.org/packages/Microsoft.Extensions.Configuration) and [Microsoft.Extensions.Configuration.Json](https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Json))
 

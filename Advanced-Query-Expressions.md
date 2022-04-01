@@ -10,7 +10,7 @@ This section covers advanced topics of dbExpression QueryExpressions.  Advanced 
 * [Multiple Schemas](#multiple-schemas)
 * [Multiple Databases](#multiple-databases)
 
-Each example demonstrates the C# QueryExpression and the SQL statement assembled and sent to the database server for processing. See the sample [console application](https://github.com/HatTrickLabs/dbExpression/tree/master/samples/mssql/NetCoreConsoleApp) for these and additional examples demonstrating advanced queries.
+Examples in this section demonstrate the C# QueryExpression and the SQL statement assembled and sent to the database server for processing. See the sample [console application](https://github.com/HatTrickLabs/dbExpression/tree/master/samples/mssql/NetCoreConsoleApp) for these and additional examples demonstrating advanced queries.
 
 ## Arithmetic
 Arithmetic expressions are used to specify arithmetic calculations that are performed by the database engine - not in compiled code.  Arithmetic expressions are created by using one of the following operators between two (or more) expression elements and/or literal values:
@@ -39,7 +39,7 @@ The following demonstrate arithmetic expressions using different types of arithm
 //double field expression divided by literal value
 dbo.Purchase.TotalPurchaseAmount / 2
 
-//int field expression multiplied by an int field expression
+//double field expression multiplied by an int field expression
 dbo.Product.Price * dbo.Product.Quantity
 
 //decimal function expression multiplied by decimal function expression
@@ -52,7 +52,7 @@ db.fx.IsNull(dbo.Product.Height, 0) * db.fx.IsNull(dbo.Product.Width, 0) * db.fx
 An example QueryExpression using arithmetic expressions to select data calculated by the database engine:
 ```c#
 //select the product info (inventory on hand, price of inventory and projected margin on sales)
-var inventoryStats = db.SelectMany(
+IList<dynamic> inventoryStats = db.SelectMany(
         dbo.Product.Id,
         dbo.Product.Name,
         dbo.Product.Quantity.As("QuantityOnHand"),
@@ -83,7 +83,7 @@ Arithmetic expressions are also useful for filtering data retrieved from the dat
 ## String Concatenation
 ```c#
 //select person's full billing address 
-string fullAddress = db.SelectOne(
+string? fullAddress = db.SelectOne(
         dbo.Address.Line1 + " " + db.fx.IsNull(dbo.Address.Line2, " ")
         + Environment.NewLine
         + dbo.Address.City + ", " + dbo.Address.State + " " + dbo.Address.Zip
@@ -144,9 +144,9 @@ dbExpression currently supports the following database functions in QueryExpress
 * NewId
 * Round
 
-These functions can be used in building QueryExpressions by using ```fx```, a member of the ```db``` database accessor class. So, accessing the ```GetDate``` function is simply ```db.fx.GetDate()```.
+These functions can be used in building QueryExpressions by using ```fx```, a member of the ```db``` database accessor class (or the name of the property representing the database injected using dependency injection). So, accessing the ```GetDate``` function is simply ```db.fx.GetDate()```.
 
-> Use ```db.fx``` to access database functions
+> Use the ```fx``` property of the database accessor to use database functions
 
 ```c#
 //set year of last credit review equal current year
@@ -223,7 +223,7 @@ FROM
 </details>
 
 ### Len Database Function
-Microsoft Sql Server returns ```bigint``` if expression is of the ```varchar(max)```, ```nvarchar(max)``` or ```varbinary(max)``` data types; otherwise, ```int```.  dbExpression maps these to CLR types ```long``` and ```int``` respectively.  The dbExpression implementation for ```Len``` works with the CLR type ```string``` (values and expressions) - so there is no way to effect a different return type based on the length of the provided ```string``` (value or expression).  As such, ```Len``` in dbExpression always returns ```long``` (or ```long?``` for expressions that reference a nullable column/value).
+Microsoft Sql Server returns ```bigint``` if expression is of the ```varchar(max)```, ```nvarchar(max)``` or ```varbinary(max)``` data types; otherwise, ```int```.  dbExpression generally maps these to CLR types ```long``` and ```int``` respectively.  As the dbExpression implementation for ```Len``` works with the CLR type ```string``` (values and expressions), there is no way to effect a different return type based on the length of the provided ```string``` (value or expression).  Therefore, ```Len``` in dbExpression *always* returns ```long``` (or ```long?``` for expressions that reference a nullable column/value).
 
 ```c#
 //select all persons with full name longer than 10 characters
@@ -258,7 +258,7 @@ WHERE
 </details>
 
 ### PatIndex Database Function
-Microsoft Sql Server returns ```bigint``` if expression is of the ```varchar(max)``` or ```nvarchar(max)``` data types; otherwise, ```int```.  dbExpression maps these to CLR types ```long``` and ```int``` respectively.  The dbExpression implementation for ```PatIndex``` works with the CLR type ```string``` (values and expressions) for the ```element``` method parameter - so there is no way to effect a different return type based on the length of the provided ```string``` (value or expression) for the ```element``` method parameter.  As such, ```PatIndex``` in dbExpression always returns ```long``` (or ```long?``` for expressions that reference a nullable column/value).
+Microsoft Sql Server returns ```bigint``` if expression is of the ```varchar(max)``` or ```nvarchar(max)``` data types; otherwise, ```int```.  dbExpression generally maps these to CLR types ```long``` and ```int``` respectively.  As the dbExpression implementation for ```PatIndex``` works with the CLR type ```string``` (values and expressions), there is no way to effect a different return type based on the length of the provided ```string``` (value or expression) for the ```element``` method parameter.  Therefore, ```PatIndex``` in dbExpression *always* returns ```long``` (or ```long?``` for expressions that reference a nullable column/value).
 
 ```c#
 //select all persons whose name starts with the letter 'K'
@@ -293,7 +293,7 @@ WHERE
 </details>
 
 ### CharIndex Database Function
-Microsoft Sql Server returns ```bigint``` if expression is of the ```varchar(max)```, ```varbinary(max)```, or ```nvarchar(max)``` data types; otherwise, ```int```.  dbExpression maps these to CLR types ```long``` and ```int``` respectively.  The dbExpression implementation for ```CharIndex``` works with the CLR type ```string``` (values and expressions) for the ```element``` method parameter - so there is no way to effect a different return type based on the length of the provided ```string``` (value or expression) for the ```element``` method parameter.  As such, ```CharIndex``` in dbExpression always returns ```long``` or ```long?```.
+Microsoft Sql Server returns ```bigint``` if expression is of the ```varchar(max)```, ```varbinary(max)```, or ```nvarchar(max)``` data types; otherwise, ```int```.  dbExpression generally maps these to CLR types ```long``` and ```int``` respectively.  As the dbExpression implementation for ```CharIndex``` works with the CLR type ```string``` (values and expressions), there is no way to effect a different return type based on the length of the provided ```string``` (value or expression) for the ```element``` method parameter.  Therefore, ```CharIndex``` in dbExpression *always* returns ```long``` or ```long?```.
 
 ```c#
 //select all persons whose name starts with the letter 'K'
@@ -340,7 +340,7 @@ dbExpression currently supports the following aggregate functions:
 * Var
 * VarP
 
-These functions can be used in building QueryExpressions by using ```fx```, a member of the ```db``` database accessor class. So, accessing the ```Sum``` function is simply ```db.fx.Sum(...)```.
+These functions can be used in building QueryExpressions by using ```fx```. So, accessing the ```Sum``` function is simply ```db.fx.Sum(...)```.
 
 ```c#
 //select the avg total purchase amount
@@ -363,7 +363,7 @@ FROM
 dbExpression supports subqueries in QueryExpressions.  The general form of subqueries in a JOIN condition:
 
 ```c#
-var vips = db.SelectMany(
+IList<dynamic> vips = db.SelectMany(
 	dbo.Person.Id, 
 	dbo.Person.FirstName, 
 	dbo.Person.LastName,
@@ -417,7 +417,7 @@ Subqueries are discussed in more detail in [Subquery Aliasing](Aliasing#subquery
 ## Views
 QueryExpressions can also be composed with database views.  Given the following QueryExpression which selects aggregated data for a person:
 ```c#
-db.SelectOne(
+IList<dynamic> aggregates = db.SelectOne(
     dbo.Person.Id,
     db.fx.Sum(dbo.Purchase.TotalPurchaseAmount).As("TotalAmount"),
     db.fx.Count(dbo.Purchase.Id).As("TotalCount")
@@ -586,7 +586,7 @@ This would cause a compilation error:  ```CS0034 Operator '==' is ambiguous on o
 //it is known that the equality comparison is to a type of DateTime? as we are casting a CLR null to DateTime?
 db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == (DateTime?)null).Execute();
 
-//equality comparison is to a DBNull.Value, which is fully understood by dbExpression
+//equality comparison to DBNull.Value, which is fully understood by dbExpression
 db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == DBNull.Value).Execute();
 ```
 
@@ -609,13 +609,12 @@ SELECT TOP(1)
 FROM
 	[dbo].[Person]
 WHERE
-	[dbo].[Person].[LastLoginDate] IS NULL
-;
+	[dbo].[Person].[LastLoginDate] IS NULL;
 ```
 </details>
 
 ## Using Enums
-Enums are fully supported in dbExpression with the appropriate scaffold and runtime configuration (see [Enums](enums)).
+Enums are fully supported in dbExpression with the appropriate scaffold and runtime configuration (see [Advanced Runtime Configuration](Advanced-Runtime-Configuration#enum-configuration) and [Enums](enums)).
 
 Using enums in QueryExpressions is like using any other data type.  In the sample [console application](https://github.com/HatTrickLabs/dbExpression/blob/master/samples/mssql/NetCoreConsoleApp/Data/_TypeCode.cs),  we have a few enums defined, let's look at one of these, ```AddressType```:
 ```c#
@@ -845,6 +844,9 @@ FROM
 </details>
 
 ## Multiple Databases
+
+***This section applies when dbExpression is used in static mode.  This section is not applicable if you are using [Dependency Injection](Dependency-Injection)***.
+
 Using multiple databases with dbExpression in a single code file is completely feasible - there is nothing inherent to dbExpresssion that precludes the use of multiple databases.  However, namespace collisions are likely.  This is because (*by default*) scaffolding produces a database accessor named ```db``` to use for fluently building QueryExpressions (unless overridden in scaffolding).  If you have scaffolded more than one database, both databases will expose a ```db``` entry point for fluently building QueryExpressions.  The .NET compiler will have ambiguity in the ```db``` originating from two different namespaces.  There are two solutions:
 * *using alias directive(s)* at the top of any file that uses two or more databases
 * Apply overrides to scaffolding to generate different database accessor names, database names, and/or schema names for one (or more) of the databases.  *This approach is global in nature*, it is highly recommended this decision is made prior to authoring a lot of QueryExpressions using ```db```.  If you are using dbExpression to migrate data from one database to another where the schema (and/or database names) are identical, this is the viable solution.

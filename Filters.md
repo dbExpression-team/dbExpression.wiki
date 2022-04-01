@@ -1,4 +1,4 @@
-dbExpression supports combining individual expression elements and literal values to create new composite expressions.  The composition of these into new composite expressions are typically used as filters (filter expressions) to limit the data affected/returned from the target database.  This section covers:
+dbExpression supports combining individual expression elements and literal values to create new composite expressions.  The composition of these into new composite expressions can be used as filters (filter expressions) to limit the data affected/returned from the target database.  This section covers:
 * [Comparison Expressions](#comparison-expressions)
 * [Logical Expressions](#logical-expressions)
 * [Filter Expressions](#filter-expressions)
@@ -89,6 +89,7 @@ Precedence is controlled with parenthesis in the expression.  The following expr
 Filter expressions are the composition of one or more logical expressions to limit the data affected/returned during execution of a QueryExpression.  Filter expressions can be used with: Where clauses, On conditions of a Join clause, and Having clauses.  The following examples demonstrate QueryExpressions for each of the different clause types.
 
 ### Filter expressions in Where clauses
+The following filter specifies a field expression to be equal to the literal value of 1:
 ```c#
 DateTimeOffset registration = db.SelectOne(dbo.Person.RegistrationDate)
     .From(dbo.Person)
@@ -110,6 +111,7 @@ WHERE
 ```
 </details>
 
+This filter specifies a field expression greater than a literal value:
 ```c#
 var yesterday = DateTime.Now.Date.AddDays(-1);
 IList<Person> people = db.SelectMany<Person>()
@@ -142,6 +144,7 @@ WHERE
 ```
 </details>
 
+This filter specifies a field expression equal to a literal value:
 ```c#
 IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
@@ -173,6 +176,38 @@ WHERE
 ```
 </details>
 
+This filter specifies a field expression equal to a field expression (all people with the same first name as their last name):
+```c#
+IList<Person> people = db.SelectMany<Person>()
+    .From(dbo.Person)
+    //string field expression comparison to string field expression
+    .Where(dbo.Person.FirstName == dbo.Person.LastName)
+    .Execute();
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName],
+	[dbo].[Person].[BirthDate],
+	[dbo].[Person].[GenderType],
+	[dbo].[Person].[CreditLimit],
+	[dbo].[Person].[YearOfLastCreditLimitReview],
+	[dbo].[Person].[RegistrationDate],
+	[dbo].[Person].[LastLoginDate],
+	[dbo].[Person].[DateCreated],
+	[dbo].[Person].[DateUpdated]
+FROM
+	[dbo].[Person]
+WHERE
+	[dbo].[Person].[FirstName] = [dbo].[Person].[LastName]
+```
+</details>
+
+This filter specifies a field expression greater than a literal value and additionally a field expression greater than or equal to a literal value:
 ```c#
 IList<Person> people = db.SelectMany<Person>()
    .From(dbo.Person)
@@ -209,6 +244,8 @@ WHERE
 ;',N'@P1 int,@P2 int',@P1=2020,@P2=25000
 ```
 </details>
+
+This filter specifies a field expression that is one of a set of literal values:
 
 ```c#
 IList<Person> people = db.SelectMany<Person>()

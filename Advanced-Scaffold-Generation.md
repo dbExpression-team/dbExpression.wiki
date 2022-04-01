@@ -17,6 +17,7 @@ Following is an example *dbex.config.json* file (there may be more here than you
     "workingDirectory": "./",
     "outputDirectory": "./Generated",
     "rootNamespace": "Sample",
+    "nullable": "disable",
     "enums": [
         "Sample.Data.AddressType"
     ],
@@ -52,6 +53,9 @@ The *outputDirectory* setting controls the output path of the generated code.  T
 
 ## Root Namespace
 The *rootNamespace* setting controls the root namespace of the generated code.  This setting is optional and defaults to *DbEx* if not provided.
+
+## Nullable
+The *nullable* setting controls if the generated code supports the C# language feature of nullable reference types.  This setting is optional and defaults to *disable* if not provided.  Valid values are *enable* and *disable*.
 
 ## Enum Declaration
 The *enums* setting is an array of string values containing the fully qualified names of all enumerations you intend to use as clrType overrides for column to property mapping. Enumeration typed properties require special treatment and must be known when scaffolding code.

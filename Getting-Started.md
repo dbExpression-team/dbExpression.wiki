@@ -37,11 +37,11 @@ Ensure the ***Copy to Output Directory* property of *appsettings.json*** file is
 
 
 ## Install dbExpression
- 1. Install the [dbExpression CLI tool](https://www.nuget.org/profiles/HatTrickLabs) into the *global* space:
+ 1. Install the [dbExpression CLI tool](https://www.nuget.org/packages/HatTrick.DbEx.Tools) into the *global* space:
  
     ```PM> dotnet tool install HatTrick.DbEx.Tools --global```
     
-2. Install the [dbExpression Microsoft SQL Server](https://www.nuget.org/profiles/HatTrickLabs) package into your project:
+2. Install the [dbExpression Microsoft SQL Server](https://www.nuget.org/packages/HatTrick.DbEx.MsSql) package into your project:
  
     ```PM> Install-Package HatTrick.DbEx.MsSql```
  
@@ -64,13 +64,14 @@ Change the ```rootNamespace``` property to a value of *SimpleConsole* and set th
     "source": {
         "type": "MsSql",
         "connectionString": {
-        "value": "Data Source=(LocalDB)\\MSSQLLocalDB;Initial Catalog=SimpleConsoleDb;Integrated Security=true"
-    }
-  }
+            "value": "Data Source=(LocalDB)\\MSSQLLocalDB;Initial Catalog=SimpleConsoleDb;Integrated Security=true"
+        }
+    },
+    "nullable": "enable"
 }
 ```
 
-Default values will be used to generate the scaffolding code (defaults can be overridden in the configuration file, see the [Advanced Scaffold Generation](Advanced-Scaffold-Generation) topic to learn how to change default values and for other scaffolding topics).
+Default values will be used to generate the scaffolding code.  Defaults can be overridden in the configuration file, see the [Advanced Scaffold Generation](Advanced-Scaffold-Generation) topic to learn how to change default values and for other scaffolding topics.  Note the *optional* additional property named ```nullable``` (defaults to "disable") which indicates the scaffolded code should support the ```nullable``` language feature.
 
 ### Generate the Scaffold Code
 Once you have the *dbex.config.json* file, run the dbExpression CLI ```gen``` command to generate the scaffolding.  By default, the generated scaffold code is placed within a directory named 'DbEx' directly within your current working directory.
@@ -92,9 +93,9 @@ dbExpression uses the scaffolded code to enable fluent composition of SQL querie
 
 ![Expression Composition](img/query-expression-composition.png)
 
-A few more and we're ready to configure your application then write some queries:
+A few more and we're ready to configure your application and write some queries:
 
-* **Expression element** - The abstract parts that are stitched together using fluent builders to form a complete QueryExpression.  You'll see these via Intellisense when building QueryExpressions.  They have types like ```AnyElement```, which is just about anything, and ```Int32Element``` which is anything typed as an ```int``` -  the integer result of a database function, integer arithmetic, or a database column typed as an *int*.  All .NET CLR primitives have a corresponding expression element type (plus strings and byte arrays).
+* **Expression element** - The abstract parts that are stitched together using fluent builders to form a complete QueryExpression.  You'll see these via Intellisense when building QueryExpressions.  They have types like ```AnyElement```, which is just about anything, and ```AnyElement<int>``` which is anything typed as an ```int```; for example the integer result of a database function, integer arithmetic, or a database column typed as an *INT*.  All .NET CLR primitives have a corresponding expression element type (plus strings and byte arrays).
 * **SQL statement** - A QueryExpression rendered as a string for execution against a target database.
 * **Execution Pipeline** - Manages the process of assembling a QueryExpression into a SQL statement, executing against the target database, and optionally managing/mapping any returned rowset data.
 
@@ -103,50 +104,26 @@ dbExpression requires minimal application startup configuration to operate.  Con
 
 Replace the code in your ```Program.cs``` file in the *SimpleConsole* application to the following:
 ```c#
-using HatTrick.DbEx.Sql;
 using HatTrick.DbEx.MsSql.Configuration;
 using HatTrick.DbEx.Sql.Configuration;
 using Microsoft.Extensions.Configuration;
 using SimpleConsole.DataService;
-using SimpleConsole.dboData;
 using SimpleConsole.dboDataService;
-using System;
+using SimpleConsole.dboData;
 
-namespace SimpleConsole
-{
-    class Program
-    {
-        static Person charlieBrown;
+#nullable enable
 
-        static void Main(string[] args)
-        {
-            var config = new ConfigurationBuilder()
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
-                .Build();
+var config = new ConfigurationBuilder()
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+    .Build();
 
-            dbExpression.Configure(
-                dbex => dbex.AddMsSql2019Database<SimpleConsoleDb>(
-                    database => database.ConnectionString.Use(config.GetConnectionString("Default"))
-                )
-            );
-            
-            InsertAPerson();
-            SelectAPerson();
-        }
-        
-        static void InsertAPerson()
-        {
-            
-        }
-
-        static void SelectAPerson()
-        {
-            
-        }
-    }
-}
+dbExpression.Configure(
+    dbex => dbex.AddMsSql2019Database<SimpleConsoleDb>(
+        database => database.ConnectionString.Use(config.GetConnectionString("Default"))
+    )
+);
 ```
-In the ```Main``` method, startup configuration uses the static ```dbExpression``` class to configure the *SimpleConsoleDb* database.  dbExpression is configured to execute SQL statements against Microsoft SQL Server version 2019 and will use the connection string named 'Default' from the *appsettings.json* file.
+With this, startup uses the static ```dbExpression``` class to configure the *SimpleConsoleDb* database.  dbExpression is configured to execute SQL statements against Microsoft SQL Server version 2019 and will use the connection string named 'Default' from the *appsettings.json* file.  dbExpression supports dependency injection using an [additional nuget package](https://www.nuget.org/packages/HatTrick.DbEx.MsSql.Extensions.DependencyInjection), see the [Dependency Injection](Dependency-Injection) section for more information.
 
 Typically for dbExpression startup configuration, you'll need these using statements:
 * ```HatTrick.DbEx.Sql``` - dbExpression classes and extension methods to execute QueryExpressions.
@@ -163,64 +140,64 @@ To execute a QueryExpression, simply add the ```Execute``` or ```ExecuteAsync```
 
 ![Expression Composition](img/query-expression-execution.png)
 
-Let's provide some code in the ```InsertAPerson``` and ```SelectAPerson``` methods to insert and query from the *Person* table and add a breakpoint on the line containing ```Console.WriteLine```:
+Let's provide some additional code after the existing configuration code to insert and select from the *Person* table:
 ```c#
-using HatTrick.DbEx.Sql;
 using HatTrick.DbEx.MsSql.Configuration;
 using HatTrick.DbEx.Sql.Configuration;
 using Microsoft.Extensions.Configuration;
 using SimpleConsole.DataService;
-using SimpleConsole.dboData;
 using SimpleConsole.dboDataService;
-using System;
+using SimpleConsole.dboData;
 
-namespace SimpleConsole
+#nullable enable
+
+var config = new ConfigurationBuilder()
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+    .Build();
+
+dbExpression.Configure(
+    dbex => dbex.AddMsSql2019Database<SimpleConsoleDb>(
+        database => database.ConnectionString.Use(config.GetConnectionString("Default"))
+    )
+);
+
+Person charlieBrown;
+
+void InsertAPerson() 
 {
-    class Program
+    charlieBrown = new Person
     {
-        static Person charlieBrown;
+        FirstName = "Charlie",
+        LastName = "Brown",
+        BirthDate = new DateTime(1959, 6, 15)
+    };
 
-        static void Main(string[] args)
-        {
-            var config = new ConfigurationBuilder()
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
-                .Build();
+    db.Insert(charlieBrown)
+        .Into(dbo.Person)
+        .Execute();
+};
 
-            dbExpression.Configure(
-                dbex => dbex.AddMsSql2019Database<SimpleConsoleDb>(
-                    database => database.ConnectionString.Use(config.GetConnectionString("Default"))
-                )
-            );
+void SelectAPerson() 
+{
+    Person? person = db.SelectOne<Person>()
+        .From(dbo.Person)
+        .Where(dbo.Person.Id == charlieBrown.Id)
+        .Execute();
 
-            InsertAPerson();
-            SelectAPerson();
-        }
-
-        static void InsertAPerson()
-        {
-            charlieBrown = new Person
-            {
-                FirstName = "Charlie",
-                LastName = "Brown",
-                BirthDate = new DateTime(1959, 6, 15)
-            };
-
-            db.Insert(charlieBrown)
-                .Into(dbo.Person)
-                .Execute();
-        }
-
-        static void SelectAPerson()
-        {
-            Person person = db.SelectOne<Person>()
-                .From(dbo.Person)
-                .Where(dbo.Person.Id == charlieBrown.Id)
-                .Execute();
-
-            Console.WriteLine($"{person.FirstName} {person.LastName} was born on {person.BirthDate.Value.ToShortDateString()}."); //<- set a breakpoint on this line
-        }
+    if (person is null)
+    {
+        Console.WriteLine($"Uh-oh!, {charlieBrown.FirstName} {charlieBrown.LastName} was not found.");
     }
-}
+    else
+    {
+        Console.WriteLine($"{person.FirstName} {person.LastName} was born on {person.BirthDate?.ToShortDateString()}.");
+    }
+};
+
+InsertAPerson();
+SelectAPerson();
+
+Console.Read();
 ```
 
 Execution of the QueryExpression in the ```InsertAPerson``` method will insert ```charlieBrown``` in the database.  In the ```SelectAPerson``` method, a QueryExpression selects a single row from the *Person* table in the *SimpleConsoleDb* database and maps all values to an instance of a ```Person``` entity.
@@ -230,14 +207,14 @@ Now run the application, and you should see the following from ```Console.WriteL
 Charlie Brown was born on 6/15/1959.
 ```
 
-You have successfully written and executed a couple of queries using dbExpression!  Refer back to this section at any time and adapt these steps to your environment to start using dbExpression to write queries in your applications.
+You have successfully written and executed a couple of queries using dbExpression!  Refer back to this section at any time and adapt these steps to your environment to start using dbExpression.
 
 ## Sync vs Async Execution
 All dbExpression execution methods are exposed in synchronous and asynchronous variations.  To avoid duplication, all examples will be presented with the synchronous API option.  Switching any example from sync to async is as simple as changing the ending ```Execute``` to ```ExecuteAsync```:
 
 #### Synchronous
 ```c#
-Person p = db.SelectOne<Person>()
+Person? person = db.SelectOne<Person>()
     .From(dbo.Person)
     .Where(dbo.Person.Id == 1)
     .Execute();
@@ -245,14 +222,19 @@ Person p = db.SelectOne<Person>()
 
 #### Asynchronous
 ```c#
-Person p = await db.SelectOne<Person>()
+Person? person = await db.SelectOne<Person>()
     .From(dbo.Person)
     .Where(dbo.Person.Id == 1)
     .ExecuteAsync();
 ```
 
 ## Examples
-The examples throughout the remainder of this documentation assume the existence of scaffolding code generated with the dbExpression CLI tool.  To build a local copy of the database and follow along with the examples:
-* Create an empty database named *MsSqlDbExTest* and build schema with the [script file in the GitHub repo](/HatTrickLabs/dbExpression/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/schema.sql).
-* Load the database with data using the [script file in the GitHub repo](/HatTrickLabs/dbExpression/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/data.sql). 
-* Add some images (binary data) to the database using the [script file in the GitHub repo](/HatTrickLabs/dbExpression/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/images.sql).
+The examples throughout the remainder of this documentation assume:
+* The existence of scaffolding code generated with the dbExpression CLI tool.  To build a local copy of the database and follow along with the examples:
+    * Create an empty database named *MsSqlDbExTest* and build schema with the [script file in the GitHub repo](/HatTrickLabs/dbExpression/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/schema.sql).
+    * Load the database with data using the [script file in the GitHub repo](/HatTrickLabs/dbExpression/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/data.sql). 
+    * Add some images (binary data) to the database using the [script file in the GitHub repo](/HatTrickLabs/dbExpression/blob/master/test/HatTrick.DbEx.MsSql.Test.Database/images.sql).
+* Please note if you plan to download the sample projects to run locally:
+    * All projects target .NET 6.0
+    * Visual Studio 2022 or higher is required
+    * All projects are configured to opt-in to nullable feature (although not required to use dbExpression)
