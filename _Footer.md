@@ -1,1 +1,1 @@
-&copy; Copyright 2021 HatTrick Labs, LLC
+&copy; Copyright 2022 HatTrick Labs, LLC
