@@ -21,6 +21,7 @@
 * [In Clause](Basic-Query-Expressions#in-clause)
 * [Top](Basic-Query-Expressions#top)
 * [Offset and Limit (Pagination)](Basic-Query-Expressions#offset-and-limit-pagination)
+* [Union and Union All](Basic-Query-Expressions#union-and-union-all)
 
 ### [Advanced Queries](Advanced-Query-Expressions)
 * [Arithmetic](Advanced-Query-Expressions#arithmetic)

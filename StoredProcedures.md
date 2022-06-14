@@ -271,8 +271,7 @@ AS
 
 ```c#
 //get all persons where the person has a credit limit less than 20000
-IList<dynamic> persons = db.sp.dbo.GetPersonsWithCreditLimitLessThan(20000).GetValues().Execute();
-```
+IList<dynamic> persons = db.sp.dbo.GetPersonsWithCreditLimitLessThan(20000).GetValues().Execute();```
 
 <details>
 <summary>SQL statement</summary>

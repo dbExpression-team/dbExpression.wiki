@@ -98,15 +98,15 @@ string? fullAddress = db.SelectOne(
 
 ```sql
 exec sp_executesql N'SELECT TOP(1)
-	(((((((([dbo].[Address].[Line1] + @P1) + ISNULL([dbo].[Address].[Line2], @P2)) 
-    + @P3) 
-    + [dbo].[Address].[City]) + @P4) + [dbo].[Address].[State]) + @P5) + [dbo].[Address].[Zip])
+	([dbo].[Address].[Line1] + @P1 + ISNULL([dbo].[Address].[Line2], @P2) + @P3 + [dbo].[Address].[City] + @P4 + [dbo].[Address].[State] + @P5 + [dbo].[Address].[Zip])
 FROM
 	[dbo].[Address]
+	INNER JOIN [dbo].[Person_Address] ON [dbo].[Person_Address].[AddressId] = [dbo].[Address].[Id]
 WHERE
-	[dbo].[Address].[Id] = @P6;',
-    N'@P1 char(1),@P2 char(1),@P3 char(2),@P4 char(2),@P5 char(1),@P6 int',@P1=' ',@P2=' ',@P3='
-    ',@P4=', ',@P5=' ',@P6=10
+	[dbo].[Person_Address].[PersonId] = @P6
+	AND
+	[dbo].[Address].[AddressType] = @P7;',N'@P1 char(1),@P2 char(1),@P3 char(2),@P4 char(2),@P5 char(1),@P6 int,@P7 int',@P1=' ',@P2=' ',@P3='
+',@P4=', ',@P5=' ',@P6=1,@P7=2
 ```
 </details>
 
@@ -182,8 +182,8 @@ Microsoft Sql Server natively supports the ```Trim``` function from versions 201
 
 Version 2017 forward:
 ```c#
-//select some combination of 
-IList<Address> addresses = db.SelectMany(
+//select some combination of address fields
+IList<string> addresses = db.SelectMany(
         db.fx.Trim(dbo.Address.Line1 + " " + db.fx.IsNull(dbo.Address.Line2, "") + " " + dbo.Address.City)
     ).From(dbo.Address)
     .Execute();
@@ -194,17 +194,16 @@ IList<Address> addresses = db.SelectMany(
 
 ```sql
 exec sp_executesql N'SELECT
-	TRIM((((([dbo].[Address].[Line1] + @P1) + ISNULL([dbo].[Address].[Line2], @P2)) + @P3) + [dbo].[Address].[City]))
+	TRIM(([dbo].[Address].[Line1] + @P1 + ISNULL([dbo].[Address].[Line2], @P2) + @P3 + [dbo].[Address].[City]))
 FROM
-	[dbo].[Address]
-;',N'@P1 char(1),@P2 varchar(1),@P3 char(1)',@P1=' ',@P2='',@P3=' '
+	[dbo].[Address];',N'@P1 char(1),@P2 varchar(1),@P3 char(1)',@P1=' ',@P2='',@P3=' '
 ```
 </details>
 
 Prior to version 2017:
 ```c#
-//select some combination of 
-IList<Address> addresses = db.SelectMany(
+//select some combination of address fields (same as previous example)
+IList<string> addresses = db.SelectMany(
         db.fx.Trim(dbo.Address.Line1 + " " + db.fx.IsNull(dbo.Address.Line2, "") + " " + dbo.Address.City)
     ).From(dbo.Address)
     .Execute();
@@ -215,10 +214,9 @@ IList<Address> addresses = db.SelectMany(
 
 ```sql
 exec sp_executesql N'SELECT
-	LTRIM(RTRIM((((([dbo].[Address].[Line1] + @P1) + ISNULL([dbo].[Address].[Line2], @P2)) + @P3) + [dbo].[Address].[City])))
+	LTRIM(RTRIM(([dbo].[Address].[Line1] + @P1 + ISNULL([dbo].[Address].[Line2], @P2) + @P3 + [dbo].[Address].[City])))
 FROM
-	[dbo].[Address]
-;',N'@P1 char(1),@P2 varchar(1),@P3 char(1)',@P1=' ',@P2='',@P3=' '
+	[dbo].[Address];',N'@P1 char(1),@P2 varchar(1),@P3 char(1)',@P1=' ',@P2='',@P3=' '
 ```
 </details>
 
@@ -252,8 +250,7 @@ exec sp_executesql N'SELECT
 FROM
 	[dbo].[Person]
 WHERE
-	LEN((([dbo].[Person].[FirstName] + @P1) + [dbo].[Person].[LastName])) > @P2
-;',N'@P1 char(1),@P2 bigint',@P1=' ',@P2=10
+	LEN((([dbo].[Person].[FirstName] + @P1) + [dbo].[Person].[LastName])) > @P2;',N'@P1 char(1),@P2 bigint',@P1=' ',@P2=10
 ```
 </details>
 
@@ -287,8 +284,7 @@ exec sp_executesql N'SELECT
 FROM
 	[dbo].[Person]
 WHERE
-	PATINDEX(@P1, [dbo].[Person].[FirstName]) = @P2
-;',N'@P1 char(2),@P2 bigint',@P1='K%',@P2=1'
+	PATINDEX(@P1, [dbo].[Person].[FirstName]) = @P2;',N'@P1 char(2),@P2 bigint',@P1='K%',@P2=1'
 ```
 </details>
 
@@ -322,8 +318,7 @@ exec sp_executesql N'SELECT
 FROM
 	[dbo].[Person]
 WHERE
-	CHARINDEX(@P1, [dbo].[Person].[FirstName]) = @P2
-;',N'@P1 char(2),@P2 bigint',@P1='K',@P2=1'
+	CHARINDEX(@P1, [dbo].[Person].[FirstName]) = @P2;',N'@P1 char(2),@P2 bigint',@P1='K',@P2=1'
 ```
 </details>
 
@@ -481,8 +476,7 @@ exec sp_executesql N'SELECT TOP(1)
 FROM
 	[dbo].[PersonTotalPurchasesView]
 WHERE
-	[dbo].[PersonTotalPurchasesView].[Id] = @P1
-;',N'@P1 int',@P1=1
+	[dbo].[PersonTotalPurchasesView].[Id] = @P1;',N'@P1 int',@P1=1
 ```
 </details>
 
@@ -508,8 +502,7 @@ exec sp_executesql N'SELECT
 FROM
 	[dbo].[PersonTotalPurchasesView]
 WHERE
-	[dbo].[PersonTotalPurchasesView].[TotalAmount] > @P1
-;',N'@P1 money',@P1=$2500.0000
+	[dbo].[PersonTotalPurchasesView].[TotalAmount] > @P1;',N'@P1 money',@P1=$2500.0000
 ```
 </details>
 
@@ -537,9 +530,8 @@ FROM
 	[dbo].[Person]
 	INNER JOIN [dbo].[PersonTotalPurchasesView] ON [dbo].[Person].[Id] = [dbo].[PersonTotalPurchasesView].[Id]
 WHERE
-	[dbo].[PersonTotalPurchasesView].[TotalAmount] > @P2
-
-; SELECT @@ROWCOUNT;',N'@P1 float,@P2 money',@P1=1.1000000000000001,@P2=$2500.0000
+	[dbo].[PersonTotalPurchasesView].[TotalAmount] > @P2;
+SELECT @@ROWCOUNT;',N'@P1 float,@P2 money',@P1=1.1000000000000001,@P2=$2500.0000
 ```
 </details>
 
@@ -549,7 +541,7 @@ Using a view to delete records:
 int affectedCount = db.Delete()
     .From(dbo.Person)
     .LeftJoin(dbo.PersonTotalPurchasesView).On(dbo.Person.Id == dbo.PersonTotalPurchasesView.Id)
-    .Where(dbo.PersonTotalPurchasesView.Id == DBNull.Value)
+    .Where(dbo.PersonTotalPurchasesView.Id == dbex.Null)
     .Execute();
 ```
 
@@ -563,31 +555,39 @@ FROM
 	[dbo].[Person]
 	LEFT JOIN [dbo].[PersonTotalPurchasesView] ON [dbo].[Person].[Id] = [dbo].[PersonTotalPurchasesView].[Id]
 WHERE
-	[dbo].[PersonTotalPurchasesView].[Id] IS NULL
-
-; SELECT @@ROWCOUNT;
+	[dbo].[PersonTotalPurchasesView].[Id] IS NULL;
+SELECT @@ROWCOUNT;
 ```
 </details>
 
 ## Null Handling
-With dbExpression use the ```System.DBNull``` type instead of ```null```.  dbExpression requires clarity on types, therefore the use of ```null``` should be replaced with ```DBNull.Value``` when it is expected to produce a SQL statement with a server side ```NULL```.  This is because to the CLR, ```null``` can be just about anything, from any object to any nullable primitive.  For example, the following QueryExpression will not compile as the right side of the equality can be just about anything, and dbExpression constrains what is accepted to ensure valid SQL statements.
+With dbExpression use the helper method ```dbex.Null``` [(See dbex)](dbex#null) instead of ```null```.  dbExpression requires clarity on types, therefore the use of ```null``` should be replaced with ```dbex.Null``` when it is expected to produce a SQL statement with a server side ```NULL```.  This is because to the CLR, ```null``` can be just about anything, from any object to any nullable primitive.  For example, the following QueryExpression will not compile as the right side of the equality can be just about anything, and dbExpression constrains what is accepted to ensure valid SQL statements.
 
 ```c#
-db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == null).Execute();
+db.SelectOne<Person>()
+    .From(dbo.Person)
+    .Where(dbo.Person.LastLoginDate == null)
+    .Execute();
 ```
 
 This would cause a compilation error:  ```CS0034 Operator '==' is ambiguous on operands of type 'PersonEntity.LastLoginDateField' and '<null>'```
 
-> It is *preferable* to use ```DBNull.Value``` instead of "```null```" (or a cast operation to "```null```").  In some cases, there is no choice but to use ```DBNull.Value```, the compiler will indicate when.
+> It is *preferable* to use ```dbex.Null``` instead of "```null```" (or a cast operation to "```null```").  In some cases, there is no choice but to use ```dbex.Null```, the compiler will indicate when.
 
- While you can cast a ```null``` as a specific type, it is *preferable* to use ```DBNull.Value```.  The following expressions are both valid and produce identical SQL statements:
+ While you can cast a ```null``` as a specific type, it is *preferable* to use ```dbex.Null```.  The following expressions are both valid and produce identical SQL statements:
 
 ```c#
 //it is known that the equality comparison is to a type of DateTime? as we are casting a CLR null to DateTime?
-db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == (DateTime?)null).Execute();
+db.SelectOne<Person>()
+    .From(dbo.Person)
+    .Where(dbo.Person.LastLoginDate == (DateTime?)null)
+    .Execute();
 
-//equality comparison to DBNull.Value, which is fully understood by dbExpression
-db.SelectOne<Person>().From(dbo.Person).Where(dbo.Person.LastLoginDate == DBNull.Value).Execute();
+//equality comparison to a NullElement provided by dbex.Null, which is fully understood by dbExpression
+db.SelectOne<Person>()
+    .From(dbo.Person)
+    .Where(dbo.Person.LastLoginDate == dbex.Null)
+    .Execute();
 ```
 
 <details>
@@ -655,8 +655,7 @@ exec sp_executesql N'SELECT
 FROM
 	[dbo].[Address]
 WHERE
-	[dbo].[Address].[AddressType] = @P1
-;',N'@P1 int',@P1=2
+	[dbo].[Address].[AddressType] = @P1;',N'@P1 int',@P1=2
 ```
 </details>
 
@@ -684,8 +683,7 @@ exec sp_executesql N'SELECT
 FROM
 	[dbo].[Address]
 WHERE
-	[dbo].[Address].[AddressType] IN (@P1,@P2)
-;',N'@P1 int,@P2 int',@P1=2,@P2=1
+	[dbo].[Address].[AddressType] IN (@P1,@P2);',N'@P1 int,@P2 int',@P1=2,@P2=1
 ```
 </details>
 
@@ -710,8 +708,7 @@ SELECT
 FROM
 	[dbo].[Address]
 GROUP BY
-	[dbo].[Address].[AddressType]
-;
+	[dbo].[Address].[AddressType];
 ```
 </details>
 
@@ -731,8 +728,7 @@ IList<AddressType> address_types = db.SelectMany(
 exec sp_executesql N'SELECT
 	ISNULL([dbo].[Address].[AddressType], @P1)
 FROM
-	[dbo].[Address]
-;',N'@P1 int',@P1=2
+	[dbo].[Address];',N'@P1 int',@P1=2
 ```
 </details>
 
@@ -742,7 +738,7 @@ db.Update(
         dbo.Address.AddressType.Set(AddressType.Mailing)
     )
     .From(dbo.Address)
-    .Where(dbo.Address.AddressType == DBNull.Value)
+    .Where(dbo.Address.AddressType == dbex.Null)
     .Execute();
 ```                
 
@@ -757,9 +753,8 @@ SET
 FROM
 	[dbo].[Address]
 WHERE
-	[dbo].[Address].[AddressType] IS NULL
-
-; SELECT @@ROWCOUNT;',N'@P1 int',@P1=1
+	[dbo].[Address].[AddressType] IS NULL;
+SELECT @@ROWCOUNT;',N'@P1 int',@P1=1
 ```
 </details>
 
@@ -805,8 +800,7 @@ exec sp_executesql N'SELECT
 FROM
 	[dbo].[Purchase]
 WHERE
-	[dbo].[Purchase].[PaymentMethodType] = @P1
-;',N'@P1 varchar(20)',@P1='CreditCard'
+	[dbo].[Purchase].[PaymentMethodType] = @P1;',N'@P1 varchar(20)',@P1='CreditCard'
 ```
 
 Note that in the SQL statement the parameter value (```@P1```) used in the where clause is the string value of the ```PaymentMethodType``` enum.
@@ -838,8 +832,7 @@ SELECT
 	[dbo].[Purchase].[TotalPurchaseAmount]
 FROM
 	[sec].[Person]
-	INNER JOIN [dbo].[Purchase] ON [sec].[Person].[Id] = [dbo].[Purchase].[PersonId]
-;
+	INNER JOIN [dbo].[Purchase] ON [sec].[Person].[Id] = [dbo].[Purchase].[PersonId];
 ```
 </details>
 

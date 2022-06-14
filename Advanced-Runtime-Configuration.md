@@ -350,13 +350,13 @@ dbex.AddMsSql2019Database<NorthwindDatabase>(
             //log a message when a SELECT operation is executed
             database.Events.OnBeforeSqlStatementExecution(
                 context => logger.LogDebug("{Name} is selecting {Entity} records.", HttpContext.User.Name, context.EntityType), 
-                context => context.Expression is SelectQueryExpression //<- execute only when the expression is SELECT
+                context => context.Expression.IsSelectQueryExpression() //<- execute only when the expression is SELECT
             );
             
             //log a message when a SELECT operation is executed when dbo.Person is in the FROM clause
             database.Events.OnBeforeSqlStatementExecution(
                 context => logger.LogDebug("dbExpression is selecting {nameof(Person)} records."),
-                context => context.Expression is SelectQueryExpression select && select.BaseEntity is PersonEntity //<- execute only when the expression is SELECT and the FROM is dbo.Person
+                context => context.Expression.IsSelectQueryExpression() && (context.Expression as SelectQueryExpression)?.From is PersonEntity //<- execute only when the expression is SELECT and the FROM is dbo.Person.  context.Expression may be a SelectSetQueryExpression, so using null coalescing
             );
         });
     }

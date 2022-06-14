@@ -1,4 +1,5 @@
 This section covers utility methods available in ```dbex```:
+* [dbex.Null](#null)
 * [dbex.Coerce](#coerce)
 * [dbex.Alias](#alias)
 * [dbex.GetDefaultMappingFor](#get-default-mapping-for)
@@ -8,6 +9,34 @@ This section covers utility methods available in ```dbex```:
 .NET CLR languages and SQL have an inherent [impedance mismatch](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) as each were designed for completely different use cases.  While dbExpression aims to make compiled code resemble SQL as closely as possible, some differences require the use of utility methods to help bridge the impedance mismatch as much as possible.  With this, dbExpression exposes a ```dbex``` static utility class.
 
 > ```dbex``` provides utilities to bridge the differences between .NET CLR languages and SQL
+
+<a name="null">
+
+## dbex.Null
+</a>
+
+The helper method ```dbex.Null``` creates an expression to be used anywhere a ```null``` is needed.  dbExpression requires clarity on types, so ```dbex.Null``` should be used instead of  ```null``` when it is expected to produce a SQL statement with a server side ```NULL```.  
+
+```c#
+DateTime? value = db.SelectOne(
+    db.fx.DateAdd(DateParts.Year, 1, db.fx.Cast(dbo.Person.CreditLimit).AsDateTime())
+).From(dbo.Person)
+.Where(dbo.Person.CreditLimit == dbex.Null)
+.Execute();
+
+```
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT TOP(1)
+	DATEADD(year, @P1, CAST([dbo].[Person].[CreditLimit] AS DateTime))
+FROM
+	[dbo].[Person]
+WHERE
+	[dbo].[Person].[CreditLimit] IS NULL;',N'@P1 int',@P1=1
+```
+</details>
 
 <a name="coerce">
 
@@ -25,7 +54,7 @@ The resulting data type is just as expected.  But if the QueryExpression is logi
 ```c#
 DateTime? birthDate = db.SelectOne(dbo.Person.BirthDate)
     .From(dbo.Person)
-    .Where(dbo.Person.BirthDate != DBNull.Value)
+    .Where(dbo.Person.BirthDate != dbex.Null)
     .Execute();
 ```
 Note that we added a ```Where``` predicate that specifies the birth date can't be null.  But our return type is still ```DateTime?```.  This works, but we would like the return type to be the non-nullable version; i.e. ```DateTime```.  The reason it returns the nullable version is there is no correlation (and really can't be) between any ```Where``` predicates or ```Join``` conditions and the inferred return type.  So, the response could be handled in this way:
@@ -33,7 +62,7 @@ Note that we added a ```Where``` predicate that specifies the birth date can't b
 ```c#
 DateTime? nullableBirthDate = db.SelectOne(dbo.Person.BirthDate)
     .From(dbo.Person)
-    .Where(dbo.Person.BirthDate != DBNull.Value)
+    .Where(dbo.Person.BirthDate != dbex.Null)
     .Execute();
     
 DateTime birthDate = nullableBirthDate.Value;
@@ -42,7 +71,7 @@ But this is less than ideal.  To account for this, dbExpression exposes a ```Coe
 ```c#
 DateTime birthDate = db.SelectOne(dbex.Coerce(dbo.Person.BirthDate))
     .From(dbo.Person)
-    .Where(dbo.Person.BirthDate != DBNull.Value)
+    .Where(dbo.Person.BirthDate != dbex.Null)
     .Execute();
 ```
 
@@ -93,8 +122,7 @@ SELECT
 	[dbo].[Person].[DateCreated],
 	[dbo].[Person].[DateUpdated]
 FROM
-	[dbo].[Person]
-;
+	[dbo].[Person];
 ```
 </details>
 
@@ -170,8 +198,7 @@ FROM
 	LEFT JOIN [dbo].[Person_Address] ON [dbo].[Person].[Id] = [dbo].[Person_Address].[PersonId]
 	LEFT JOIN [dbo].[Address] ON [dbo].[Person_Address].[AddressId] = [dbo].[Address].[Id]
 	AND
-	[dbo].[Address].[AddressType] = @P1
-;',N'@P1 int',@P1=1
+	[dbo].[Address].[AddressType] = @P1;',N'@P1 int',@P1=1
 ```
 </details>
 
@@ -268,8 +295,7 @@ SELECT
 	[dbo].[Purchase].[PurchaseDate]
 FROM
 	[dbo].[Person]
-	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
-;
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId];
 ```
 </details>
 
@@ -305,8 +331,7 @@ SELECT
 	[dbo].[Purchase].[PurchaseDate]
 FROM
 	[dbo].[Person]
-	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
-;
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId];
 ```
 </details>
 
@@ -341,8 +366,7 @@ SELECT
 	[dbo].[Purchase].[PurchaseDate]
 FROM
 	[dbo].[Person]
-	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
-;
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId];
 ```
 </details>
 
@@ -406,8 +430,7 @@ SELECT
 	[dbo].[Purchase].[DateUpdated] AS [Purchase_DateUpdated]
 FROM
 	[dbo].[Person]
-	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
-;
+	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId];
 ```
 </details>
 
@@ -462,9 +485,8 @@ SET
 FROM
 	[dbo].[Person]
 WHERE
-	[dbo].[Person].[Id] = @P3
-
-; SELECT @@ROWCOUNT;',N'@P1 int,@P2 int,@P3 int',@P1=5000,@P2=2021,@P3=1
+	[dbo].[Person].[Id] = @P3;
+SELECT @@ROWCOUNT;',N'@P1 int,@P2 int,@P3 int',@P1=5000,@P2=2021,@P3=1
 ```
 </details>
 

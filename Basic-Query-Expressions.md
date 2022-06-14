@@ -10,6 +10,7 @@ This section details how to fluently build strongly-typed QueryExpressions for e
 * [In Clause](#in-clause)
 * [Top](#top)
 * [Offset and Limit (Pagination)](#offset-and-limit-pagination)
+* [Union and Union All](#union-and-union-all)
 
 Each example demonstrates the QueryExpression and the assembled SQL statement.
 
@@ -241,9 +242,8 @@ SET
 FROM
     [dbo].[Product]
 WHERE
-    [dbo].[Product].[ProductCategoryType] = @P2
-
-; SELECT @@ROWCOUNT;',N'@P1 float,@P2 int',@P1=1.1000000000000001,@P2=3
+    [dbo].[Product].[ProductCategoryType] = @P2;
+SELECT @@ROWCOUNT;',N'@P1 float,@P2 int',@P1=1.1000000000000001,@P2=3
 ```
 </details>
 
@@ -397,7 +397,7 @@ var lucy = new Person()
     LastLoginDate = null,
 };
 
-db.InsertMany(sally, linus, lucy).Into(dbo.Person).Execute(); }).Into(dbo.Person).Execute();
+db.InsertMany(sally, linus, lucy).Into(dbo.Person).Execute();
 
 //all properties based on identity column specifications, default constraints or computed columns 
 //will be populated on execution.
@@ -410,9 +410,9 @@ db.InsertMany(sally, linus, lucy).Into(dbo.Person).Execute(); }).Into(dbo.Person
 exec sp_executesql N'SET NOCOUNT ON;
 MERGE [dbo].[Person] USING (
 VALUES
-	(@P1, @P2, @P3, @P4, @P5, @P6, @P7, @P8, 0), 
-	(@P9, @P10, @P11, @P12, @P5, @P6, @P13, @P14, 1), 
-	(@P15, @P10, @P16, @P4, @P5, @P6, @P17, @P18, 2)
+	(@P1, @P2, @P3, @P4, @P5, @P6, @P7, NULL, 0), 
+	(@P8, @P9, @P10, @P11, @P5, @P6, @P12, NULL, 1), 
+	(@P13, @P14, @P15, @P16, @P5, @P6, @P17, NULL, 2)
 ) AS [__values] (
 	[FirstName], 
 	[LastName], 
@@ -422,7 +422,7 @@ VALUES
 	[YearOfLastCreditLimitReview], 
 	[RegistrationDate], 
 	[LastLoginDate], 
-	[ordinal]
+	[__ordinal]
 ) ON 1 != 1
 WHEN NOT MATCHED THEN
 INSERT (
@@ -445,24 +445,18 @@ INSERT (
 	[__values].[LastLoginDate]
 )
 OUTPUT
-	__values.[ordinal], 
-	INSERTED.[Id], 
-	INSERTED.[FirstName], 
-	INSERTED.[LastName], 
-	INSERTED.[BirthDate], 
-	INSERTED.[GenderType], 
-	INSERTED.[CreditLimit], 
-	INSERTED.[YearOfLastCreditLimitReview], 
-	INSERTED.[RegistrationDate], 
-	INSERTED.[LastLoginDate], 
-	INSERTED.[DateCreated], 
-	INSERTED.[DateUpdated];',N'@P1 varchar(20),@P2 varchar(20),@P3 date,@P4 int,
-	@P5 int,@P6 int,@P7 datetimeoffset(7),@P8 datetimeoffset(7),@P9 varchar(20),
-	@P10 varchar(20),@P11 date,@P12 int,@P13 datetimeoffset(7),@P14 datetimeoffset(7),
-	@P15 varchar(20),@P16 date,@P17 datetimeoffset(7),@P18 datetimeoffset(7)',
-	@P1='Sally',@P2='Brown',@P3='1959-05-26',@P4=2,@P5=42000,@P6=2021,@P7='2021-02-25 10:52:43.7210927 -06:00',@P8=NULL,
-	@P9='Linus',@P10='van Pelt',@P11='1952-07-14',@P12=1,@P13='2021-02-25 10:52:43.7211017 -06:00',@P14=NULL,
-	@P15='Lucy',@P16='1952-03-03',@P17='2021-02-25 10:52:43.7211025 -06:00',@P18=NULL
+	[__values].[__ordinal], 
+	[inserted].[Id], 
+	[inserted].[FirstName], 
+	[inserted].[LastName], 
+	[inserted].[BirthDate], 
+	[inserted].[GenderType], 
+	[inserted].[CreditLimit], 
+	[inserted].[YearOfLastCreditLimitReview], 
+	[inserted].[RegistrationDate], 
+	[inserted].[LastLoginDate], 
+	[inserted].[DateCreated], 
+	[inserted].[DateUpdated];',N'@P1 varchar(20),@P2 varchar(20),@P3 date,@P4 int,@P5 int,@P6 int,@P7 datetimeoffset(7),@P8 varchar(20),@P9 varchar(20),@P10 date,@P11 int,@P12 datetimeoffset(7),@P13 varchar(20),@P14 varchar(20),@P15 date,@P16 int,@P17 datetimeoffset(7)',@P1='Sally',@P2='Brown',@P3='1959-05-26',@P4=2,@P5=42000,@P6=2021,@P7='2022-06-10 10:23:59.1748700 -05:00',@P8='Linus',@P9='van Pelt',@P10='1952-07-14',@P11=1,@P12='2022-06-10 10:23:59.1750456 -05:00',@P13='Lucy',@P14='Van Pelt',@P15='1952-03-03',@P16=2,@P17='2022-06-10 10:23:59.1750510 -05:00'
 ```
 </details>
 
@@ -480,7 +474,7 @@ dbExpression supports the following join types in QueryExpressions:
 IList<Person> people = db.SelectMany<Person>()
     .From(dbo.Person)
     .LeftJoin(dbo.PersonAddress).On(dbo.PersonAddress.PersonId == dbo.Person.Id)
-    .Where(dbo.PersonAddress.Id == DBNull.Value)
+    .Where(dbo.PersonAddress.Id == dbex.Null)
     .Execute();
 ```
 
@@ -988,3 +982,174 @@ ORDER BY
 ```
 </details>
 
+## Union and Union All
+
+Use the ```Union``` and ```Union All``` methods while composing a QueryExpression to append 
+multiple select statements and return a single rowset.
+
+```c#
+IList<dynamic> results = db.SelectMany(
+            dbo.Person.Id,
+            dbo.Person.FirstName,
+            dbo.Person.LastName
+        )
+        .From(dbo.Person)
+        .Union()
+        .SelectMany(
+            dbo.Address.Id,
+            dbo.Address.Line1,
+            dbo.Address.Line2
+        )
+        .From(dbo.Address);
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName]
+FROM
+	[dbo].[Person]
+UNION
+SELECT
+	[dbo].[Address].[Id],
+	[dbo].[Address].[Line1],
+	[dbo].[Address].[Line2]
+FROM
+	[dbo].[Address];
+```
+</details>
+
+```c#
+IList<dynamic> results = db.SelectMany(
+            dbo.Person.Id,
+            dbo.Person.FirstName,
+            dbo.Person.LastName
+        )
+        .From(dbo.Person)
+        .UnionAll()
+        .SelectMany(
+            dbo.Address.Id,
+            dbo.Address.Line1,
+            dbo.Address.Line2
+        )
+        .From(dbo.Address);
+```
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+SELECT
+	[dbo].[Person].[Id],
+	[dbo].[Person].[FirstName],
+	[dbo].[Person].[LastName]
+FROM
+	[dbo].[Person]
+UNION ALL
+SELECT
+	[dbo].[Address].[Id],
+	[dbo].[Address].[Line1],
+	[dbo].[Address].[Line2]
+FROM
+	[dbo].[Address];
+```
+</details>
+
+*Union* and *Union All* can be used in conjunction with other database functions, grouping, ordering, etc.  For example, the following pivots data using different database functions,  and aggregation, finally ordering the result set (purely for example, we know there's a better way):
+
+```c#
+IList<dynamic> results = db.SelectMany(
+            dbex.Alias<string>("Pivot", "State"),
+            db.fx.Sum(("Pivot", "ShippingCount")).As("Shipping"),
+            db.fx.Sum(("Pivot", "MailingCount")).As("Mailing"),
+            db.fx.Sum(("Pivot", "BillingCount")).As("Billing")
+        ).From(
+            db.SelectMany(
+                dbo.Address.State,
+                db.fx.Count().As("ShippingCount"),
+                dbex.Null.As("MailingCount"),
+                dbex.Null.As("BillingCount")
+            ).From(dbo.Address)
+            .Where(dbo.Address.AddressType == AddressType.Shipping)
+            .GroupBy(dbo.Address.State)
+            .UnionAll()
+            .SelectMany(
+                dbo.Address.State,
+                dbex.Null,
+                db.fx.Count(),
+                dbex.Null
+            ).From(dbo.Address)
+            .Where(dbo.Address.AddressType == AddressType.Mailing)
+            .GroupBy(dbo.Address.State)
+            .UnionAll()
+            .SelectMany(
+                dbo.Address.State,
+                dbex.Null,                        
+                dbex.Null,
+                db.fx.Count()
+            ).From(dbo.Address)
+            .Where(dbo.Address.AddressType == AddressType.Billing)
+            .GroupBy(dbo.Address.State)
+        ).As("Pivot")
+        .GroupBy(dbex.Alias("Pivot", "State"))
+        .OrderBy(dbex.Alias("Pivot", "State"));
+```
+Note the use of tuples to define the alias in the outer select clause's *Sum* function.  This requires an additional namespace in a using statement ```HatTrick.DbEx.Sql.Builder.Alias```, see [Aliasing](#composition-with-other-elements) for more details.
+
+<details>
+<summary>SQL statement</summary>
+
+```sql
+exec sp_executesql N'SELECT
+	[Pivot].[State],
+	SUM([Pivot].[ShippingCount]) AS [Shipping],
+	SUM([Pivot].[MailingCount]) AS [Mailing],
+	SUM([Pivot].[BillingCount]) AS [Billing]
+FROM
+(
+	SELECT
+		[dbo].[Address].[State],
+		COUNT(@P1) AS [ShippingCount],
+		NULL AS [MailingCount],
+		NULL AS [BillingCount]
+	FROM
+		[dbo].[Address]
+	WHERE
+		[dbo].[Address].[AddressType] = @P2
+	GROUP BY
+		[dbo].[Address].[State]
+	UNION ALL
+	SELECT
+		[dbo].[Address].[State],
+		NULL,
+		COUNT(@P3),
+		NULL
+	FROM
+		[dbo].[Address]
+	WHERE
+		[dbo].[Address].[AddressType] = @P4
+	GROUP BY
+		[dbo].[Address].[State]
+	UNION ALL
+	SELECT
+		[dbo].[Address].[State],
+		NULL,
+		NULL,
+		COUNT(@P5)
+	FROM
+		[dbo].[Address]
+	WHERE
+		[dbo].[Address].[AddressType] = @P6
+	GROUP BY
+		[dbo].[Address].[State]
+) AS [Pivot]
+GROUP BY
+	[Pivot].[State]
+ORDER BY
+	[Pivot].[State] ASC;',N'@P1 nchar(1),@P2 int,@P3 nchar(1),@P4 int,@P5 nchar(1),@P6 int',@P1=N'*',@P2=0,@P3=N'*',@P4=1,@P5=N'*',@P6=2
+```
+</details>

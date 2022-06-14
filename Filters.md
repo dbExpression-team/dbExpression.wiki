@@ -106,8 +106,7 @@ exec sp_executesql N'SELECT TOP(1)
 FROM
 	[dbo].[Person]
 WHERE
-	[dbo].[Person].[Id] = @P1
-;',N'@P1 int',@P1=1
+	[dbo].[Person].[Id] = @P1;',N'@P1 int',@P1=1
 ```
 </details>
 
@@ -139,8 +138,7 @@ exec sp_executesql N'SELECT
 FROM
 	[dbo].[Person]
 WHERE
-	[dbo].[Person].[LastLoginDate] > @P1
-;',N'@P1 datetimeoffset(7)',@P1='2021-04-14 00:00:00 -05:00'
+	[dbo].[Person].[LastLoginDate] > @P1;',N'@P1 datetimeoffset(7)',@P1='2021-04-14 00:00:00 -05:00'
 ```
 </details>
 
@@ -171,8 +169,7 @@ exec sp_executesql N'SELECT
 FROM
 	[dbo].[Person]
 WHERE
-	[dbo].[Person].[LastName] = @P1
-;',N'@P1 varchar(20)',@P1='Cartman'
+	[dbo].[Person].[LastName] = @P1;',N'@P1 varchar(20)',@P1='Cartman'
 ```
 </details>
 
@@ -203,7 +200,7 @@ SELECT
 FROM
 	[dbo].[Person]
 WHERE
-	[dbo].[Person].[FirstName] = [dbo].[Person].[LastName]
+	[dbo].[Person].[FirstName] = [dbo].[Person].[LastName];
 ```
 </details>
 
@@ -240,8 +237,7 @@ FROM
 WHERE
 	[dbo].[Person].[YearOfLastCreditLimitReview] > @P1
 	AND
-	[dbo].[Person].[CreditLimit] >= @P2
-;',N'@P1 int,@P2 int',@P1=2020,@P2=25000
+	[dbo].[Person].[CreditLimit] >= @P2;',N'@P1 int,@P2 int',@P1=2020,@P2=25000
 ```
 </details>
 
@@ -286,8 +282,7 @@ WHERE
 		[dbo].[Person].[LastName] = @P2
 	)
 	OR
-	[dbo].[Person].[LastName] = @P3
-;',N'@P1 varchar(20),@P2 varchar(20),@P3 varchar(20)',@P1='Broflovski',@P2='Cartman',@P3='McCormick'
+	[dbo].[Person].[LastName] = @P3;',N'@P1 varchar(20),@P2 varchar(20),@P3 varchar(20)',@P1='Broflovski',@P2='Cartman',@P3='McCormick'
 ```
 </details>
 
@@ -314,8 +309,7 @@ FROM
 	[dbo].[Person]
 	INNER JOIN [dbo].[Purchase] ON [dbo].[Person].[Id] = [dbo].[Purchase].[PersonId]
 GROUP BY
-	[dbo].[Person].[Id]
-;
+	[dbo].[Person].[Id];
 ```
 </details>
 
@@ -347,8 +341,7 @@ FROM
 	INNER JOIN [dbo].[Person_Address] ON [dbo].[Person].[Id] = [dbo].[Person_Address].[PersonId]
 	INNER JOIN [dbo].[Address] ON [dbo].[Person_Address].[AddressId] = [dbo].[Address].[Id]
 	AND
-	[dbo].[Address].[AddressType] = @P1
-;',N'@P1 int',@P1=1
+	[dbo].[Address].[AddressType] = @P1;',N'@P1 int',@P1=1
 ```
 </details>
 
@@ -378,8 +371,7 @@ FROM
 GROUP BY
 	[dbo].[Person].[LastName]
 HAVING
-	COUNT([dbo].[Person].[Id]) > @P1
-;',N'@P1 int',@P1=1
+	COUNT([dbo].[Person].[Id]) > @P1;',N'@P1 int',@P1=1
 ```
 </details>
 
@@ -420,8 +412,7 @@ exec sp_executesql N'SELECT
 FROM
 	[dbo].[Product]
 WHERE
-	(([dbo].[Product].[Quantity] * [dbo].[Product].[ListPrice]) - ([dbo].[Product].[Quantity] * [dbo].[Product].[Price])) > @P1
-;',N'@P1 float',@P1=1000
+	(([dbo].[Product].[Quantity] * [dbo].[Product].[ListPrice]) - ([dbo].[Product].[Quantity] * [dbo].[Product].[Price])) > @P1;',N'@P1 float',@P1=1000
 ```
 </details>
 
@@ -448,8 +439,7 @@ FROM
 	[dbo].[PurchaseLine]
 	INNER JOIN [dbo].[Purchase] ON [dbo].[PurchaseLine].[PurchaseId] = [dbo].[Purchase].[Id]
 	AND
-	[dbo].[Purchase].[TotalPurchaseAmount] > @P1
-;',N'@P1 money',@P1=$100.0000
+	[dbo].[Purchase].[TotalPurchaseAmount] > @P1;',N'@P1 money',@P1=$100.0000
 ```
 </details>
 
@@ -478,7 +468,6 @@ FROM
 GROUP BY
 	[dbo].[Purchase].[OrderNumber]
 HAVING
-	SUM([dbo].[PurchaseLine].[PurchasePrice]) > @P1
-;',N'@P1 decimal(3,0)',@P1=100
+	SUM([dbo].[PurchaseLine].[PurchasePrice]) > @P1;',N'@P1 decimal(3,0)',@P1=100
 ```
 </details>

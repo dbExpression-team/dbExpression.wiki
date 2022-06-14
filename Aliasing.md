@@ -45,8 +45,7 @@ SELECT
 	[dbo].[Purchase].[TotalPurchaseAmount]
 FROM
 	[dbo].[Purchase]
-	INNER JOIN [dbo].[Person] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id]
-;
+	INNER JOIN [dbo].[Person] ON [dbo].[Purchase].[PersonId] = [dbo].[Person].[Id];
 ```
 </details>
 
@@ -94,8 +93,7 @@ SELECT
 	[secure].[SSN] AS [SocialSecurityNumber]
 FROM
 	[dbo].[Person]
-	INNER JOIN [sec].[Person] AS [secure] ON [dbo].[Person].[Id] = [secure].[Id]
-;
+	INNER JOIN [sec].[Person] AS [secure] ON [dbo].[Person].[Id] = [secure].[Id];
 ```
 </details>
 
@@ -290,8 +288,7 @@ ORDER BY
 	[dbo].[Person].[LastName] ASC
 	,[dbo].[Person].[FirstName] ASC
 	,[vips].[PurchaseYear] ASC
-	,[vips].[PurchaseCount] DESC
-;',N'@P1 char(1),@P2 int,@P3 int',@P1=' ',@P2=3,@P3=2019
+	,[vips].[PurchaseCount] DESC;',N'@P1 char(1),@P2 int,@P3 int',@P1=' ',@P2=3,@P3=2019
 
 ```
 </details>
@@ -299,7 +296,7 @@ ORDER BY
 ### Composition With Other Elements
 When using aliased fields with other elements like functions, you can use the ```dbex.Alias``` helper, but in most cases you can use a tuple representing the alias to improve readability.  Database functions accepting tuples that represent derived tables have been implemented as extension methods and are in a different namespace than the core methods of the database functions.  Use the namespaces ```HatTrick.DbEx.Sql.Expression.Alias``` and ```HatTrick.DbEx.MsSql.Expression.Alias``` to access database functions that accept tuples.  Implementation as extension methods was chosen as it is not common to use derived tables that require aliasing.  Having all of the methods signatures that accept tuples mixed in with the core method signatures heavily polluted the method overload list for some database functions.  So, using tuples for aliasing with functions is an "opt-in" feature via using statements.  
 
-> Database functions accepting tuples that represent derived tables have been implemented as extension methods and are in a different namespace than the base methods of the database functions.  Use the namespaces ```HatTrick.DbEx.Sql.Expression.Alias``` and ```HatTrick.DbEx.MsSql.Expression.Alias``` to access method signatures for database functions that accept tuples.
+> Database functions accepting tuples that represent derived tables have been implemented as extension methods and are in a different namespace than the base methods of the database functions.  Use the namespaces ```HatTrick.DbEx.Sql.Builder.Alias``` and ```HatTrick.DbEx.MsSql.Builder.Alias``` to access method signatures for database functions that accept tuples.
 
 The following example uses a tuple with the ```IsNull``` function:
 
@@ -348,8 +345,7 @@ FROM
 		GROUP BY
 			[dbo].[Person_Address].[PersonId],
 			[dbo].[Address].[AddressType]
-	) AS [Address] ON [dbo].[Person].[Id] = [Address].[PersonId]
-;',N'@P1 bigint,@P2 char(1)',@P1=0,@P2='*'
+	) AS [Address] ON [dbo].[Person].[Id] = [Address].[PersonId];',N'@P1 bigint,@P2 char(1)',@P1=0,@P2='*'
 
 ```
 </details>
