@@ -55,6 +55,7 @@
 * [Execution without Returning Data](StoredProcedures#execution-without-returning-data)
 
 ### [Utilities](dbex)
+* [dbex.Null](dbex#null)
 * [dbex.Coerce](dbex#coerce)
 * [dbex.Alias](dbex#alias)
 * [dbex.GetDefaultMappingFor](dbex#default-mapping-for-entities)
