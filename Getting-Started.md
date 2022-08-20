@@ -34,7 +34,9 @@ Ensure the ***Copy to Output Directory* property of *appsettings.json*** file is
 1. Install [Microsoft.Extensions.Configuration.Json](https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Json) package so the app can read from the *appsettings.json* file:
  
     ```PM> Install-Package Microsoft.Extensions.Configuration.Json```
-
+2. Install [Microsoft.Extensions.DependencyInjection](https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection) package so dbExpression has a service collection/provider for its services:
+ 
+    ```PM> Install-Package Microsoft.Extensions.DependencyInjection```
 
 ## Install dbExpression
  1. Install the [dbExpression CLI tool](https://www.nuget.org/packages/HatTrick.DbEx.Tools) into the *global* space:
@@ -84,7 +86,7 @@ Once you have the *dbex.config.json* file, run the dbExpression CLI ```gen``` co
 dbExpression uses the scaffolded code to enable fluent composition of SQL queries specific to your application's domain.  Some dbExpression nomenclature we'll use throughout the docs:
 
 * **Database Accessor** - The root accessor class for building SQL queries.
-* **Query Type** - The type of query executed against the database (methods correlate to one of SELECT, INSERT, UPDATE, and DELETE).
+* **Query Type** - The type of query executed against the database (methods correlate to one of SELECT, INSERT, UPDATE, DELETE, or Stored Procedure).
 * **Entities** - Data package classes (plain old class objects) that represent the tables and views within your target database.
 * **Schema Accessors** - Classes that represent each schema in your target database.
 * **Entity Accessors** - Classes that represent the tables and views within each of your schemas.
@@ -102,14 +104,17 @@ A few more and we're ready to configure your application and write some queries:
 ## Configure your application
 dbExpression requires minimal application startup configuration to operate.  Configuration of a database for use in your application starts with a Microsoft SQL Server version specific method and only requires a connection string so it can connect to your target database to execute SQL statements.
 
-Replace the code in your ```Program.cs``` file in the *SimpleConsole* application to the following:
+>While dbExpression can operate "out of the box" using default implementations of factories/services, it still requires minimal runtime configuration to function. At a minimum, it needs a connection string and the runtime version of Microsoft SQL Server.
+
+Replace the code in your ```Program.cs``` file in the *SimpleConsole* application with the following:
 ```c#
 using HatTrick.DbEx.MsSql.Configuration;
-using HatTrick.DbEx.Sql.Configuration;
+using HatTrick.DbEx.Sql;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using SimpleConsole.DataService;
-using SimpleConsole.dboDataService;
 using SimpleConsole.dboData;
+using SimpleConsole.dboDataService;
 
 #nullable enable
 
@@ -117,23 +122,29 @@ var config = new ConfigurationBuilder()
     .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
     .Build();
 
-dbExpression.Configure(
+var services = new ServiceCollection();
+services.AddDbExpression(
     dbex => dbex.AddMsSql2019Database<SimpleConsoleDb>(
         database => database.ConnectionString.Use(config.GetConnectionString("Default"))
     )
 );
+var provider = services.BuildServiceProvider();
+provider.UseStaticRuntimeFor<SimpleConsoleDb>();
 ```
-With this, startup uses the static ```dbExpression``` class to configure the *SimpleConsoleDb* database.  dbExpression is configured to execute SQL statements against Microsoft SQL Server version 2019 and will use the connection string named 'Default' from the *appsettings.json* file.  dbExpression supports dependency injection using an [additional nuget package](https://www.nuget.org/packages/HatTrick.DbEx.MsSql.Extensions.DependencyInjection), see the [Dependency Injection](Dependency-Injection) section for more information.
+With this, startup creates a ```ServiceCollection``` to register required ```dbExpression``` services for the  *SimpleConsoleDb* database.  dbExpression is configured to execute SQL statements against Microsoft SQL Server version 2019 and will use the connection string named 'Default' from the *appsettings.json* file.
 
 Typically for dbExpression startup configuration, you'll need these using statements:
-* ```HatTrick.DbEx.Sql``` - dbExpression classes and extension methods to execute QueryExpressions.
-* ```HatTrick.DbEx.Sql.Configuration``` - contains the static ```dbExpression``` class, used to begin fluent configuration of dbExpression.
+* ```Microsoft.Extensions.Configuration``` - to read configuration files.
+* ```Microsoft.Extensions.DependencyInjection``` - namepace containing the ```AddDbExpression()``` extension method to register database services.
 * ```HatTrick.DbEx.MsSql.Configuration``` - enables fluent configuration of dbExpression for use with one or more Microsoft SQL Server databases.
 * ```SimpleConsole.DataService``` - the namespace (created through scaffolding) that contains the *database accessor* to fluently build QueryExpressions for the *SimpleConsoleDb* database.
 * ```SimpleConsole.dboData``` - the namespace (created through scaffolding) containing the entities representing the tables and views in the *dbo* schema in the database (your scaffolded code in this namespace should contain a single entity - *Person*).
 * ```SimpleConsole.dboDataService``` - the namespace (created through scaffolding) that contains all *schema accessor* classes to fluently build QueryExpressions for entities in the *dbo* schema.
 
-See the [Advanced Runtime Configuration](Advanced-Runtime-Configuration) section for instructions and usage examples of all runtime configuration options.  Configuration has slightly different characteristics when running in an environment that uses dependency injection (see the [Dependency Injection](Dependency-Injection) section for discussion on configuring dbExpression with Microsoft's Dependency Injection).
+And to use use a static database accessor (we're using it for this walk-thru):
+* ```HatTrick.DbEx.Sql``` - namespace containing the ```UseStaticRuntimeFor<T>()``` extension method, which opts-in to using ```dbExpression``` statically.
+
+See the [Advanced Runtime Configuration](Advanced-Runtime-Configuration) section for instructions and usage examples of all runtime configuration options.
 
 ## Execute a Query
 To execute a QueryExpression, simply add the ```Execute``` or ```ExecuteAsync``` method to the QueryExpression:
@@ -143,11 +154,12 @@ To execute a QueryExpression, simply add the ```Execute``` or ```ExecuteAsync```
 Let's provide some additional code after the existing configuration code to insert and select from the *Person* table:
 ```c#
 using HatTrick.DbEx.MsSql.Configuration;
-using HatTrick.DbEx.Sql.Configuration;
+using HatTrick.DbEx.Sql;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using SimpleConsole.DataService;
-using SimpleConsole.dboDataService;
 using SimpleConsole.dboData;
+using SimpleConsole.dboDataService;
 
 #nullable enable
 
@@ -155,47 +167,42 @@ var config = new ConfigurationBuilder()
     .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
     .Build();
 
-dbExpression.Configure(
+var services = new ServiceCollection();
+services.AddDbExpression(
     dbex => dbex.AddMsSql2019Database<SimpleConsoleDb>(
         database => database.ConnectionString.Use(config.GetConnectionString("Default"))
     )
 );
+var provider = services.BuildServiceProvider();
+provider.UseStaticRuntimeFor<SimpleConsoleDb>();
 
-Person charlieBrown;
-
-void InsertAPerson() 
+//initialize a Person entity with attributes of Charlie Brown
+Person person = new()
 {
-    charlieBrown = new Person
-    {
-        FirstName = "Charlie",
-        LastName = "Brown",
-        BirthDate = new DateTime(1959, 6, 15)
-    };
-
-    db.Insert(charlieBrown)
-        .Into(dbo.Person)
-        .Execute();
+    FirstName = "Charlie",
+    LastName = "Brown",
+    BirthDate = new DateTime(1959, 6, 15)
 };
 
-void SelectAPerson() 
+//add Charlie Brown to the SimpleConsoleDb database
+db.Insert(person)
+    .Into(dbo.Person)
+    .Execute();
+
+//read Charlie Brown from the database
+Person? charlieBrown = db.SelectOne<Person>()
+    .From(dbo.Person)
+    .Where(dbo.Person.Id == person.Id)
+    .Execute();
+
+if (charlieBrown is null)
 {
-    Person? person = db.SelectOne<Person>()
-        .From(dbo.Person)
-        .Where(dbo.Person.Id == charlieBrown.Id)
-        .Execute();
-
-    if (person is null)
-    {
-        Console.WriteLine($"Uh-oh!, {charlieBrown.FirstName} {charlieBrown.LastName} was not found.");
-    }
-    else
-    {
-        Console.WriteLine($"{person.FirstName} {person.LastName} was born on {person.BirthDate?.ToShortDateString()}.");
-    }
-};
-
-InsertAPerson();
-SelectAPerson();
+    Console.WriteLine($"Uh-oh!, {person.FirstName} {person.LastName} was not found.");
+}
+else
+{
+    Console.WriteLine($"{charlieBrown.FirstName} {charlieBrown.LastName} was born on {charlieBrown.BirthDate?.ToShortDateString()}.");
+}
 
 Console.Read();
 ```
@@ -208,6 +215,9 @@ Charlie Brown was born on 6/15/1959.
 ```
 
 You have successfully written and executed a couple of queries using dbExpression!  Refer back to this section at any time and adapt these steps to your environment to start using dbExpression.
+
+## ASP.NET
+dbExpression works out of the box with ASP.NET Core.  If you need to use dbExpression statically (use your db accessor statically instead of using dependency injection), you will need an [additional dbExpression NuGet package](https://www.nuget.org/packages/HatTrick.DbEx.MsSql.Extensions.DependencyInjection).  See [dependency injection](./Dependency-Injection) for more discussion.
 
 ## Sync vs Async Execution
 All dbExpression execution methods are exposed in synchronous and asynchronous variations.  To avoid duplication, all examples will be presented with the synchronous API option.  Switching any example from sync to async is as simple as changing the ending ```Execute``` to ```ExecuteAsync```:

@@ -1,9 +1,11 @@
-dbExpression scaffolding is a code generation process with the dbExpression dotnet CLI tool.  The scaffolding process generates a thin layer of code that provides the foundation or 'scaffolding' required to compose and execute QueryExpressions.  Provided a simple json config file, the ```dbex gen``` command of the CLI tool does the following:
+dbExpression scaffolding is a code generation process with the dbExpression dotnet CLI tool.  The scaffolding process generates a thin layer of code that provides the foundation, or 'scaffolding', required to compose and execute QueryExpressions.  Provided a simple json config file, the ```dbex gen``` command of the CLI tool does the following:
 * Connects to your target database
 * Extracts the full schema model
 * Validates basic configuration requirements
 * Applies configured model overrides 
 * Generates the source code scaffolding into your target project
+
+> Scaffold configuration uses a "last one wins strategy".  Any subsequent configuration provided for the *same path* will **OVERWRITE** the configuration provided previously for the *same path* - configuration is **NOT MERGED**.
 
 Following is an example *dbex.config.json* file (there may be more here than you will ever need)
 ```js

@@ -7,6 +7,7 @@
 * [Scaffolding](Getting-Started#scaffolding)
 * [Configure your application](Getting-Started#configure-your-application)
 * [Execute a Query](Getting-Started#execute-a-query)
+* [ASP.NET](Getting-Started#aspnet)
 * [Sync and Async Execution](Getting-Started#sync-vs-async-execution)
 
 ### [Basic Queries](Basic-Query-Expressions)
@@ -94,5 +95,6 @@
 * [Stored Procedures](Query-Execution-Pipelines#stored-procedure-execution-pipeline)
 
 ### [Dependency Injection](Dependency-Injection)
+### [Logging](Logging)
 
 

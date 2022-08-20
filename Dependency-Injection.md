@@ -1,47 +1,36 @@
-dbExpression supports runtime configuration using dependency injection via the NuGet package [HatTrick.DbEx.MsSql.Extensions.DependencyInjection](https://www.nuget.org/profiles/HatTrickLabs).  When dbExpression is configured via extension methods on ```IServiceCollection```, all default services and factories used by dbExpression are registered with the service collection.  The configuration delegate for configuring a runtime database will additionally include the service provider, which can be used to get services necessary to configure dbExpression.
+dbExpression uses [Microsoft's Dependency Injection](https://docs.microsoft.com/en-us/dotnet/core/extensions/dependency-injection) framework in conjunction with an internal dependency injection framework, where database-specific services are registered/resolved in "child" containers, with fallback to Microsoft's service collection/provider.
 
-See ```Startup.cs``` in the [server side blazor sample](https://github.com/HatTrickLabs/dbExpression/blob/master/samples/mssql/ServerSideBlazorApp/Startup.cs) for example configuration using dependency injection.
+After configuration in your app's startup, your services can be injected with a configured database by simply adding a constructor argument for the database.
 
-The following is the basic boilerplate code from an ASP.NET Core web application (note the subtle difference of the use of ```services.AddDbExpression``` in contrast to ```dbExpression.Configure``` discussed in [Advanced Runtime Configuration](Advanced-Runtime-Configuration)):
+> By default, a database configured with dbExpression does not work statically - additional configuration is **required** to use the database statically
 
+For example, the ```MyDatabase``` database is configured for use with dbExpression as follows:
 ```c#
-public class Startup
-{
-    ...
 
-    public void ConfigureServices(IServiceCollection services)
-    {
-        //add dbExpression dependencies to the service collection.  Note in the configuration of a specific database,
-        //the delegate contains the ServiceProvider, which can be used to resolve services
-        services.AddDbExpression(
-            dbex => dbex.AddMsSql2019Database<CRMDatabase>(
-                    (serviceProvider, database) =>
-                        database.ConnectionString.Use(Configuration.GetConnectionString("Default"))
-                )
-            );
-    }
-    
-    ...
-}
+services.AddDbExpression(
+    dbex => dbex.AddMsSql2019Database<MyDatabase>(database => database.ConnectionString.Use(config.GetConnectionString("MyDatabase")))
+);
+
+...
 ```
 
-The ```CRMDatabase``` can now be used in any services depending on it.  For example, here is a service/facade that has a constructor argument typed as the ```CRMDatabase```:
+ A fully configured instance of ```MyDatabase``` is injected into ```CustomerService``` and is ready to execute queries:
 
 ```c#
 ...
 
 public class CustomerService
 {
-    private readonly CRMDatabase db;
+    private readonly MyDatabase db;
     
-    public CustomerService(CRMDatabase db)
+    public CustomerService(MyDatabase db)
     {
         this.db = db ?? throw new ArgumentNullException(nameof(db));
     }
     
     public async Task<IList<Customer>> GetCustomersAsync(int offset, int limit)
     {
-        return await db.SelectMany<Customer>()
+        return await db.SelectMany<Customer>() // <- db is an instance of MyDatabase
             .From(dbo.Customer)
             .OrderBy(
                 dbo.Customer.LastName, 
@@ -54,25 +43,86 @@ public class CustomerService
 }
 
 ...
-
 ```
 
-## Database Lifetime
-When registering a database with the service collection via the Add method, a method parameter exists that accepts a lifetime of the database.  Each call to retrieve an instance of the runtime database will honor this lifetime.  By default, all services are registered as Singletons.  Singletons work the best for most cases, don't change it unless you have a real reason to.  To add a database with a Transient lifetime:
+By default, dbExpression uses dependency injection to resolve an instance of a database for query execution.  To use dbExpression statically, additional configuration is required.  Using the ```MyDatabase``` example from above, let's configure it to work statically.  For ASP.NET, use the ```UseStaticRuntimeFor<T>()``` extension method on ```IApplicationBuilder```.  For other project types, use teh ```UseStaticRuntimeFor<T>()``` extension method on ```IServiceProvider```.  An example in a ```Startup.cs``` class for an ASP.NET project;
+
+```c#
+
+public void ConfigureServices(IServiceCollection services)
+{
+    ...
+    services.AddDbExpression(
+        dbex => dbex.AddMsSql2019Database<MyDatabase>(database => database.ConnectionString.Use(config.GetConnectionString("MyDatabase")))
+    );
+    ...
+}
+
+public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+{
+    ...
+    app.UseStaticRuntimeFor<MyDatabase>(); // <- specifically configure MyDatabase to be used statically
+    ...
+}
+```
+
+Now ```MyDatabase``` can be used statically in  ```CustomerService``` (or anywhere else):
+
 ```c#
 ...
-services.AddDbExpression(
-            dbex => dbex.AddMsSql2019Database<CRMDatabase>(
-                    (serviceProvider, database) =>
-                        database.ConnectionString.Use(Configuration.GetConnectionString("Default")),
-                    lifetime: ServiceLifetime.Transient //<- every call to the service provider for a runtime database will get a new instance
-                )
-            );
- ...
- ```
 
-## Registering Custom Services
-To register your own implementation of a service, simply add a registration for the service (either before or after the call to ```AddDbExpression```).  For example, given the following code which stores the current Principal with the QueryExpression (to be accessed in events, element appenders, etc):
+public class CustomerService
+{
+    public async Task<IList<Customer>> GetCustomersAsync(int offset, int limit)
+    {
+        return await db.SelectMany<Customer>() // <- db is used statically, note the removal of the constructor
+            .From(dbo.Customer)
+            .OrderBy(
+                dbo.Customer.LastName, 
+                dbo.Customer.FirstName
+            )
+            .Offset(offset)
+            .Limit(limit)
+            .ExecuteAsync();
+    }
+}
+
+...
+```
+
+For an example on configuring dbExpression for use statically in a console application, see the [sample console application](https://github.com/HatTrickLabs/dbExpression/blob/master/samples/mssql/NetCoreConsoleApp/Program.cs).
+
+## Registering Factories and Services with the Service Collection
+Any dbExpression services that is registered in Microsoft's service collection will be ignored by dbExpression.  dbExpression services must be registered using dbExpression's configuration builder for the specific database.
+
+Let's walk through a few examples.
+
+Two databases are configured for use with dbExpression via ```services.AddDbExpression(...)```.  For ```MyDatabase```, the ```MyBooleanValueConverter``` is registered in the ```MyDatabase``` service collection (```MyDatabase``` stores boolean values as strings - "T" and "F" instead of 1 and 0 - and the ```MyBooleanConverter``` manages this conversion).
+
+```c#
+using HatTrick.DbEx.MsSql.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using MyDatabase.DataService;
+using MyOtherDatabase.DataService;
+
+...
+
+services.AddDbExpression(
+    dbex => dbex.AddMsSql2019Database<MyDatabase>(database => 
+        {
+            database.ConnectionString.Use(config.GetConnectionString("MyDatabase"));
+            database.Conversions.ForTypes(x => x.ForValueType<bool>().Use<MyBooleanValueConverter>());
+        }
+    ),
+    dbex => dbex.AddMsSql2014Database<MyOtherDatabase>(database => database.ConnectionString.Use(config.GetConnectionString("MyOtherDatabase")))
+);
+
+...
+```
+
+The ```MyBooleanValueConverter``` is a database-specific service, and can **only** be registered/used with the ```MyDatabase``` database.
+
+Let's continue with an example of changing the query expression factory to always return a custom query expression type for *UPDATE* operations.  The following query expression derives from ```UpdateQueryExpression``` and adds a ```Principal``` propert to the expression (for use with events, etc):
 
 ```c#
 public class AuthenticatedUpdateQueryExpression : UpdateQueryExpression
@@ -97,84 +147,44 @@ public class AuthenticatedQueryExpressionFactory : QueryExpressionFactory
 }
 ```
 
-This factory can then be registered with the service collection:
+This factory can then be registered for use with ```MyDatabase```:
 
 ```c#
 ...
     services.AddSingleton<IQueryExpressionFactory,AuthenticatedQueryExpressionFactory>();
     
     services.AddDbExpression(
-        dbex => dbex.AddMsSql2019Database<CRMDatabase>(
-                (serviceProvider, database) =>
-                    database.ConnectionString.Use(Configuration.GetConnectionString("Default"))
-            )
-        );
+        dbex => dbex.AddMsSql2019Database<MyDatabase>(database => 
+            {
+                database.ConnectionString.Use(config.GetConnectionString("MyDatabase"));
+                database.QueryExpressions.Use<AuthenticatedQueryExpressionFactory>();
+            }
+        ),
+        dbex => dbex.AddMsSql2014Database<MyOtherDatabase>(database => database.ConnectionString.Use(config.GetConnectionString("MyOtherDatabase")))
+    );
 ...
 ```
 
-Now, all QueryExpressions for UPDATE operations will be backed by an instance of your custom ```AuthenticatedUpdateQueryExpression```.
+Now, all QueryExpressions for *UPDATE* operations in ```MyDatabase``` will be backed by an instance of your custom ```AuthenticatedUpdateQueryExpression```.
 
-## Registering Custom Services per Database
-When working with multiple databases in the same project, it is sometimes necessary to register services for use with dbExpression that are database specific.  For this case, the ```AddDbExpression``` method includes a parameter that enables these database specific registrations. 
-
-> Note that the provided implementation does not use child containers (the correct way) as Microsoft does not support child containers.  So while you can register database specific services, the registered concrete implementations MUST be different types.  If you register the same implementation type globally and with one or more databases, the last registration wins.
-
-For example, given the following startup using two distinct databases:
+To use the factory with both the ```MyDatabase``` and ```MyOtherDatabase``` databases, include the registration for the service in the configuration of both databases:
 ```c#
-public class Startup
-{
-    ...
+...
+    services.AddSingleton<IQueryExpressionFactory,AuthenticatedQueryExpressionFactory>();
 
-    public void ConfigureServices(IServiceCollection services)
-    {
-        //add dbExpression dependencies to the service collection.  Note in the configuration of a specific database,
-        //the delegate contains the ServiceProvider, which can be used to resolve services
-        services.AddDbExpression(
-        
-            dbex => dbex.AddMsSql2019Database<CRMDatabase>(
-                    (serviceProvider, database) =>
-                        database.ConnectionString.Use(Configuration.GetConnectionString("CRM"))
-                ),
-             
-            dbex => dbex.AddMsSql2014Database<SalesDatabase>(
-                    (serviceProvider, database) =>
-                        database.ConnectionString.Use(Configuration.GetConnectionString("Sales"))
-                )
-            );
-    }
-    
-    ...
-}
+    services.AddDbExpression(
+        dbex => dbex.AddMsSql2019Database<MyDatabase>(database =>
+            {
+                database.ConnectionString.Use(config.GetConnectionString("MyDatabase"));
+                database.QueryExpressions.Use<AuthenticatedQueryExpressionFactory>();
+            }
+        ),
+        dbex => dbex.AddMsSql2019Database<MyOtherDatabase>(database =>
+            {
+                database.ConnectionString.Use(config.GetConnectionString("MyOtherDatabase"));
+                database.QueryExpressions.Use<AuthenticatedQueryExpressionFactory>();
+            }
+        )
+    );
+...
 ```
-
-Following the example from above, let's say the ```AuthenticatedQueryExpressionFactory``` only has relevance in the "CRM" database.  In this case, instead of registering the service "outside" of the dbExpression configuration delegate, use the overload for adding a specific database to register the service for that database only:
-
-```c#
-public class Startup
-{
-    ...
-
-    public void ConfigureServices(IServiceCollection services)
-    {
-        //add dbExpression dependencies to the service collection.  Note in the configuration of a specific database,
-        //the delegate contains the ServiceProvider, which can be used to resolve services
-        services.AddDbExpression(
-        
-            dbex => dbex.AddMsSql2019Database<CRMDatabase>(
-                    (serviceProvider, database) =>
-                        database.ConnectionString.Use(Configuration.GetConnectionString("CRM")),
-                        
-                    databaseServiceCollection: s => s.AddSingleton<IQueryExpressionFactory, AuthenticatedQueryExpressionFactory>()
-                ),
-                
-            dbex => dbex.AddMsSql2014Database<SalesDatabase>(
-                    (serviceProvider, database) =>
-                        database.ConnectionString.Use(Configuration.GetConnectionString("Sales"))
-                )
-            );
-    }
-    
-    ...
-}
-```
-Now, all QueryExpressions for UPDATE operations for the "CRM" database will be backed by an instance of your custom ```AuthenticatedUpdateQueryExpression```, while UPDATE operations for the "Sales" database will use the default instance of ```IQueryExpressionFactory```.
